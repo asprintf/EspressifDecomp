@@ -24,6 +24,7 @@ typedef struct {
 } ets_sha_ctx_t;
 
 static const uint8_t s_sha_digest_len[3] = { 20, 28, 32 };
+static const uint8_t s_sha_block_len[3] = { 64, 64, 64 };
 
 void ets_sha_enable(void)
 {
@@ -81,4 +82,30 @@ void ets_sha_clone(ets_sha_ctx_t *dst, const ets_sha_ctx_t *src)
         ets_sha_get_state(dst);
         dst->cached = 0;
     }
+}
+
+void ets_sha_process(ets_sha_ctx_t *ctx, const uint8_t *block)
+{
+    uint32_t mode = ctx->mode;
+    uint32_t block_len = s_sha_block_len[mode] & 0xFCu;
+    REG_WRITE(0x60089000u, mode);
+    for (uint32_t i = 0; i != block_len; i += 4u) {
+        REG_WRITE(0x60089080u + i, *(const uint32_t *)(block + i));
+    }
+    while (REG_READ(SHA_BUSY_REG) != 0u) {
+    }
+    if (ctx->state_flag != 0u && ctx->cached == 0u) {
+        uint32_t state_len = s_sha_digest_len[mode] & 0xFCu;
+        for (uint32_t i = 0; i != state_len; i += 4u) {
+            REG_WRITE(SHA_H_BASE + i, *(const uint32_t *)((const uint8_t *)ctx->state + i));
+        }
+    }
+    __atomic_thread_fence(__ATOMIC_SEQ_CST);
+    if (ctx->state_flag != 0u) {
+        REG_WRITE(0x60089014u, 1u);
+    } else {
+        REG_WRITE(0x60089010u, 1u);
+        ctx->state_flag = 1u;
+    }
+    ctx->cached = 1u;
 }

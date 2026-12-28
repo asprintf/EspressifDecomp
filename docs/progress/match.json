@@ -545,6 +545,14 @@
       "src": "src/ets_sha.c",
       "status": "match"
     },
+    "0x40003D6A": {
+      "name": "ets_sha_process",
+      "obj_insns": 52,
+      "rom_insns": 52,
+      "score": 0.8462,
+      "src": "src/ets_sha.c",
+      "status": "diff"
+    },
     "0x40003FA6": {
       "name": "ets_clk_get_xtal_freq",
       "obj_insns": 8,
@@ -2249,14 +2257,6 @@
       "src": "src/uart_dwnld.c",
       "status": "diff"
     },
-    "0x4000C942": {
-      "name": "spi_dummy_len_fix",
-      "obj_insns": 5,
-      "rom_insns": 8,
-      "score": 0.7692,
-      "src": "src/spiflash.c",
-      "status": "diff"
-    },
     "0x4000C95A": {
       "name": "spi_set_dummy_output",
       "obj_insns": 26,
@@ -2294,6 +2294,14 @@
       "obj_insns": 5,
       "rom_insns": 55,
       "score": 0.1,
+      "src": "src/spiflash.c",
+      "status": "diff"
+    },
+    "0x4000CBFC": {
+      "name": "SPI_read_data",
+      "obj_insns": 64,
+      "rom_insns": 61,
+      "score": 0.128,
       "src": "src/spiflash.c",
       "status": "diff"
     },
@@ -2441,6 +2449,14 @@
       "src": "src/spiflash.c",
       "status": "match"
     },
+    "0x4000D4E0": {
+      "name": "SPI_init",
+      "obj_insns": 112,
+      "rom_insns": 112,
+      "score": 1.0,
+      "src": "src/spiflash.c",
+      "status": "match"
+    },
     "0x4000D626": {
       "name": "esp_rom_spi_flash_update_id",
       "obj_insns": 43,
@@ -2483,9 +2499,9 @@
     },
     "0x4000D7BE": {
       "name": "spi_flash_boot_attach",
-      "obj_insns": 10,
+      "obj_insns": 12,
       "rom_insns": 16,
-      "score": 0.4615,
+      "score": 0.4286,
       "src": "src/spiflash.c",
       "status": "diff"
     },
@@ -5010,7 +5026,7 @@
       "status": "diff"
     }
   },
-  "matched": 434,
+  "matched": 435,
   "target": "esp32h2",
-  "total": 627
+  "total": 629
 }

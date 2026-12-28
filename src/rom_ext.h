@@ -52,7 +52,7 @@ uint32_t MMU_Get_Page_Mode(void);
 uint32_t Cache_Suspend_ICache(void);
 void Cache_Enable_ICache(uint32_t autoload);
 void SelectSpiFunction(int spi_num);
-void SPI_init(void);
+void SPI_init(uint32_t mode, uint32_t freqdiv);
 int esp_rom_spiflash_config_readmode(uint32_t mode, int disable_qmode);
 void SPI_WakeUp(void);
 int esp_rom_spiflash_read_statushigh(void *flashchip, uint32_t *status);
@@ -153,6 +153,13 @@ bool ets_efuse_secure_boot_aggressive_revoke_enabled(void);
 uint32_t ets_efuse_get_key_purpose(uint32_t block);
 void ets_waiti0(void);
 int SPIEraseArea(uint32_t start_addr, uint32_t area_len);
+void spi_common_set_dummy_output(uint32_t mode);
+void spi_common_set_flash_cs_timing(void);
+void spi_dummy_len_fix(uint8_t spi_num, uint32_t freqdiv);
+int esp_rom_spiflash_unlock(void);
+int esp_rom_spiflash_erase_sector(uint32_t sector_num);
+int esp_rom_spiflash_erase_block(uint32_t block_num);
+uint32_t spi_flash_get_chip_size(void);
 
 #ifdef __cplusplus
 }

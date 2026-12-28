@@ -37,7 +37,7 @@ void uart_serial_rx_isr_handler(void *arg);
 // eFuse / SPI flash / Cache helpers not yet reconstructed
 uint32_t ets_efuse_usb_print_is_disabled(void);
 uint32_t ets_efuse_key_block_unused(uint32_t key_block);
-void Wait_SPI_Idle(void *flashchip);
+int Wait_SPI_Idle(void *flashchip);
 void _SPI_write_enable(void);
 int esp_rom_spiflash_read_user_cmd(uint32_t *status, uint8_t cmd);
 int _esp_rom_spiflash_unlock(void);
@@ -62,6 +62,8 @@ int spi_flash_common_write_qe_sr(void *host, uint8_t cmd, uint32_t bits, uint32_
 int spi_flash_common_set_io_mode(void *chip, void *wrsr_fn, void *rdsr_fn, uint32_t qe_bit);
 int spi_flash_common_write_status_16b_wrsr(void *chip, uint32_t status);
 int spi_flash_common_read_status_16b_rdsr_rdsr2(void *chip, uint32_t *out_status);
+int spi_flash_common_write_status_8b_wrsr2(void *chip, uint32_t status);
+int spi_flash_common_read_status_8b_rdsr2(void *chip, uint32_t *out_status);
 int SPI_Common_Command(void *cmd);
 int UartDwnLdProc(void *buf, uint32_t len, uint32_t baud);
 int UartSecureDwnLdProc(void *buf, uint32_t len);
@@ -73,6 +75,17 @@ void *tlsf_memalign_offs(void *tlsf, size_t align, size_t bytes, size_t offset);
 void *multi_heap_aligned_alloc_impl_offs(void *heap, size_t alignment, size_t size, size_t offset);
 void send_packet(const uint8_t *p, int len);
 int read_id_core(void *chip, uint32_t *out_id, int is_chip_id);
+int spi_flash_read_encrypted(uint32_t addr, void *out_buf, uint32_t len);
+uint32_t spi_flash_phys2cache(uint32_t phys_offs, uint32_t memory);
+int spi_flash_mmap(uint32_t src_addr, uint32_t size, uint32_t memory, const void **out_ptr, uint32_t *out_handle);
+void spi_flash_munmap(uint32_t handle);
+int esp_rom_spiflash_read_status(void *flashchip, uint32_t *status);
+void ets_aes_enable(void);
+uint32_t MMU_Get_Page_Mode(void);
+int Cache_Invalidate_Addr(uint32_t addr, uint32_t size);
+uint32_t Cache_Get_IROM_MMU_End(void);
+uint32_t Cache_Get_DROM_MMU_End(void);
+bool ets_efuse_cache_encryption_enabled(void);
 uint64_t systimer_hal_get_counter_value(void *hal, uint32_t counter_id);
 
 // AES functions defined in src/ets_aes.c
@@ -95,7 +108,7 @@ bool ets_efuse_security_download_modes_enabled(void);
 int spi_flash_attach_impl(uint32_t ishspi, uint32_t legacy);
 int spi_flash_common_read_status(void *host, uint8_t cmd, uint32_t *out_status);
 int spi_flash_common_write_status(void *host, uint8_t cmd, uint32_t bits, uint32_t status);
-void spi_flash_check_and_flush_cache(uint32_t addr, uint32_t size);
+bool spi_flash_check_and_flush_cache(uint32_t addr, uint32_t size);
 void abort(void);
 void __assert_func(const char *file, int line, const char *func, const char *failedexpr);
 int ets_printf(const char *fmt, ...);

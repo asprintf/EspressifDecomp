@@ -5,7 +5,9 @@
  */
 /* CFLAGS: -Os -msave-restore */
 
+#include <stdbool.h>
 #include <stdint.h>
+#include <string.h>
 #include "rom_ext.h"
 #include "rom_regs.h"
 
@@ -290,4 +292,165 @@ int esp_rom_spiflash_config_clk(uint8_t freqdiv, uint8_t spi)
         REG_WRITE(base + 0x14u, (n << 16) | (h << 8) | n);
     }
     return 0;
+}
+
+void spi_dummy_len_fix(uint8_t spi_num)
+{
+    uint8_t *chip = *(uint8_t *volatile *)G_ROM_FLASHCHIP_ADDR;
+    chip[24 + spi_num] = 0u;
+    if (chip[27] != 0u) {
+        return;
+    }
+}
+
+void spi_set_dummy_output(uint8_t spi_num, uint8_t dummy_en, uint8_t io_en)
+{
+    uint32_t base = (0x60002u + spi_num) << 12;
+    if (io_en != 0u) {
+        REG_SET_BIT(base + 0x08u, 0x000C0000u);
+    } else {
+        REG_CLR_BIT(base + 0x08u, 0x000C0000u);
+    }
+    REG_WRITE(base + 0x08u, (REG_READ(base + 0x08u) & ~4u) | (((uint32_t)dummy_en << 2) & 4u));
+    REG_WRITE(base + 0x08u, (REG_READ(base + 0x08u) & ~8u) | (((uint32_t)dummy_en << 3) & 8u));
+}
+
+void esp_rom_spi_set_rd_cmd_bit_len(uint8_t spi_num, uint8_t addr_bits, uint8_t mode_bits)
+{
+    uint32_t base = (0x60002u + spi_num) << 12;
+    uint32_t addr_32 = (addr_bits == 32u) ? 2u : 0u;
+    REG_WRITE(base + 0x3Cu, (REG_READ(base + 0x3Cu) & ~2u) | addr_32);
+    int total = (int)addr_bits + (int)mode_bits;
+    REG_WRITE(base + 0x18u, (REG_READ(base + 0x18u) & ~(1u << 30)) | ((total > 0) ? (1u << 30) : 0u));
+    if (total <= 0) {
+        total = 1;
+    }
+    REG_WRITE(base + 0x1Cu, (REG_READ(base + 0x1Cu) & ~0xFC000000u) | (((uint32_t)(total - 1)) << 26));
+}
+
+int esp_rom_spiflash_read_user_cmd(uint32_t *status, uint8_t cmd)
+{
+    volatile uint32_t *spi = (volatile uint32_t *)0x60003000u;
+    uint32_t ctrl = spi[2];
+    uint32_t user = spi[6];
+    uint32_t user1 = spi[7];
+    uint32_t user2 = spi[8];
+
+    spi[2] = ctrl & 0x00200000u;
+    spi[10] = 7u;
+
+    const uint8_t *chip = *(const uint8_t *volatile *)G_ROM_FLASHCHIP_ADDR;
+    uint8_t dummy = chip[25];
+    if (dummy != 0u) {
+        spi[6] = 0xB0000000u;
+        spi[7] = dummy - 1u;
+    } else {
+        spi[6] = 0x90000000u;
+    }
+    spi[8] = cmd | 0x70000000u;
+    spi[22] = 0u;
+    spi[0] = 0x00040000u;
+    while (spi[0] != 0u) {
+    }
+    *status = spi[22] & 0xFFu;
+    spi[2] = ctrl;
+    spi[6] = user;
+    spi[7] = user1;
+    spi[8] = user2;
+    return 0;
+}
+
+int Wait_SPI_Idle(void *flashchip)
+{
+    uint32_t status;
+    while (REG_READ(0x60003000u) & 0xFu) {
+    }
+    return esp_rom_spiflash_read_status(flashchip, &status) != 0;
+}
+
+void esp_rom_spi_flash_update_id(void)
+{
+    uint32_t *chip = *(uint32_t *volatile *)G_ROM_FLASHCHIP_ADDR;
+    const uint8_t *chip_b = (const uint8_t *)chip;
+    uint8_t dummy = chip_b[25];
+    volatile uint32_t *spi = (volatile uint32_t *)0x60003000u;
+    if (dummy != 0u) {
+        spi[6] |= 0x20000000u;
+        spi[7] = (spi[7] & ~0x3Fu) | ((dummy - 1u) & 0x3Fu);
+    } else {
+        spi[6] &= ~0x20000000u;
+    }
+    spi[22] = 0u;
+    spi[0] = 0x10000000u;
+    while (spi[0] != 0u) {
+    }
+    uint32_t raw = spi[22];
+    uint32_t v = raw & 0x00FFFFFFu;
+    chip[0] = ((v << 16) & 0x00FF0000u) | (raw & 0x0000FF00u) | (v >> 16);
+}
+
+bool spi_flash_check_and_flush_cache(uint32_t addr, uint32_t size)
+{
+    uint32_t page_size = 0x10000u >> MMU_Get_Page_Mode();
+    uint32_t start = addr & -(int32_t)page_size;
+    uint32_t end = start + (((addr + size - 1u) - start + page_size) & -(int32_t)page_size);
+    bool flushed = false;
+    uint32_t chip_pages = spi_flash_get_chip_size() / (0x10000u >> MMU_Get_Page_Mode());
+
+    while (start < end) {
+        uint32_t page = start / (0x10000u >> MMU_Get_Page_Mode());
+        if (page >= chip_pages) {
+            return false;
+        }
+        uint32_t vaddr = spi_flash_phys2cache(start, 0u);
+        if (vaddr != 0u) {
+            Cache_Invalidate_Addr(vaddr, 0x10000u >> MMU_Get_Page_Mode());
+            flushed = true;
+        }
+        start += 0x10000u >> MMU_Get_Page_Mode();
+    }
+    return flushed;
+}
+
+int spi_flash_read_encrypted(uint32_t addr, void *out_buf, uint32_t len)
+{
+    if (addr + len > spi_flash_get_chip_size()) {
+        return 0x104;
+    }
+    if (len == 0u) {
+        return 0;
+    }
+    uint32_t page_size = 0x10000u >> MMU_Get_Page_Mode();
+    uint32_t aligned = addr & -(int32_t)page_size;
+    uint32_t off = addr - aligned;
+    const void *ptr;
+    uint32_t handle;
+    int err = spi_flash_mmap(aligned, off + len, 0u, &ptr, &handle);
+    if (err != 0) {
+        return err;
+    }
+    memcpy(out_buf, (const uint8_t *)ptr + off, len);
+    spi_flash_munmap(handle);
+    return 0;
+}
+
+void spi_common_set_flash_cs_timing(void)
+{
+    volatile uint32_t *spi0 = (volatile uint32_t *)0x60002000u;
+    spi0[6] |= 0xC0u;
+    spi0[4] = (spi0[4] & ~0x3E0u) | 0x40u;
+    spi0[4] = (spi0[4] & ~0x1Fu) | 1u;
+
+    volatile uint32_t *spi1 = (volatile uint32_t *)0x60003000u;
+    spi1[6] |= 0xC0u;
+    spi1[4] = (spi1[4] & ~0x3E0u) | 0x40u;
+    spi1[4] = (spi1[4] & ~0x1Fu) | 1u;
+}
+
+void spi_common_set_dummy_output(uint32_t spi_num)
+{
+    if ((spi_num & ~2u) == 0u) {
+        spi_set_dummy_output(0u, 1u, 1u);
+        spi_set_dummy_output(1u, 1u, 1u);
+    }
 }

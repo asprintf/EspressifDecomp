@@ -7,6 +7,7 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+#include <string.h>
 #include "rom_regs.h"
 
 typedef struct spi_flash_host_inst spi_flash_host_inst_t;
@@ -21,8 +22,12 @@ typedef struct {
 struct spi_flash_host_inst {
     const spi_flash_host_driver_t *driver;
     volatile uint32_t *spi;
-    uint8_t pad[16];
+    uint32_t cs_num;
+    uint32_t extra_dummy;
+    uint32_t clock_conf;
+    uint32_t base_io_mode;
     uint32_t flags;
+    uint32_t sus_conf[2];
 };
 
 void spi_flash_hal_poll_cmd_done(spi_flash_host_inst_t *host, bool check_sus)
@@ -117,4 +122,95 @@ void spi_flash_hal_erase_sector(spi_flash_host_inst_t *host, uint32_t start_addr
     if (!(host->flags & 1u)) {
         host->driver->sus_res_cb(1u);
     }
+}
+
+static void spimem_flash_ll_set_buffer_data(volatile uint32_t *dev, const void *buffer, uint32_t len)
+{
+    uint32_t nwords = (len + 3u) >> 2;
+    const uint8_t *src = (const uint8_t *)buffer;
+    for (uint32_t i = 0; i < nwords; i++) {
+        uint32_t word = 0u;
+        uint32_t chunk = (len > 4u) ? 4u : len;
+        memcpy(&word, src, chunk);
+        dev[i + 20u] = word;
+        src += chunk;
+        len -= chunk;
+    }
+}
+
+void spi_flash_hal_program_page(spi_flash_host_inst_t *host, const void *buffer, uint32_t address, uint32_t length)
+{
+    volatile uint32_t *spi = host->spi;
+    spi[7] = (spi[7] & ~0xFC000000u) | 0x5C000000u;
+    spi[6] |= 0x40000000u;
+    spi[1] = (address & 0x00FFFFFFu) | (length << 24);
+    spi[6] &= ~0x1FFFC000u;
+    spimem_flash_ll_set_buffer_data(spi, buffer, length);
+    spi[0] |= 0x02000000u;
+    host->driver->sus_res_cb(1u);
+}
+
+typedef struct {
+    uint16_t cmd_bit_len;
+    uint16_t pad;
+    uint8_t sus_mask;
+    uint8_t sus_cmd;
+    uint8_t res_cmd;
+    uint8_t pad2;
+} flash_sus_cmd_conf_t;
+
+int spi_flash_hal_setup_read_suspend(spi_flash_host_inst_t *host, const flash_sus_cmd_conf_t *sus_conf)
+{
+    memcpy(host->sus_conf, sus_conf, 8u);
+    volatile uint32_t *spi0 = (volatile uint32_t *)SPI0_BASE;
+    spi0[39] &= ~(1u << 22);
+    spi0[39] = (spi0[39] & ~0x003FFFC0u) | (((uint32_t)sus_conf->cmd_bit_len) << 6);
+    spi0[40] = (spi0[40] & ~0x0000FFFFu) | sus_conf->sus_cmd;
+    spi0[41] = (spi0[41] & ~0xFFFF0000u) | (((uint32_t)sus_conf->res_cmd) << 16);
+    spi0[40] = (spi0[40] & ~0xFFFF0000u) | (((uint32_t)sus_conf->sus_mask) << 16);
+    return 0;
+}
+
+void spi_flash_hal_setup_auto_suspend_mode(void)
+{
+    volatile uint32_t *spi0 = (volatile uint32_t *)SPI0_BASE;
+    spi0[38] = (spi0[38] & 0x0000FFFFu) | 0x00500000u;
+    spi0[39] |= (1u << 2);
+    spi0[39] |= (1u << 3);
+    spi0[39] |= (1u << 5);
+    spi0[39] = (spi0[39] & ~(1u << 25)) | (10u << 24);
+    spi0[39] |= (1u << 24);
+}
+
+void spi_flash_hal_disable_auto_suspend_mode(void)
+{
+    volatile uint32_t *spi0 = (volatile uint32_t *)SPI0_BASE;
+    spi0[38] = (spi0[38] & 0x0000FFFFu) | 0x00500000u;
+    spi0[39] &= ~(1u << 2);
+    spi0[39] &= ~(1u << 3);
+    spi0[39] &= ~(1u << 5);
+    spi0[39] = (spi0[39] & ~(1u << 25)) | (10u << 24);
+    spi0[39] &= ~0x00FF0000u;
+}
+
+int spi_flash_hal_device_config(spi_flash_host_inst_t *host)
+{
+    volatile uint32_t *spi = host->spi;
+    uint32_t cs = host->cs_num;
+    spi[6] = 0u;
+    spi[2] = 0u;
+    spi[13] = (spi[13] & ~1u) | (cs != 0u);
+    spi[13] = (spi[13] & ~2u) | ((uint32_t)(cs != 1u) << 1);
+    spi[5] = host->clock_conf;
+    if (host->flags & 1u) {
+        spi_flash_hal_setup_auto_suspend_mode();
+    } else {
+        spi_flash_hal_disable_auto_suspend_mode();
+    }
+    if (host->flags & 2u) {
+        spi_flash_hal_setup_auto_resume_mode();
+    } else {
+        spi_flash_hal_disable_auto_resume_mode();
+    }
+    return 0;
 }

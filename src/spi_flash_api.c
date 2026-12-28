@@ -81,9 +81,9 @@ int spi_flash_chip_generic_read_reg(esp_flash_t *chip, uint32_t reg, uint32_t *o
     return host->driver->read_reg(host, reg, out_val);
 }
 
-int spi_flash_common_read_status_8b_rdsr2(esp_flash_t *chip, uint32_t *out_status)
+int spi_flash_common_read_status_8b_rdsr2(void *chip, uint32_t *out_status)
 {
-    return spi_flash_common_read_status(chip->host, 0x35u, out_status);
+    return spi_flash_common_read_status(((esp_flash_t *)chip)->host, 0x35u, out_status);
 }
 
 int spi_flash_common_read_status_8b_rdsr(esp_flash_t *chip, uint32_t *out_status)
@@ -116,9 +116,9 @@ void spi_flash_mmap_os_func_set(const void *funcs, void *arg)
     *(void *volatile *)G_ROM_MMAP_OS_ARG_ADDR = arg;
 }
 
-int spi_flash_common_write_status_8b_wrsr2(esp_flash_t *chip, uint32_t status)
+int spi_flash_common_write_status_8b_wrsr2(void *chip, uint32_t status)
 {
-    return spi_flash_common_write_qe_sr(chip->host, 0x31u, 8u, status);
+    return spi_flash_common_write_qe_sr(((esp_flash_t *)chip)->host, 0x31u, 8u, status);
 }
 
 void spi_flash_disable_cache(uint32_t cpuid, uint32_t *saved_state)

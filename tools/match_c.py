@@ -298,7 +298,7 @@ def parse_objdump_section(
                     else:
                         tokens.append((mnem, f"{parts[0]},{parts[1]},<ro-lo>"))
                     continue
-            ops_nocomment = re.sub(r"-?0x[0-9a-f]+|-?\d+", f"sym:{sym}", ops_nocomment, count=1)
+            ops_nocomment = re.sub(r"(?<![A-Za-z0-9_])(?:-?0x[0-9a-f]+|-?\d+)", f"sym:{sym}", ops_nocomment, count=1)
         elif mnem in BRANCH_MNEMS or mnem in JUMP_MNEMS:
             m_t = re.search(r"([0-9a-f]+)\s*(?:<[^>]+>)?$", ops_nocomment)
             if m_t:

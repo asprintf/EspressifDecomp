@@ -753,6 +753,14 @@
       "src": "src/third_party/md5.c",
       "status": "match"
     },
+    "0x400056A4": {
+      "name": "md5_vector",
+      "obj_insns": 25,
+      "rom_insns": 25,
+      "score": 1.0,
+      "src": "src/third_party/md5.c",
+      "status": "match"
+    },
     "0x400056E6": {
       "name": "tdefl_compress_lz_codes",
       "obj_insns": 221,
@@ -2461,7 +2469,7 @@
       "name": "SPI_chip_erase",
       "obj_insns": 19,
       "rom_insns": 19,
-      "score": 0.7895,
+      "score": 0.9474,
       "src": "src/spiflash.c",
       "status": "diff"
     },
@@ -2469,7 +2477,7 @@
       "name": "SPI_sector_erase",
       "obj_insns": 26,
       "rom_insns": 25,
-      "score": 0.4706,
+      "score": 0.5098,
       "src": "src/spiflash.c",
       "status": "diff"
     },
@@ -2477,7 +2485,7 @@
       "name": "SPI_block_erase",
       "obj_insns": 24,
       "rom_insns": 24,
-      "score": 0.8333,
+      "score": 0.9583,
       "src": "src/spiflash.c",
       "status": "diff"
     },
@@ -2493,7 +2501,7 @@
       "name": "esp_rom_spiflash_write_status",
       "obj_insns": 30,
       "rom_insns": 30,
-      "score": 0.8667,
+      "score": 0.9667,
       "src": "src/spiflash.c",
       "status": "diff"
     },
@@ -2501,7 +2509,7 @@
       "name": "_SPI_write_enable",
       "obj_insns": 26,
       "rom_insns": 26,
-      "score": 0.8846,
+      "score": 0.9615,
       "src": "src/spiflash.c",
       "status": "diff"
     },
@@ -5194,7 +5202,7 @@
       "status": "diff"
     }
   },
-  "matched": 454,
+  "matched": 455,
   "target": "esp32h2",
-  "total": 650
+  "total": 651
 }

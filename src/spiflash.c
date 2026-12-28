@@ -68,8 +68,8 @@ int SPI_chip_erase(void *flashchip)
 {
     Wait_SPI_Idle(flashchip);
     REG_WRITE(SPI0_CMD_REG, 1u << 22);
-    rom_spi_flash_cb_t *cb = *(rom_spi_flash_cb_t *volatile *)G_ROM_SPI_FLASH_CB_ADDR;
-    while (REG_READ(SPI0_CMD_REG) != 0u) {
+    rom_spi_flash_cb_t *cb;
+    while (cb = *(rom_spi_flash_cb_t *volatile *)G_ROM_SPI_FLASH_CB_ADDR, REG_READ(SPI0_CMD_REG) != 0u) {
         if (cb->chip_erase_cb) {
             cb->chip_erase_cb();
         }
@@ -201,8 +201,8 @@ int SPI_sector_erase(rom_spiflash_chip_t *flashchip, uint32_t sector_addr)
     Wait_SPI_Idle(flashchip);
     REG_WRITE(SPI0_BASE + 0x004u, sector_addr);
     REG_WRITE(SPI0_CMD_REG, 0x01020000u);
-    while (REG_READ(SPI0_CMD_REG) != 0u) {
-        rom_spi_flash_cb_t *cb = *(rom_spi_flash_cb_t *volatile *)G_ROM_SPI_FLASH_CB_ADDR;
+    rom_spi_flash_cb_t *cb;
+    while (cb = *(rom_spi_flash_cb_t *volatile *)G_ROM_SPI_FLASH_CB_ADDR, REG_READ(SPI0_CMD_REG) != 0u) {
         if (cb->chip_erase_cb) {
             cb->chip_erase_cb();
         }
@@ -216,8 +216,8 @@ int SPI_block_erase(rom_spiflash_chip_t *flashchip, uint32_t block_addr)
     Wait_SPI_Idle(flashchip);
     REG_WRITE(SPI0_BASE + 0x004u, block_addr);
     REG_WRITE(SPI0_CMD_REG, 0x00820000u);
-    rom_spi_flash_cb_t *cb = *(rom_spi_flash_cb_t *volatile *)G_ROM_SPI_FLASH_CB_ADDR;
-    while (REG_READ(SPI0_CMD_REG) != 0u) {
+    rom_spi_flash_cb_t *cb;
+    while (cb = *(rom_spi_flash_cb_t *volatile *)G_ROM_SPI_FLASH_CB_ADDR, REG_READ(SPI0_CMD_REG) != 0u) {
         if (cb->chip_erase_cb) {
             cb->chip_erase_cb();
         }
@@ -462,8 +462,8 @@ int _SPI_write_enable(void *flashchip)
     Wait_SPI_Idle(flashchip);
     while ((status & 2u) == 0u) {
         spi[0] = 0x40000000u;
-        rom_spi_flash_cb_t *cb = *(rom_spi_flash_cb_t *volatile *)G_ROM_SPI_FLASH_CB_ADDR;
-        while (spi[0] != 0u) {
+        rom_spi_flash_cb_t *cb;
+        while (cb = *(rom_spi_flash_cb_t *volatile *)G_ROM_SPI_FLASH_CB_ADDR, spi[0] != 0u) {
             if (cb->chip_erase_cb) {
                 cb->chip_erase_cb();
             }
@@ -514,8 +514,8 @@ int esp_rom_spiflash_write_status(void *flashchip, uint32_t status_value)
     Wait_SPI_Idle(flashchip);
     REG_WRITE(0x6000302Cu, (REG_READ(0x6000302Cu) & 0xFFFF0000u) | (status_value & 0xFFFFu));
     REG_WRITE(SPI0_CMD_REG, 1u << 26);
-    rom_spi_flash_cb_t *cb = *(rom_spi_flash_cb_t *volatile *)G_ROM_SPI_FLASH_CB_ADDR;
-    while (REG_READ(SPI0_CMD_REG) != 0u) {
+    rom_spi_flash_cb_t *cb;
+    while (cb = *(rom_spi_flash_cb_t *volatile *)G_ROM_SPI_FLASH_CB_ADDR, REG_READ(SPI0_CMD_REG) != 0u) {
         if (cb->chip_erase_cb) {
             cb->chip_erase_cb();
         }

@@ -5,6 +5,7 @@
  */
 /* CFLAGS: -Os -msave-restore */
 
+#include <stddef.h>
 #include <stdint.h>
 #include <string.h>
 
@@ -206,3 +207,16 @@ void MD5Transform(uint32_t buf[4], uint32_t const in[16])
     buf[3] += d;
 }
 /* ===== end - public domain MD5 implementation ===== */
+
+int md5_vector(size_t num_elem, const uint8_t *addr[], const size_t *len, uint8_t *mac)
+{
+    struct MD5Context ctx;
+    size_t i;
+
+    MD5Init(&ctx);
+    for (i = 0; i < num_elem; i++) {
+        MD5Update(&ctx, addr[i], len[i]);
+    }
+    MD5Final(mac, &ctx);
+    return 0;
+}

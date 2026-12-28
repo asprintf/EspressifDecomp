@@ -184,6 +184,18 @@ extern "C" {
 
 #define SYSTEM_XTS_AES_CONF_REG      0x60095000u
 
+// eFuse registers
+#define EFUSE_RD_REPEAT_DATA0_REG    0x600B0830u
+#define EFUSE_RD_REPEAT_DATA1_REG    0x600B0834u
+#define EFUSE_RD_REPEAT_DATA2_REG    0x600B0838u
+#define EFUSE_RD_REPEAT_DATA3_REG    0x600B083Cu
+
+// Cache registers
+#define CACHE_BASE                   0x600C8000u
+#define CACHE_L1_CACHE_CTRL_REG      (CACHE_BASE + 0x02Cu)
+#define CACHE_L1_AUTOLOAD_CTRL_REG   (CACHE_BASE + 0x134u)
+#define G_ROM_CACHE_OP_CB_ADDR       0x4084FFC8u
+
 // DRAM flash globals
 #define G_ROM_FLASHCHIP_ADDR         0x4084FFECu
 #define G_ROM_SPI_FLASH_CB_ADDR      0x4084FFF0u

@@ -33,11 +33,28 @@ uint8_t usb_serial_device_rx_one_char_block(void);
 int usb_serial_device_rx_one_char(uint8_t *p_rx_char);
 void uart_serial_rx_isr_handler(void *arg);
 
-// eFuse / SPI flash helpers not yet reconstructed
+// eFuse / SPI flash / Cache helpers not yet reconstructed
 uint32_t ets_efuse_usb_print_is_disabled(void);
+uint32_t ets_efuse_key_block_unused(uint32_t key_block);
 void Wait_SPI_Idle(void *flashchip);
 void _SPI_write_enable(void);
 int esp_rom_spiflash_read_user_cmd(uint32_t *status, uint8_t cmd);
+int _esp_rom_spiflash_unlock(void);
+int _esp_rom_spiflash_erase_block(uint32_t block_num);
+int _esp_rom_spiflash_erase_sector(uint32_t sector_num);
+int _esp_rom_spiflash_write(uint32_t dest_addr, const uint32_t *src, int32_t len);
+int _esp_rom_spiflash_read(uint32_t src_addr, uint32_t *dest, int32_t len);
+int esp_rom_spiflash_write_encrypted_dest(uint32_t dest, uint32_t flash_addr, const uint32_t *data,
+                                          uint32_t len, uint32_t flag);
+uint32_t MMU_Get_Page_Mode(void);
+
+// AES functions defined in src/ets_aes.c
+void ets_aes_enable(void);
+void ets_aes_disable(void);
+
+// SPI flash functions defined in src/spiflash.c
+int SPI_write_enable(void);
+int SPI_chip_erase(void *flashchip);
 
 #ifdef __cplusplus
 }

@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -55,6 +56,15 @@ void ets_aes_disable(void);
 // SPI flash functions defined in src/spiflash.c
 int SPI_write_enable(void);
 int SPI_chip_erase(void *flashchip);
+
+// Misc ROM helpers not yet reconstructed
+int hmac_start(uint32_t key_purpose, uint32_t key_block);
+void uart_tx_one_char(uint8_t ch);
+int uart_tx_one_char3(uint8_t ch);
+uint32_t ets_clk_get_cpu_freq(void);
+void ets_update_cpu_frequency(uint32_t ticks_per_us);
+bool ets_efuse_download_modes_disabled(void);
+bool ets_efuse_security_download_modes_enabled(void);
 
 #ifdef __cplusplus
 }

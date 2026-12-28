@@ -47,3 +47,14 @@ int ets_sha_starts(ets_sha_ctx_t *ctx)
     ctx->state_flag = 0;
     return 0;
 }
+
+void ets_sha_get_state(ets_sha_ctx_t *ctx);
+
+void ets_sha_clone(ets_sha_ctx_t *dst, const ets_sha_ctx_t *src)
+{
+    memcpy(dst, src, ETS_SHA_CTX_SIZE);
+    if (src->cached) {
+        ets_sha_get_state(dst);
+        dst->cached = 0;
+    }
+}

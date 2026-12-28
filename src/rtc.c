@@ -62,3 +62,20 @@ void rtc_unhold_all_pads(void)
     REG_SET_BIT(LP_AON_PAD_HOLD, 1u << 29);
     REG_SET_BIT(LP_AON_PAD_HOLD, 1u << 31);
 }
+
+void clear_super_wdt_reset_flag(void)
+{
+    if (REG_READ(LP_WDT_SWD_CONFIG_REG) & 1u) {
+        REG_SET_BIT(LP_WDT_SWD_CONFIG_REG, 1u << 19);
+    }
+}
+
+void software_reset(void)
+{
+    REG_SET_BIT(LP_SYS_SW_RESET_REG, 1u << 31);
+}
+
+void software_reset_cpu(void)
+{
+    REG_SET_BIT(LP_SYS_CPU_RESET_REG, 1u << 28);
+}

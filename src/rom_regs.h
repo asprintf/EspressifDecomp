@@ -200,8 +200,25 @@ extern "C" {
 #define G_ROM_FLASHCHIP_ADDR         0x4084FFECu
 #define G_ROM_SPI_FLASH_CB_ADDR      0x4084FFF0u
 
-// DRAM printf channel
-#define G_PRINTF_CHANNEL_ADDR 0x4084FEFCu
+// DRAM printf / boot / clock globals
+#define G_USER_START_ADDR            0x4084FB8Cu
+#define G_SECURE_BOOT_VER_ADDR       0x4084F380u
+#define G_PUTC1_ADDR                 0x4084FFA0u
+#define G_PUTC2_ADDR                 0x4084FFA4u
+#define G_LOCK_FN_ADDR               0x4084FFA8u
+#define G_PRINTF_CHANNEL_ADDR        0x4084FFACu
+#define G_UNLOCK_FN_ADDR             0x4084FFB0u
+
+// PCR crystal frequency register
+#define PCR_SYSCLK_FREQ_QUERY_REG    0x6009610Cu
+
+// LP / SWD / Reset registers
+#define LP_SYS_SW_RESET_REG          (LP_SYS_BASE + 0x034u)
+#define LP_SYS_CPU_RESET_REG         (LP_SYS_BASE + 0x038u)
+#define LP_WDT_SWD_CONFIG_REG        0x600B1C20u
+
+// DRAM UART RX channel
+#define G_UART_RX_CHAN_ADDR          0x4084FEFCu
 
 // Interrupt matrix UART0 source register
 #define INTERRUPT_UART0_REG   0x60010084u

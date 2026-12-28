@@ -161,6 +161,14 @@
       "src": "src/ets_hmac.c",
       "status": "match"
     },
+    "0x40002238": {
+      "name": "ets_hmac_calculate_downstream",
+      "obj_insns": 11,
+      "rom_insns": 11,
+      "score": 1.0,
+      "src": "src/ets_hmac.c",
+      "status": "match"
+    },
     "0x4000228A": {
       "name": "ets_intr_lock",
       "obj_insns": 6,
@@ -217,6 +225,102 @@
       "src": "src/ets_intr.c",
       "status": "diff"
     },
+    "0x4000230C": {
+      "name": "ets_spi_download_disabled",
+      "obj_insns": 5,
+      "rom_insns": 8,
+      "score": 0.6154,
+      "src": "src/ets_misc.c",
+      "status": "diff"
+    },
+    "0x40002428": {
+      "name": "ets_set_user_start",
+      "obj_insns": 3,
+      "rom_insns": 3,
+      "score": 1.0,
+      "src": "src/ets_misc.c",
+      "status": "match"
+    },
+    "0x40002900": {
+      "name": "ets_write_char",
+      "obj_insns": 12,
+      "rom_insns": 12,
+      "score": 1.0,
+      "src": "src/ets_printf.c",
+      "status": "match"
+    },
+    "0x40002924": {
+      "name": "ets_write_char_uart",
+      "obj_insns": 11,
+      "rom_insns": 11,
+      "score": 1.0,
+      "src": "src/ets_printf.c",
+      "status": "match"
+    },
+    "0x40002946": {
+      "name": "ets_write_char_usb",
+      "obj_insns": 11,
+      "rom_insns": 11,
+      "score": 1.0,
+      "src": "src/ets_printf.c",
+      "status": "match"
+    },
+    "0x40002D70": {
+      "name": "ets_install_lock",
+      "obj_insns": 4,
+      "rom_insns": 5,
+      "score": 0.8889,
+      "src": "src/ets_printf.c",
+      "status": "diff"
+    },
+    "0x40002D82": {
+      "name": "ets_install_putc1",
+      "obj_insns": 3,
+      "rom_insns": 3,
+      "score": 1.0,
+      "src": "src/ets_printf.c",
+      "status": "match"
+    },
+    "0x40002D8C": {
+      "name": "ets_install_putc2",
+      "obj_insns": 3,
+      "rom_insns": 3,
+      "score": 1.0,
+      "src": "src/ets_printf.c",
+      "status": "match"
+    },
+    "0x40002D96": {
+      "name": "ets_install_uart_printf",
+      "obj_insns": 5,
+      "rom_insns": 5,
+      "score": 0.6,
+      "src": "src/ets_printf.c",
+      "status": "diff"
+    },
+    "0x40002DA8": {
+      "name": "ets_install_usb_printf",
+      "obj_insns": 5,
+      "rom_insns": 5,
+      "score": 0.6,
+      "src": "src/ets_printf.c",
+      "status": "diff"
+    },
+    "0x40002E1E": {
+      "name": "ets_set_printf_channel",
+      "obj_insns": 3,
+      "rom_insns": 3,
+      "score": 1.0,
+      "src": "src/ets_printf.c",
+      "status": "match"
+    },
+    "0x40002E28": {
+      "name": "ets_get_printf_channel",
+      "obj_insns": 4,
+      "rom_insns": 3,
+      "score": 0.8571,
+      "src": "src/ets_printf.c",
+      "status": "diff"
+    },
     "0x400030DC": {
       "name": "rtc_get_reset_reason",
       "obj_insns": 4,
@@ -257,6 +361,30 @@
       "src": "src/rtc.c",
       "status": "diff"
     },
+    "0x4000317C": {
+      "name": "clear_super_wdt_reset_flag",
+      "obj_insns": 9,
+      "rom_insns": 9,
+      "score": 1.0,
+      "src": "src/rtc.c",
+      "status": "match"
+    },
+    "0x40003198": {
+      "name": "software_reset",
+      "obj_insns": 6,
+      "rom_insns": 6,
+      "score": 1.0,
+      "src": "src/rtc.c",
+      "status": "match"
+    },
+    "0x400031A8": {
+      "name": "software_reset_cpu",
+      "obj_insns": 6,
+      "rom_insns": 6,
+      "score": 1.0,
+      "src": "src/rtc.c",
+      "status": "match"
+    },
     "0x400031B8": {
       "name": "rtc_unhold_all_pads",
       "obj_insns": 10,
@@ -264,6 +392,14 @@
       "score": 1.0,
       "src": "src/rtc.c",
       "status": "match"
+    },
+    "0x40003C5C": {
+      "name": "ets_get_secure_boot_version",
+      "obj_insns": 4,
+      "rom_insns": 3,
+      "score": 0.8571,
+      "src": "src/ets_misc.c",
+      "status": "diff"
     },
     "0x40003CAC": {
       "name": "ets_sha_disable",
@@ -288,6 +424,38 @@
       "score": 1.0,
       "src": "src/ets_sha.c",
       "status": "match"
+    },
+    "0x40003D46": {
+      "name": "ets_sha_clone",
+      "obj_insns": 11,
+      "rom_insns": 11,
+      "score": 1.0,
+      "src": "src/ets_sha.c",
+      "status": "match"
+    },
+    "0x40003FA6": {
+      "name": "ets_clk_get_xtal_freq",
+      "obj_insns": 8,
+      "rom_insns": 8,
+      "score": 1.0,
+      "src": "src/ets_misc.c",
+      "status": "match"
+    },
+    "0x40004060": {
+      "name": "ets_clock_init",
+      "obj_insns": 7,
+      "rom_insns": 7,
+      "score": 1.0,
+      "src": "src/ets_misc.c",
+      "status": "match"
+    },
+    "0x4000446A": {
+      "name": "ets_loader_is_direct_boot_jump",
+      "obj_insns": 10,
+      "rom_insns": 12,
+      "score": 0.7273,
+      "src": "src/ets_misc.c",
+      "status": "diff"
     },
     "0x40004C40": {
       "name": "MD5Transform",
@@ -480,6 +648,14 @@
       "score": 1.0,
       "src": "src/third_party/miniz.c",
       "status": "match"
+    },
+    "0x40008554": {
+      "name": "roundup2",
+      "obj_insns": 5,
+      "rom_insns": 5,
+      "score": 0.6,
+      "src": "src/ets_misc.c",
+      "status": "diff"
     },
     "0x40008758": {
       "name": "ets_efuse_find_unused_key_block",
@@ -1466,7 +1642,7 @@
       "status": "match"
     }
   },
-  "matched": 149,
+  "matched": 163,
   "target": "esp32h2",
-  "total": 184
+  "total": 206
 }

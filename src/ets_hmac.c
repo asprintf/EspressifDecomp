@@ -30,3 +30,11 @@ void ets_hmac_disable(void)
     REG_SET_BIT(PCR_HMAC_CONF_REG, PCR_HMAC_RST_EN);
     REG_CLR_BIT(PCR_HMAC_CONF_REG, PCR_HMAC_CLK_EN);
 }
+
+int ets_hmac_calculate_downstream(uint32_t key_block, uint32_t key_purpose)
+{
+    if (key_purpose - 6u > 1u) {
+        return 1;
+    }
+    return hmac_start(key_purpose, key_block);
+}

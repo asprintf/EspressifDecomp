@@ -148,7 +148,7 @@ void uart_tx_wait_idle(uint32_t uart_no)
 
 uint8_t uart_rx_one_char_block(void)
 {
-    uint8_t ch = *(volatile uint8_t *)G_PRINTF_CHANNEL_ADDR;
+    uint8_t ch = *(volatile uint8_t *)G_UART_RX_CHAN_ADDR;
     if (ch == 3u) {
         return usb_serial_device_rx_one_char_block();
     }
@@ -157,7 +157,7 @@ uint8_t uart_rx_one_char_block(void)
 
 int uart_rx_one_char(uint8_t *p_rx_char)
 {
-    uint8_t ch = *(volatile uint8_t *)G_PRINTF_CHANNEL_ADDR;
+    uint8_t ch = *(volatile uint8_t *)G_UART_RX_CHAN_ADDR;
     if (ch == 3u) {
         return usb_serial_device_rx_one_char(p_rx_char);
     }

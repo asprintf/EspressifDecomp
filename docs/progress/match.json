@@ -4017,6 +4017,14 @@
       "src": "src/newlib_ctype.c",
       "status": "match"
     },
+    "0x40018190": {
+      "name": "itoa",
+      "obj_insns": 1,
+      "rom_insns": 1,
+      "score": 0.0,
+      "src": "src/newlib_stdlib.c",
+      "status": "diff"
+    },
     "0x40018192": {
       "name": "labs",
       "obj_insns": 4,
@@ -4051,19 +4059,19 @@
     },
     "0x4001831A": {
       "name": "memcmp",
-      "obj_insns": 12,
+      "obj_insns": 25,
       "rom_insns": 25,
-      "score": 0.5405,
+      "score": 1.0,
       "src": "src/newlib_mem.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x40018362": {
       "name": "memcpy",
-      "obj_insns": 9,
+      "obj_insns": 56,
       "rom_insns": 56,
-      "score": 0.0308,
-      "src": "src/newlib_mem.c",
-      "status": "diff"
+      "score": 1.0,
+      "src": "src/newlib_riscv.c",
+      "status": "match"
     },
     "0x40018420": {
       "name": "memmove",
@@ -4083,11 +4091,27 @@
     },
     "0x4001848E": {
       "name": "memset",
-      "obj_insns": 7,
+      "obj_insns": 52,
       "rom_insns": 55,
-      "score": 0.0323,
+      "score": 0.0187,
       "src": "src/newlib_mem.c",
       "status": "diff"
+    },
+    "0x40018D0A": {
+      "name": "swapfunc",
+      "obj_insns": 24,
+      "rom_insns": 23,
+      "score": 0.766,
+      "src": "src/newlib_stdlib.c",
+      "status": "diff"
+    },
+    "0x4001916E": {
+      "name": "rand_r",
+      "obj_insns": 27,
+      "rom_insns": 27,
+      "score": 1.0,
+      "src": "src/newlib_stdlib.c",
+      "status": "match"
     },
     "0x40019236": {
       "name": "strcasecmp",
@@ -4113,12 +4137,28 @@
       "src": "src/newlib_str.c",
       "status": "match"
     },
+    "0x40019348": {
+      "name": "strcmp",
+      "obj_insns": 29,
+      "rom_insns": 95,
+      "score": 0.0806,
+      "src": "src/newlib_str.c",
+      "status": "diff"
+    },
     "0x40019466": {
       "name": "strcoll",
       "obj_insns": 1,
       "rom_insns": 1,
       "score": 1.0,
       "src": "src/newlib_misc.c",
+      "status": "match"
+    },
+    "0x4001946A": {
+      "name": "strcpy",
+      "obj_insns": 34,
+      "rom_insns": 34,
+      "score": 1.0,
+      "src": "src/newlib_riscv.c",
       "status": "match"
     },
     "0x400194CC": {
@@ -4147,11 +4187,11 @@
     },
     "0x40019536": {
       "name": "strlcat",
-      "obj_insns": 28,
+      "obj_insns": 33,
       "rom_insns": 33,
-      "score": 0.5902,
-      "src": "src/newlib_str.c",
-      "status": "diff"
+      "score": 1.0,
+      "src": "src/newlib_riscv.c",
+      "status": "match"
     },
     "0x4001958A": {
       "name": "strlcpy",
@@ -4160,6 +4200,14 @@
       "score": 1.0,
       "src": "src/newlib_str.c",
       "status": "match"
+    },
+    "0x400195C8": {
+      "name": "strlen",
+      "obj_insns": 36,
+      "rom_insns": 35,
+      "score": 0.7324,
+      "src": "src/newlib_riscv.c",
+      "status": "diff"
     },
     "0x40019630": {
       "name": "strlwr",
@@ -4227,10 +4275,18 @@
     },
     "0x400197B6": {
       "name": "strrchr",
-      "obj_insns": 19,
+      "obj_insns": 22,
       "rom_insns": 22,
-      "score": 0.3902,
-      "src": "src/newlib_str.c",
+      "score": 1.0,
+      "src": "src/newlib_riscv.c",
+      "status": "match"
+    },
+    "0x400197E8": {
+      "name": "strsep",
+      "obj_insns": 4,
+      "rom_insns": 4,
+      "score": 0.75,
+      "src": "src/newlib_stdlib.c",
       "status": "diff"
     },
     "0x400197F0": {
@@ -4243,10 +4299,18 @@
     },
     "0x40019812": {
       "name": "strstr",
-      "obj_insns": 22,
+      "obj_insns": 19,
       "rom_insns": 19,
-      "score": 0.0976,
+      "score": 1.0,
       "src": "src/newlib_str.c",
+      "status": "match"
+    },
+    "0x400198A4": {
+      "name": "strtok_r",
+      "obj_insns": 2,
+      "rom_insns": 2,
+      "score": 0.5,
+      "src": "src/newlib_stdlib.c",
       "status": "diff"
     },
     "0x40019B88": {
@@ -4288,9 +4352,17 @@
       "score": 0.8421,
       "src": "src/newlib_ctype.c",
       "status": "diff"
+    },
+    "0x40019C98": {
+      "name": "utoa",
+      "obj_insns": 1,
+      "rom_insns": 1,
+      "score": 0.0,
+      "src": "src/newlib_stdlib.c",
+      "status": "diff"
     }
   },
-  "matched": 362,
+  "matched": 369,
   "target": "esp32h2",
-  "total": 537
+  "total": 546
 }

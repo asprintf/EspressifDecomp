@@ -92,6 +92,7 @@ struct _reent;
 struct _reent *__getreent(void);
 void *_malloc_r(struct _reent *r, size_t n);
 void *_sbrk_r(struct _reent *r, ptrdiff_t incr);
+char *strchr(const char *s, int c);
 uint64_t systimer_hal_get_counter_value(void *hal, uint32_t counter_id);
 
 // AES functions defined in src/ets_aes.c

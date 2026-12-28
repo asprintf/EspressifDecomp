@@ -332,6 +332,12 @@ def parse_rom_slice(
                 if m_rd and mnem not in ("sw", "sh", "sb", "c.sw", "c.sh", "c.sb", "c.swsp"):
                     prev_ro_regs.pop(m_rd.group(1), None)
             ops = ops_nc
+        if mnem == "c.jal":
+            mnem = "jal"
+            if not ops.startswith("x1,"):
+                ops = "x1," + ops
+        elif mnem == "c.j":
+            pass
         tokens.append((mnem, ops.replace(" ", "")))
     return tokens
 

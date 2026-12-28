@@ -1,12 +1,60 @@
 {
   "compiler": "riscv32-esp-elf-gcc (crosstool-NG esp-2021r2-patch5) 8.4.0",
   "functions": {
+    "0x40000CAC": {
+      "name": "ets_aes_enable",
+      "obj_insns": 15,
+      "rom_insns": 15,
+      "score": 1.0,
+      "src": "src/ets_aes.c",
+      "status": "match"
+    },
     "0x40000CDE": {
       "name": "ets_aes_disable",
       "obj_insns": 8,
       "rom_insns": 8,
       "score": 1.0,
       "src": "src/ets_aes.c",
+      "status": "match"
+    },
+    "0x40000CFA": {
+      "name": "ets_aes_setkey",
+      "obj_insns": 24,
+      "rom_insns": 24,
+      "score": 0.3333,
+      "src": "src/ets_aes.c",
+      "status": "diff"
+    },
+    "0x40000D3E": {
+      "name": "ets_aes_setkey_enc",
+      "obj_insns": 6,
+      "rom_insns": 6,
+      "score": 1.0,
+      "src": "src/ets_aes.c",
+      "status": "match"
+    },
+    "0x40000D4E": {
+      "name": "ets_aes_setkey_dec",
+      "obj_insns": 6,
+      "rom_insns": 6,
+      "score": 1.0,
+      "src": "src/ets_aes.c",
+      "status": "match"
+    },
+    "0x40000D5E": {
+      "name": "ets_aes_block",
+      "obj_insns": 22,
+      "rom_insns": 22,
+      "score": 1.0,
+      "src": "src/ets_aes.c",
+      "status": "match"
+    },
+    "0x40000F84": {
+      "name": "ets_bigint_wait_finish",
+      "obj_insns": 6,
+      "rom_insns": 6,
+      "score": 1.0,
+      "src": "src/ets_bigint.c",
       "status": "match"
     },
     "0x40000FCE": {
@@ -31,6 +79,22 @@
       "rom_insns": 3,
       "score": 1.0,
       "src": "src/ets_sys.c",
+      "status": "match"
+    },
+    "0x40000FFE": {
+      "name": "ds_wait_idle",
+      "obj_insns": 9,
+      "rom_insns": 9,
+      "score": 1.0,
+      "src": "src/ets_ds.c",
+      "status": "match"
+    },
+    "0x4000104C": {
+      "name": "ets_ds_disable",
+      "obj_insns": 8,
+      "rom_insns": 8,
+      "score": 1.0,
+      "src": "src/ets_ds.c",
       "status": "match"
     },
     "0x40001068": {
@@ -234,7 +298,7 @@
       "status": "match"
     }
   },
-  "matched": 30,
+  "matched": 37,
   "target": "esp32h2",
-  "total": 30
+  "total": 38
 }

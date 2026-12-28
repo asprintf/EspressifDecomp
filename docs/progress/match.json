@@ -840,9 +840,177 @@
       "score": 1.0,
       "src": "src/uart_hal.c",
       "status": "match"
+    },
+    "0x40011AF4": {
+      "name": "uart_hal_enable_glitch_filter",
+      "obj_insns": 7,
+      "rom_insns": 7,
+      "score": 1.0,
+      "src": "src/uart_hal.c",
+      "status": "match"
+    },
+    "0x40011B06": {
+      "name": "uart_hal_set_glitch_filter",
+      "obj_insns": 8,
+      "rom_insns": 8,
+      "score": 1.0,
+      "src": "src/uart_hal.c",
+      "status": "match"
+    },
+    "0x40011B1A": {
+      "name": "uart_hal_get_rxd_edge_cnt",
+      "obj_insns": 6,
+      "rom_insns": 6,
+      "score": 1.0,
+      "src": "src/uart_hal.c",
+      "status": "match"
+    },
+    "0x40011B2C": {
+      "name": "uart_hal_get_low_pulse_cnt",
+      "obj_insns": 8,
+      "rom_insns": 8,
+      "score": 1.0,
+      "src": "src/uart_hal.c",
+      "status": "match"
+    },
+    "0x40011B3E": {
+      "name": "uart_hal_get_high_pulse_cnt",
+      "obj_insns": 8,
+      "rom_insns": 8,
+      "score": 1.0,
+      "src": "src/uart_hal.c",
+      "status": "match"
+    },
+    "0x40011B52": {
+      "name": "uart_hal_txfifo_rst",
+      "obj_insns": 18,
+      "rom_insns": 18,
+      "score": 1.0,
+      "src": "src/uart_hal.c",
+      "status": "match"
+    },
+    "0x40011B84": {
+      "name": "uart_hal_rxfifo_rst",
+      "obj_insns": 18,
+      "rom_insns": 18,
+      "score": 1.0,
+      "src": "src/uart_hal.c",
+      "status": "match"
+    },
+    "0x40011BB6": {
+      "name": "uart_hal_set_rx_stop_err",
+      "obj_insns": 10,
+      "rom_insns": 10,
+      "score": 1.0,
+      "src": "src/uart_hal.c",
+      "status": "match"
+    },
+    "0x40011BD4": {
+      "name": "uart_hal_get_txfifo_count",
+      "obj_insns": 7,
+      "rom_insns": 7,
+      "score": 1.0,
+      "src": "src/uart_hal.c",
+      "status": "match"
+    },
+    "0x40011BE6": {
+      "name": "uart_hal_get_rxfifo_count",
+      "obj_insns": 6,
+      "rom_insns": 6,
+      "score": 1.0,
+      "src": "src/uart_hal.c",
+      "status": "match"
+    },
+    "0x40011C40": {
+      "name": "uart_hal_clk_set_div",
+      "obj_insns": 22,
+      "rom_insns": 22,
+      "score": 1.0,
+      "src": "src/uart_hal.c",
+      "status": "match"
+    },
+    "0x40011C7A": {
+      "name": "uart_hal_clk_source_sel",
+      "obj_insns": 25,
+      "rom_insns": 25,
+      "score": 1.0,
+      "src": "src/uart_hal.c",
+      "status": "match"
+    },
+    "0x40011CBA": {
+      "name": "uart_hal_set_parity",
+      "obj_insns": 11,
+      "rom_insns": 11,
+      "score": 1.0,
+      "src": "src/uart_hal.c",
+      "status": "match"
+    },
+    "0x40011CD8": {
+      "name": "uart_hal_set_stop_bits_num",
+      "obj_insns": 12,
+      "rom_insns": 12,
+      "score": 1.0,
+      "src": "src/uart_hal.c",
+      "status": "match"
+    },
+    "0x40011CFC": {
+      "name": "uart_hal_set_data_bits_num",
+      "obj_insns": 12,
+      "rom_insns": 12,
+      "score": 1.0,
+      "src": "src/uart_hal.c",
+      "status": "match"
+    },
+    "0x40011D1C": {
+      "name": "uart_hal_set_rxfifo_trigger",
+      "obj_insns": 9,
+      "rom_insns": 9,
+      "score": 1.0,
+      "src": "src/uart_hal.c",
+      "status": "match"
+    },
+    "0x40011D34": {
+      "name": "uart_hal_write_fifo",
+      "obj_insns": 5,
+      "rom_insns": 5,
+      "score": 1.0,
+      "src": "src/uart_hal.c",
+      "status": "match"
+    },
+    "0x40011D40": {
+      "name": "uart_hal_read_fifo",
+      "obj_insns": 6,
+      "rom_insns": 6,
+      "score": 1.0,
+      "src": "src/uart_hal.c",
+      "status": "match"
+    },
+    "0x40011D50": {
+      "name": "uart_hal_get_fsm_status",
+      "obj_insns": 7,
+      "rom_insns": 7,
+      "score": 1.0,
+      "src": "src/uart_hal.c",
+      "status": "match"
+    },
+    "0x40011D60": {
+      "name": "uart_hal_gpio_tx_config",
+      "obj_insns": 19,
+      "rom_insns": 19,
+      "score": 1.0,
+      "src": "src/uart_hal.c",
+      "status": "match"
+    },
+    "0x40011D92": {
+      "name": "uart_hal_gpio_rx_config",
+      "obj_insns": 19,
+      "rom_insns": 19,
+      "score": 1.0,
+      "src": "src/uart_hal.c",
+      "status": "match"
     }
   },
-  "matched": 98,
+  "matched": 119,
   "target": "esp32h2",
-  "total": 106
+  "total": 127
 }

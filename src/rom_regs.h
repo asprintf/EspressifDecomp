@@ -120,14 +120,41 @@ extern "C" {
 #define IO_MUX_FUN_WPD        (1u << 7)
 
 // UART base (stride 0x1000 per port)
-#define UART_REG_BASE(n)      (0x60000000u + ((uint32_t)(n) * 0x1000u))
-#define UART_INT_ST_REG(n)    (UART_REG_BASE(n) + 0x008u)
-#define UART_INT_ENA_REG(n)   (UART_REG_BASE(n) + 0x00Cu)
-#define UART_INT_CLR_REG(n)   (UART_REG_BASE(n) + 0x010u)
-#define UART_CONF0_REG(n)     (UART_REG_BASE(n) + 0x020u)
-#define UART_ID_REG(n)        (UART_REG_BASE(n) + 0x098u)
-#define UART_AUTOBAUD_EN      (1u << 19)
-#define UART_REG_UPDATE       (1u << 0)
+#define UART_REG_BASE(n)         (0x60000000u + ((uint32_t)(n) * 0x1000u))
+#define UART_FIFO_REG(n)         (UART_REG_BASE(n) + 0x000u)
+#define UART_INT_ST_REG(n)       (UART_REG_BASE(n) + 0x008u)
+#define UART_INT_ENA_REG(n)      (UART_REG_BASE(n) + 0x00Cu)
+#define UART_INT_CLR_REG(n)      (UART_REG_BASE(n) + 0x010u)
+#define UART_CLKDIV_REG(n)       (UART_REG_BASE(n) + 0x014u)
+#define UART_RX_FILT_REG(n)      (UART_REG_BASE(n) + 0x018u)
+#define UART_STATUS_REG(n)       (UART_REG_BASE(n) + 0x01Cu)
+#define UART_CONF0_REG(n)        (UART_REG_BASE(n) + 0x020u)
+#define UART_CONF1_REG(n)        (UART_REG_BASE(n) + 0x024u)
+#define UART_FSM_STATUS_REG(n)   (UART_REG_BASE(n) + 0x070u)
+#define UART_LOWPULSE_REG(n)     (UART_REG_BASE(n) + 0x07Cu)
+#define UART_HIGHPULSE_REG(n)    (UART_REG_BASE(n) + 0x080u)
+#define UART_RXD_CNT_REG(n)      (UART_REG_BASE(n) + 0x084u)
+#define UART_ID_REG(n)           (UART_REG_BASE(n) + 0x098u)
+
+#define UART_PARITY_M            (1u << 0)
+#define UART_BIT_NUM_M           (0x3u << 2)
+#define UART_STOP_BIT_NUM_M      (0x3u << 4)
+#define UART_RXFIFO_RST          (1u << 18)
+#define UART_TXFIFO_RST          (1u << 19)
+#define UART_AUTOBAUD_EN         (1u << 19)
+#define UART_ERR_WR_MASK         (1u << 18)
+#define UART_GLITCH_FILT_M       0xFFu
+#define UART_GLITCH_FILT_EN      (1u << 8)
+#define UART_REG_UPDATE          (1u << 0)
+#define UART_CLKDIV_M            0x00000FFFu
+#define UART_CLKDIV_FRAG_M       (0xFu << 20)
+
+#define PCR_UART0_SCLK_CONF_REG  0x60096004u
+#define PCR_UART1_SCLK_CONF_REG  0x60096010u
+#define PCR_UART_SCLK_SEL_M      (0x3u << 20)
+
+#define IO_MUX_GPIO23_REG        (IO_MUX_BASE + 0x060u)
+#define IO_MUX_GPIO24_REG        (IO_MUX_BASE + 0x064u)
 
 // DRAM printf channel
 #define G_PRINTF_CHANNEL_ADDR 0x4084FEFCu

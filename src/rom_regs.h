@@ -106,6 +106,31 @@ extern "C" {
 #define LP_SYS_WAKE_LEN       (LP_SYS_BASE + 0x014u)
 #define LP_SYS_WAKE_ADDR      (LP_SYS_BASE + 0x018u)
 #define LP_SYS_WAKE_CRC       (LP_SYS_BASE + 0x01Cu)
+#define LP_SYS_GPIO_HOLD_REG  (LP_SYS_BASE + 0x02Cu)
+
+// IO_MUX registers
+#define IO_MUX_BASE           0x60090000u
+#define IO_MUX_PIN_REG(n)     (IO_MUX_BASE + 0x004u + ((uint32_t)(n) * 4u))
+#define IO_MUX_MAX_PIN        27u
+#define IO_MUX_MCU_SEL_M      (0x7u << 12)
+#define IO_MUX_MCU_SEL_GPIO   (1u << 12)
+#define IO_MUX_FUN_DRV_M      (0x3u << 10)
+#define IO_MUX_FUN_IE         (1u << 9)
+#define IO_MUX_FUN_WPU        (1u << 8)
+#define IO_MUX_FUN_WPD        (1u << 7)
+
+// UART base (stride 0x1000 per port)
+#define UART_REG_BASE(n)      (0x60000000u + ((uint32_t)(n) * 0x1000u))
+#define UART_INT_ST_REG(n)    (UART_REG_BASE(n) + 0x008u)
+#define UART_INT_ENA_REG(n)   (UART_REG_BASE(n) + 0x00Cu)
+#define UART_INT_CLR_REG(n)   (UART_REG_BASE(n) + 0x010u)
+#define UART_CONF0_REG(n)     (UART_REG_BASE(n) + 0x020u)
+#define UART_ID_REG(n)        (UART_REG_BASE(n) + 0x098u)
+#define UART_AUTOBAUD_EN      (1u << 19)
+#define UART_REG_UPDATE       (1u << 0)
+
+// DRAM printf channel
+#define G_PRINTF_CHANNEL_ADDR 0x4084FEFCu
 
 // Interrupt matrix UART0 source register
 #define INTERRUPT_UART0_REG   0x60010084u

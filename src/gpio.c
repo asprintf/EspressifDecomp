@@ -95,3 +95,73 @@ void gpio_output_disable(uint32_t gpio)
     }
     REG_CLR_BIT(GPIO_ENABLE_REG, 1u << gpio);
 }
+
+void gpio_pad_select_gpio(uint32_t gpio_num)
+{
+    if (gpio_num > IO_MUX_MAX_PIN) {
+        return;
+    }
+    uint32_t val = REG_READ(IO_MUX_PIN_REG(gpio_num));
+    val = (val & ~IO_MUX_MCU_SEL_M) | IO_MUX_MCU_SEL_GPIO;
+    REG_WRITE(IO_MUX_PIN_REG(gpio_num), val);
+}
+
+void gpio_pad_set_drv(uint32_t gpio_num, uint32_t drv)
+{
+    if (gpio_num > IO_MUX_MAX_PIN) {
+        return;
+    }
+    uint32_t drv_bits = (drv << 10) & IO_MUX_FUN_DRV_M;
+    uint32_t val = REG_READ(IO_MUX_PIN_REG(gpio_num)) & ~IO_MUX_FUN_DRV_M;
+    REG_WRITE(IO_MUX_PIN_REG(gpio_num), drv_bits | val);
+}
+
+void gpio_pad_pullup(uint32_t gpio_num)
+{
+    if (gpio_num > IO_MUX_MAX_PIN) {
+        return;
+    }
+    REG_CLR_BIT(IO_MUX_PIN_REG(gpio_num), IO_MUX_FUN_WPD);
+    REG_SET_BIT(IO_MUX_PIN_REG(gpio_num), IO_MUX_FUN_WPU);
+}
+
+void gpio_pad_pulldown(uint32_t gpio_num)
+{
+    if (gpio_num > IO_MUX_MAX_PIN) {
+        return;
+    }
+    REG_CLR_BIT(IO_MUX_PIN_REG(gpio_num), IO_MUX_FUN_WPU);
+    REG_SET_BIT(IO_MUX_PIN_REG(gpio_num), IO_MUX_FUN_WPD);
+}
+
+void gpio_pad_input_enable(uint32_t gpio_num)
+{
+    if (gpio_num > IO_MUX_MAX_PIN) {
+        return;
+    }
+    REG_SET_BIT(IO_MUX_PIN_REG(gpio_num), IO_MUX_FUN_IE);
+}
+
+void gpio_pad_input_disable(uint32_t gpio_num)
+{
+    if (gpio_num > IO_MUX_MAX_PIN) {
+        return;
+    }
+    REG_CLR_BIT(IO_MUX_PIN_REG(gpio_num), IO_MUX_FUN_IE);
+}
+
+void gpio_pad_unhold(uint32_t gpio_num)
+{
+    if (gpio_num > GPIO_MAX_PIN) {
+        return;
+    }
+    REG_CLR_BIT(LP_SYS_GPIO_HOLD_REG, 1u << gpio_num);
+}
+
+void gpio_pad_hold(uint32_t gpio_num)
+{
+    if (gpio_num > GPIO_MAX_PIN) {
+        return;
+    }
+    REG_SET_BIT(LP_SYS_GPIO_HOLD_REG, 1u << gpio_num);
+}

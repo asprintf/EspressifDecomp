@@ -25,6 +25,12 @@ extern void uart_serial_init(uint32_t uart_no);
 extern void uart_serial_config(uint32_t uart_no);
 extern void ets_set_printf_channel(uint8_t ch);
 extern uint32_t uart_serial_baudrate_detect(uint32_t uart_no);
+extern uint32_t usb_serial_device_print_is_enabled(void);
+extern int usb_serial_device_tx_one_char(uint8_t ch);
+extern void usb_serial_device_tx_flush(void);
+extern uint8_t usb_serial_device_rx_one_char_block(void);
+extern int usb_serial_device_rx_one_char(uint8_t *p_rx_char);
+extern void uart_serial_rx_isr_handler(void *arg);
 
 void uart_serial_intr_config(uint32_t uart_no)
 {
@@ -115,4 +121,71 @@ uint32_t uart_baudrate_detect(uint32_t uart_no)
         return 1;
     }
     return uart_serial_baudrate_detect(uart_no);
+}
+
+void uart_div_modify(uint32_t uart_no, uint32_t div)
+{
+    if (uart_no > 1u) {
+        return;
+    }
+    uart_serial_div_modify(uart_no, div);
+}
+
+int uart_tx_one_char3(uint8_t ch)
+{
+    int ret = 0;
+    if (usb_serial_device_print_is_enabled()) {
+        ret = usb_serial_device_tx_one_char(ch);
+        if (ch == '\n') {
+            usb_serial_device_tx_flush();
+        }
+    }
+    return ret;
+}
+
+void uart_tx_flush(uint32_t uart_no)
+{
+    if (uart_no == 3u) {
+        usb_serial_device_tx_flush();
+    } else if (uart_no <= 1u) {
+        uart_serial_tx_flush(uart_no);
+    }
+}
+
+void uart_tx_send_queued_data(uint32_t uart_no)
+{
+    if (uart_no == 3u) {
+        usb_serial_device_tx_flush();
+    }
+}
+
+void uart_tx_wait_idle(uint32_t uart_no)
+{
+    if (uart_no > 1u) {
+        return;
+    }
+    uart_serial_tx_idle(uart_no);
+}
+
+uint8_t uart_rx_one_char_block(void)
+{
+    uint8_t ch = *(volatile uint8_t *)G_PRINTF_CHANNEL_ADDR;
+    if (ch == 3u) {
+        return usb_serial_device_rx_one_char_block();
+    }
+    return uart_serial_rx_one_char_block(ch);
+}
+
+int uart_rx_one_char(uint8_t *p_rx_char)
+{
+    uint8_t ch = *(volatile uint8_t *)G_PRINTF_CHANNEL_ADDR;
+    if (ch == 3u) {
+        return usb_serial_device_rx_one_char(p_rx_char);
+    }
+    return uart_serial_rx_one_char(ch, p_rx_char);
+}
+
+void uart_rx_intr_handler(void *arg)
+{
+    uart_serial_rx_isr_handler(arg);
 }

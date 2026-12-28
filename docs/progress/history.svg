@@ -21,11 +21,11 @@
 <text class="m" font-size="11" x="46" y="44.0" text-anchor="end">100%</text>
 <text class="m" font-size="11" x="261.0" y="278" text-anchor="middle">2026-12-28</text>
 <circle class="f3 sep" cx="261.0" cy="40.0" r="4.5"><title>2026-12-28 identified: 752</title></circle>
-<circle class="f2 sep" cx="261.0" cy="232.7" r="4.5"><title>2026-12-28 reconstructed: 81</title></circle>
+<circle class="f2 sep" cx="261.0" cy="225.8" r="4.5"><title>2026-12-28 reconstructed: 105</title></circle>
 <circle class="f1 sep" cx="261.0" cy="256.0" r="4.5"><title>2026-12-28 tested: 0</title></circle>
-<circle class="f0 sep" cx="261.0" cy="234.2" r="4.5"><title>2026-12-28 byte-matched: 76</title></circle>
+<circle class="f0 sep" cx="261.0" cy="228.1" r="4.5"><title>2026-12-28 byte-matched: 97</title></circle>
 <text font-size="12" x="480.0" y="44.0">identified <tspan class="m">752</tspan></text>
-<text font-size="12" x="480.0" y="236.7">reconstructed <tspan class="m">81</tspan></text>
-<text font-size="12" x="480.0" y="250.7">byte-matched <tspan class="m">76</tspan></text>
-<text font-size="12" x="480.0" y="264.7">tested <tspan class="m">0</tspan></text>
+<text font-size="12" x="480.0" y="229.8">reconstructed <tspan class="m">105</tspan></text>
+<text font-size="12" x="480.0" y="243.8">byte-matched <tspan class="m">97</tspan></text>
+<text font-size="12" x="480.0" y="260.0">tested <tspan class="m">0</tspan></text>
 </svg>

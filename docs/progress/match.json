@@ -217,6 +217,54 @@
       "src": "src/ets_intr.c",
       "status": "diff"
     },
+    "0x400030DC": {
+      "name": "rtc_get_reset_reason",
+      "obj_insns": 4,
+      "rom_insns": 4,
+      "score": 1.0,
+      "src": "src/rtc.c",
+      "status": "match"
+    },
+    "0x400030E8": {
+      "name": "rtc_get_wakeup_cause",
+      "obj_insns": 3,
+      "rom_insns": 3,
+      "score": 1.0,
+      "src": "src/rtc.c",
+      "status": "match"
+    },
+    "0x400030F2": {
+      "name": "rtc_is_deep_sleep_reset",
+      "obj_insns": 6,
+      "rom_insns": 6,
+      "score": 1.0,
+      "src": "src/rtc.c",
+      "status": "match"
+    },
+    "0x40003104": {
+      "name": "esp_rom_set_rtc_wake_addr",
+      "obj_insns": 22,
+      "rom_insns": 22,
+      "score": 1.0,
+      "src": "src/rtc.c",
+      "status": "match"
+    },
+    "0x40003144": {
+      "name": "esp_rom_get_rtc_wake_addr",
+      "obj_insns": 19,
+      "rom_insns": 20,
+      "score": 0.6667,
+      "src": "src/rtc.c",
+      "status": "diff"
+    },
+    "0x400031B8": {
+      "name": "rtc_unhold_all_pads",
+      "obj_insns": 10,
+      "rom_insns": 10,
+      "score": 1.0,
+      "src": "src/rtc.c",
+      "status": "match"
+    },
     "0x40003CAC": {
       "name": "ets_sha_disable",
       "obj_insns": 8,
@@ -433,6 +481,102 @@
       "src": "src/third_party/miniz.c",
       "status": "match"
     },
+    "0x4000B584": {
+      "name": "uart_serial_intr_config",
+      "obj_insns": 18,
+      "rom_insns": 18,
+      "score": 1.0,
+      "src": "src/uart.c",
+      "status": "match"
+    },
+    "0x4000B69A": {
+      "name": "uart_serial_div_modify",
+      "obj_insns": 8,
+      "rom_insns": 8,
+      "score": 1.0,
+      "src": "src/uart.c",
+      "status": "match"
+    },
+    "0x4000B6B4": {
+      "name": "uart_serial_tx_one_char",
+      "obj_insns": 14,
+      "rom_insns": 14,
+      "score": 1.0,
+      "src": "src/uart.c",
+      "status": "match"
+    },
+    "0x4000B6DC": {
+      "name": "uart_serial_tx_flush",
+      "obj_insns": 6,
+      "rom_insns": 6,
+      "score": 1.0,
+      "src": "src/uart.c",
+      "status": "match"
+    },
+    "0x4000B6EE": {
+      "name": "uart_serial_tx_idle",
+      "obj_insns": 9,
+      "rom_insns": 9,
+      "score": 1.0,
+      "src": "src/uart.c",
+      "status": "match"
+    },
+    "0x4000B708": {
+      "name": "uart_serial_rx_one_char_block",
+      "obj_insns": 8,
+      "rom_insns": 8,
+      "score": 1.0,
+      "src": "src/uart.c",
+      "status": "match"
+    },
+    "0x4000B720": {
+      "name": "uart_serial_rx_one_char",
+      "obj_insns": 12,
+      "rom_insns": 12,
+      "score": 1.0,
+      "src": "src/uart.c",
+      "status": "match"
+    },
+    "0x4000B742": {
+      "name": "uart_serial_rx_intr_disable",
+      "obj_insns": 8,
+      "rom_insns": 8,
+      "score": 1.0,
+      "src": "src/uart.c",
+      "status": "match"
+    },
+    "0x4000B75A": {
+      "name": "uart_serial_rx_intr_enable",
+      "obj_insns": 8,
+      "rom_insns": 8,
+      "score": 1.0,
+      "src": "src/uart.c",
+      "status": "match"
+    },
+    "0x4000B77E": {
+      "name": "Uart_Init",
+      "obj_insns": 11,
+      "rom_insns": 11,
+      "score": 1.0,
+      "src": "src/uart.c",
+      "status": "match"
+    },
+    "0x4000B7A0": {
+      "name": "uart_tx_switch",
+      "obj_insns": 3,
+      "rom_insns": 3,
+      "score": 1.0,
+      "src": "src/uart.c",
+      "status": "match"
+    },
+    "0x4000B7AC": {
+      "name": "uart_baudrate_detect",
+      "obj_insns": 7,
+      "rom_insns": 7,
+      "score": 1.0,
+      "src": "src/uart.c",
+      "status": "match"
+    },
     "0x40010938": {
       "name": "gpio_output_set",
       "obj_insns": 6,
@@ -506,7 +650,7 @@
       "status": "match"
     }
   },
-  "matched": 60,
+  "matched": 77,
   "target": "esp32h2",
-  "total": 64
+  "total": 82
 }

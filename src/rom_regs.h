@@ -96,6 +96,20 @@ extern "C" {
 #define GPIO_FUNC_IN_GPIO_SEL 58u
 #define GPIO_MAX_PIN          31u
 
+// RTC / LP_AON / PMU registers
+#define LP_AON_BASE           0x600B0000u
+#define LP_AON_RESET_CAUSE    (LP_AON_BASE + 0x410u)
+#define LP_AON_WAKEUP_CAUSE   (LP_AON_BASE + 0x140u)
+#define LP_AON_PAD_HOLD       (LP_AON_BASE + 0x0E4u)
+
+#define LP_SYS_BASE           0x600B1000u
+#define LP_SYS_WAKE_LEN       (LP_SYS_BASE + 0x014u)
+#define LP_SYS_WAKE_ADDR      (LP_SYS_BASE + 0x018u)
+#define LP_SYS_WAKE_CRC       (LP_SYS_BASE + 0x01Cu)
+
+// Interrupt matrix UART0 source register
+#define INTERRUPT_UART0_REG   0x60010084u
+
 #ifdef __cplusplus
 }
 #endif

@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build
 
-DEF = re.compile(r"^(?!extern\b)[A-Za-z_][^;{}()\n:]*?\b(\w+)\s*\([^;{}/]*\)\s*\{", re.M)
+DEF = re.compile(r"^(?!extern\b)(?:__attribute__\s*\(\([^)]*\)\)\s+)?[A-Za-z_][^;{}()\n:]*?\b(\w+)\s*\([^;{}/]*\)\s*\{", re.M)
 ASM_DEF = re.compile(r"^\s*\.type\s+(\w+)\s*,\s*@function", re.M)
 INSN_RE = re.compile(r"^\s*([0-9a-f]+):\s+([0-9a-f]+)\s+(\S+)(?:\s+(.*?))?\s*$")
 RELOC_RE = re.compile(r"^\s*([0-9a-f]+):\s+(R_RISCV_\S+)\s+(\S+)")
@@ -342,9 +342,13 @@ def parse_rom_slice(
         insns.append((int(im.group(1), 16), im.group(3), (im.group(4) or "").strip()))
     off_to_idx = {off: i for i, (off, _m, _o) in enumerate(insns)}
     prev_ro_regs: dict[str, bool] = {}
+    prev_hi_regs: dict[str, int] = {}
     tokens: list[tuple[str, str]] = []
     for _pc, mnem, ops in insns:
         if mnem == "lui":
+            m_hi_any = re.match(r"^(x\d+),\s*0x([0-9a-f]+)$", ops)
+            if m_hi_any:
+                prev_hi_regs[m_hi_any.group(1)] = int(m_hi_any.group(2), 16)
             m_hi_trk = re.match(r"^(x\d+),\s*0x(4001[cdef]|40020)$", ops)
             if m_hi_trk:
                 prev_ro_regs[m_hi_trk.group(1)] = True
@@ -376,27 +380,50 @@ def parse_rom_slice(
         else:
             ops_nc = re.sub(r"\s*#.*$", "", ops).strip()
             # Normalize ROM rodata address materialization (0x4001D000..0x4001FFFF)
+            # and ROM code function-pointer materialization (0x40000000..0x4001BFFF)
             if mnem == "lui":
                 m_hi = re.match(r"^(x\d+),\s*0x(4001[cdef]|40020)$", ops_nc)
                 if m_hi:
                     prev_ro_regs[m_hi.group(1)] = True
                     tokens.append((mnem, f"{m_hi.group(1)},<ro-hi>"))
                     continue
+                m_code_hi = re.match(r"^(x\d+),\s*0x(400[01][0-9a-f])$", ops_nc)
+                if m_code_hi and int(m_code_hi.group(2), 16) < 0x4001C:
+                    prev_hi_regs[m_code_hi.group(1)] = int(m_code_hi.group(2), 16)
             elif mnem == "addi" and _pc is not None:
-                m_lo = re.match(r"^(x\d+),\s*(x\d+),\s*-?\d+$", ops_nc)
+                m_lo = re.match(r"^(x\d+),\s*(x\d+),\s*(-?\d+)$", ops_nc)
                 if m_lo and prev_ro_regs.get(m_lo.group(2)):
                     if m_lo.group(1) == m_lo.group(2):
                         prev_ro_regs.pop(m_lo.group(2), None)
                     tokens.append((mnem, f"{m_lo.group(1)},{m_lo.group(2)},<ro-lo>"))
                     continue
+                if m_lo and m_lo.group(2) in prev_hi_regs:
+                    rd, rs, imm = m_lo.group(1), m_lo.group(2), int(m_lo.group(3))
+                    hi = prev_hi_regs[rs]
+                    if imm == 0 and rd == rs and hi >= 0x60000:
+                        # Skip linker %lo(sym) == 0 no-op on page-aligned MMIO bases
+                        prev_hi_regs.pop(rs, None)
+                        continue
+                    if 0x40000 <= hi < 0x4001C and ((hi << 12) + imm) in addr_names:
+                        # Back-patch matching lui token to <ro-hi>
+                        for bi in range(len(tokens) - 1, -1, -1):
+                            if tokens[bi][0] == "lui" and tokens[bi][1] == f"{rs},0x{hi:x}":
+                                tokens[bi] = ("lui", f"{rs},<ro-hi>")
+                                break
+                        if rd == rs:
+                            prev_hi_regs.pop(rs, None)
+                        tokens.append((mnem, f"{rd},{rs},<ro-lo>"))
+                        continue
                 m_rd = re.match(r"^(x\d+),", ops_nc)
                 if m_rd:
                     prev_ro_regs.pop(m_rd.group(1), None)
+                    prev_hi_regs.pop(m_rd.group(1), None)
             else:
                 # Any other write to rd clears its tracked rodata hi20 state
                 m_rd = re.match(r"^(x\d+),", ops_nc)
                 if m_rd and mnem not in ("sw", "sh", "sb", "c.sw", "c.sh", "c.sb", "c.swsp"):
                     prev_ro_regs.pop(m_rd.group(1), None)
+                    prev_hi_regs.pop(m_rd.group(1), None)
             ops = ops_nc
         if mnem == "c.jal":
             mnem = "jal"
@@ -406,6 +433,35 @@ def parse_rom_slice(
             mnem = "jal"
             ops = "x0," + ops
         tokens.append((mnem, ops.replace(" ", "")))
+    # Re-index local# targets if any %lo(sym)==0 addi no-op was skipped
+    if len(tokens) != len(insns):
+        kept_map: dict[int, int] = {}
+        new_idx = 0
+        skip_check_hi: dict[str, int] = {}
+        for old_idx, (_pc, mnem, ops) in enumerate(insns):
+            ops_nc = re.sub(r"\s*#.*$", "", ops).strip()
+            if mnem == "lui":
+                m_hi_any = re.match(r"^(x\d+),\s*0x([0-9a-f]+)$", ops_nc)
+                if m_hi_any:
+                    skip_check_hi[m_hi_any.group(1)] = int(m_hi_any.group(2), 16)
+            elif mnem == "addi":
+                m_lo = re.match(r"^(x\d+),\s*(x\d+),\s*(-?\d+)$", ops_nc)
+                if m_lo and m_lo.group(2) in skip_check_hi:
+                    rd, rs, imm = m_lo.group(1), m_lo.group(2), int(m_lo.group(3))
+                    if imm == 0 and rd == rs and skip_check_hi[rs] >= 0x60000:
+                        skip_check_hi.pop(rs, None)
+                        kept_map[old_idx] = new_idx
+                        continue
+            elif mnem not in ("sw", "sh", "sb", "c.sw", "c.sh", "c.sb", "c.swsp"):
+                m_rd = re.match(r"^(x\d+),", ops_nc)
+                if m_rd:
+                    skip_check_hi.pop(m_rd.group(1), None)
+            kept_map[old_idx] = new_idx
+            new_idx += 1
+        tokens = [
+            (m, re.sub(r"local#(\d+)", lambda lm: f"local#{kept_map.get(int(lm.group(1)), int(lm.group(1)))}", o))
+            for m, o in tokens
+        ]
     return tokens
 
 

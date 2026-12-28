@@ -110,10 +110,11 @@ void Cache_Enable_ICache_Autoload(void)
 uint32_t Cache_Suspend_ICache_Autoload(void)
 {
     uint32_t enabled = REG_READ(CACHE_L1_AUTOLOAD_CTRL_REG) & 1u;
-    if (enabled != 0u) {
-        REG_CLR_BIT(CACHE_L1_AUTOLOAD_CTRL_REG, 1u);
-        while (!(REG_READ(CACHE_L1_AUTOLOAD_CTRL_REG) & 2u)) {
-        }
+    if (enabled == 0u) {
+        return 0u;
+    }
+    REG_CLR_BIT(CACHE_L1_AUTOLOAD_CTRL_REG, 1u);
+    while (!(REG_READ(CACHE_L1_AUTOLOAD_CTRL_REG) & 2u)) {
     }
     return enabled;
 }

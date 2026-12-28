@@ -318,7 +318,7 @@ int spi_flash_chip_generic_get_write_protect(esp_flash_chip_t *chip, bool *out_w
     uint32_t sr;
     int err = chip->chip_drv->read_reg(chip, 1u, &sr);
     if (err == ESP_OK) {
-        *out_write_protect = ((sr >> 1) & 1u) ^ 1u;
+        *out_write_protect = ((sr & 2u) == 0u);
     }
     return err;
 }

@@ -155,6 +155,38 @@ extern "C" {
 
 #define IO_MUX_GPIO23_REG        (IO_MUX_BASE + 0x060u)
 #define IO_MUX_GPIO24_REG        (IO_MUX_BASE + 0x064u)
+#define IO_MUX_GPIO18_REG        (IO_MUX_BASE + 0x048u)
+#define IO_MUX_GPIO19_REG        (IO_MUX_BASE + 0x04Cu)
+
+// USB Serial/JTAG registers
+#define USB_SERIAL_JTAG_EP1_REG      0x6000F000u
+#define USB_SERIAL_JTAG_EP1_CONF_REG 0x6000F004u
+#define USB_SERIAL_JTAG_WR_DONE      (1u << 0)
+#define USB_SERIAL_JTAG_RX_AVAIL     (1u << 2)
+
+// SPI0 / SPI1 / Flash Encryption registers
+#define SPI0_BASE                    0x60003000u
+#define SPI1_BASE                    0x60002000u
+#define SPI0_CMD_REG                 (SPI0_BASE + 0x000u)
+#define SPI0_CTRL_REG                (SPI0_BASE + 0x008u)
+#define SPI0_CTRL1_REG               (SPI0_BASE + 0x00Cu)
+#define SPI0_SUSP_CTRL_REG           (SPI0_BASE + 0x09Cu)
+#define SPI0_MISC_REG                (SPI0_BASE + 0x0A4u)
+
+#define SPI1_XTS_PLAIN_BASE          (SPI1_BASE + 0x300u)
+#define SPI1_XTS_LINESIZE_REG        (SPI1_BASE + 0x340u)
+#define SPI1_XTS_DESTINATION_REG     (SPI1_BASE + 0x344u)
+#define SPI1_XTS_PHYSICAL_ADDR_REG   (SPI1_BASE + 0x348u)
+#define SPI1_XTS_TRIGGER_REG         (SPI1_BASE + 0x34Cu)
+#define SPI1_XTS_RELEASE_REG         (SPI1_BASE + 0x350u)
+#define SPI1_XTS_DESTROY_REG         (SPI1_BASE + 0x354u)
+#define SPI1_XTS_STATE_REG           (SPI1_BASE + 0x358u)
+
+#define SYSTEM_XTS_AES_CONF_REG      0x60095000u
+
+// DRAM flash globals
+#define G_ROM_FLASHCHIP_ADDR         0x4084FFECu
+#define G_ROM_SPI_FLASH_CB_ADDR      0x4084FFF0u
 
 // DRAM printf channel
 #define G_PRINTF_CHANNEL_ADDR 0x4084FEFCu

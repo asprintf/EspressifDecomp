@@ -33,6 +33,12 @@ uint8_t usb_serial_device_rx_one_char_block(void);
 int usb_serial_device_rx_one_char(uint8_t *p_rx_char);
 void uart_serial_rx_isr_handler(void *arg);
 
+// eFuse / SPI flash helpers not yet reconstructed
+uint32_t ets_efuse_usb_print_is_disabled(void);
+void Wait_SPI_Idle(void *flashchip);
+void _SPI_write_enable(void);
+int esp_rom_spiflash_read_user_cmd(uint32_t *status, uint8_t cmd);
+
 #ifdef __cplusplus
 }
 #endif

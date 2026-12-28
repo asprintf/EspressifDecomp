@@ -17,6 +17,22 @@ void uart_ll_update(uint32_t uart_no)
     REG_SET_BIT(UART_ID_REG(uart_no), UART_REG_UPDATE);
 }
 
+void uart_hal_core_rst(void)
+{
+}
+
+void uart_hal_clk_enable(uint32_t uart_no)
+{
+    REG_WRITE(UART_CLK_CONF_REG(uart_no), 0x03000000u);
+    if (uart_no == 0u) {
+        REG_WRITE(PCR_UART0_SCLK_CONF_REG, 0x00400000u);
+        REG_CLR_BIT(PCR_UART0_SCLK_CONF_REG, 0x000FF000u);
+    } else if (uart_no == 1u) {
+        REG_WRITE(PCR_UART1_SCLK_CONF_REG, 0x00400000u);
+        REG_CLR_BIT(PCR_UART1_SCLK_CONF_REG, 0x000FF000u);
+    }
+}
+
 void uart_hal_clr_intsts_mask(uint32_t uart_no, uint32_t mask)
 {
     REG_WRITE(UART_INT_CLR_REG(uart_no), mask);

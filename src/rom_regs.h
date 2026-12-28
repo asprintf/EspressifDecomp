@@ -23,6 +23,11 @@ extern "C" {
 
 // Interrupt matrix base register
 #define INTERRUPT_CORE0_BASE  0x60010000u
+#define INTMTX_CORE0_PRIO(n)  (0x20001010u + ((uint32_t)(n) * 4u))
+#define INTC_INT_ENABLE_REG   0x20001000u
+#define INTC_INT_TYPE_REG     0x20001004u
+#define INTC_INT_THRESH_REG   0x20001090u
+#define G_INTR_HANDLER_TBL    0x4084FDE0u
 
 // PCR clock & reset registers
 #define PCR_AES_CONF_REG      0x600960C4u
@@ -45,6 +50,8 @@ extern "C" {
 #define PCR_DS_CONF_REG       0x600960DCu
 #define PCR_DS_RST_EN         (1u << 1)
 #define PCR_DS_CLK_EN         (1u << 0)
+#define PCR_DS_READY          (1u << 2)
+#define PCR_SHA_READY         (1u << 2)
 
 #define PCR_HMAC_CONF_REG     0x600960E0u
 #define PCR_HMAC_CLK_EN       (1u << 0)
@@ -63,17 +70,24 @@ extern "C" {
 #define AES_STATE_REG         0x6008804Cu
 
 // RSA / BigInt peripheral registers
+#define RSA_Z_BASE            0x6008A200u
 #define RSA_CLEAN_REG         0x6008A808u
 #define RSA_MODEXP_START_REG  0x6008A80Cu
 #define RSA_MODMULT_START_REG 0x6008A810u
 #define RSA_QUERY_IDLE_REG    0x6008A818u
 #define RSA_CLEAR_INT_REG     0x6008A81Cu
 
+// SHA peripheral registers
+#define SHA_BUSY_REG          0x60089018u
+#define SHA_H_BASE            0x60089040u
+
 // DS (Digital Signature) registers
 #define DS_QUERY_BUSY_REG     0x6008CE0Cu
 
 // HMAC peripheral registers
-#define HMAC_QUERY_BUSY_REG   0x6008D06Cu
+#define HMAC_SET_INVALIDATE_JTAG_REG 0x6008D060u
+#define HMAC_SET_INVALIDATE_DS_REG   0x6008D064u
+#define HMAC_QUERY_BUSY_REG          0x6008D06Cu
 
 // GPIO registers
 #define GPIO_BASE             0x60091000u
@@ -152,6 +166,7 @@ extern "C" {
 #define PCR_UART0_SCLK_CONF_REG  0x60096004u
 #define PCR_UART1_SCLK_CONF_REG  0x60096010u
 #define PCR_UART_SCLK_SEL_M      (0x3u << 20)
+#define UART_CLK_CONF_REG(n)     (UART_REG_BASE(n) + 0x088u)
 
 #define IO_MUX_GPIO23_REG        (IO_MUX_BASE + 0x060u)
 #define IO_MUX_GPIO24_REG        (IO_MUX_BASE + 0x064u)
@@ -190,15 +205,27 @@ extern "C" {
 #define EFUSE_RD_REPEAT_DATA2_REG    0x600B0838u
 #define EFUSE_RD_REPEAT_DATA3_REG    0x600B083Cu
 
-// Cache registers
+// Cache & MMU registers
+#define SPI_MEM_MMU_ITEM_CONTENT_REG 0x6000237Cu
+#define SPI_MEM_MMU_ITEM_INDEX_REG   0x60002380u
+#define SPI_MEM_MMU_POWER_CTRL_REG   0x60002384u
 #define CACHE_BASE                   0x600C8000u
+#define CACHE_L1_CACHE_BUS_CTRL_REG  (CACHE_BASE + 0x004u)
 #define CACHE_L1_CACHE_CTRL_REG      (CACHE_BASE + 0x02Cu)
+#define CACHE_L1_PRELOCK_CTRL_REG    (CACHE_BASE + 0x078u)
+#define CACHE_L1_PRELOAD_CTRL_REG    (CACHE_BASE + 0x0D8u)
 #define CACHE_L1_AUTOLOAD_CTRL_REG   (CACHE_BASE + 0x134u)
 #define G_ROM_CACHE_OP_CB_ADDR       0x4084FFC8u
+#define G_IROM_MMU_END_ADDR          0x4084FF9Cu
+#define G_DROM_MMU_SIZE_ADDR         0x4084FF98u
 
 // DRAM flash globals
 #define G_ROM_FLASHCHIP_ADDR         0x4084FFECu
 #define G_ROM_SPI_FLASH_CB_ADDR      0x4084FFF0u
+#define G_ROM_SPI_FLASH_GUARD_ADDR   0x4084FFF4u
+#define G_ROM_FLASH_CACHE_EN_ADDR    0x4084FF6Cu
+#define G_ROM_MMAP_OS_FUNC_ADDR      0x4084FF78u
+#define G_ROM_MMAP_OS_ARG_ADDR       0x4084FF74u
 
 // DRAM printf / boot / clock globals
 #define G_USER_START_ADDR            0x4084FB8Cu

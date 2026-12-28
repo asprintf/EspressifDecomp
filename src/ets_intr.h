@@ -26,6 +26,7 @@ void esprv_intc_int_disable(int int_no);
 void esprv_intc_int_enable(int int_no);
 void esprv_intc_int_set_type(int intr, int type);
 void esprv_intc_int_set_priority(int intr, int priority);
+void esprv_intc_int_set_threshold(int threshold);
 
 #ifdef __cplusplus
 }

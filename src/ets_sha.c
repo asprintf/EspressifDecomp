@@ -23,6 +23,19 @@ typedef struct {
     uint8_t rest[ETS_SHA_CTX_SIZE - 40];
 } ets_sha_ctx_t;
 
+static const uint8_t s_sha_digest_len[3] = { 20, 28, 32 };
+
+void ets_sha_enable(void)
+{
+    REG_SET_BIT(PCR_SHA_CONF_REG, PCR_SHA_CLK_EN);
+    REG_CLR_BIT(PCR_HMAC_CONF_REG, PCR_HMAC_RST_EN);
+    REG_CLR_BIT(PCR_DS_CONF_REG, PCR_DS_RST_EN);
+    REG_CLR_BIT(PCR_ECDSA_CONF_REG, PCR_ECDSA_RST_EN);
+    REG_CLR_BIT(PCR_SHA_CONF_REG, PCR_SHA_RST_EN);
+    while (!(REG_READ(PCR_SHA_CONF_REG) & PCR_SHA_READY)) {
+    }
+}
+
 void ets_sha_disable(void)
 {
     REG_SET_BIT(PCR_SHA_CONF_REG, PCR_SHA_RST_EN);
@@ -48,7 +61,18 @@ int ets_sha_starts(ets_sha_ctx_t *ctx)
     return 0;
 }
 
-void ets_sha_get_state(ets_sha_ctx_t *ctx);
+void ets_sha_get_state(ets_sha_ctx_t *ctx)
+{
+    while (REG_READ(SHA_BUSY_REG) != 0) {
+    }
+    uint32_t len = s_sha_digest_len[ctx->mode] & 0xFCu;
+    uint32_t offset = 0;
+    while (offset != len) {
+        *(uint32_t *)((uint8_t *)ctx->state + offset) = REG_READ(SHA_H_BASE + offset);
+        offset += 4u;
+    }
+    ctx->cached = 1;
+}
 
 void ets_sha_clone(ets_sha_ctx_t *dst, const ets_sha_ctx_t *src)
 {

@@ -59,12 +59,16 @@ int SPI_chip_erase(void *flashchip);
 
 // Misc ROM helpers not yet reconstructed
 int hmac_start(uint32_t key_purpose, uint32_t key_block);
+void hmac_wait_idle(void);
 void uart_tx_one_char(uint8_t ch);
 int uart_tx_one_char3(uint8_t ch);
 uint32_t ets_clk_get_cpu_freq(void);
 void ets_update_cpu_frequency(uint32_t ticks_per_us);
 bool ets_efuse_download_modes_disabled(void);
 bool ets_efuse_security_download_modes_enabled(void);
+int spi_flash_attach_impl(uint32_t ishspi, uint32_t legacy);
+int spi_flash_common_read_status(void *host, uint8_t cmd, uint32_t *out_status);
+int spi_flash_common_write_status(void *host, uint8_t cmd, uint32_t bits, uint32_t status);
 
 #ifdef __cplusplus
 }

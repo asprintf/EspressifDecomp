@@ -47,3 +47,17 @@ void ets_bigint_wait_finish(void)
     }
     REG_WRITE(RSA_CLEAR_INT_REG, 1);
 }
+
+int ets_bigint_getz(uint32_t *out, uint32_t num_words)
+{
+    if (num_words > 96u) {
+        return 1;
+    }
+    if (!out) {
+        return 1;
+    }
+    for (uint32_t i = 0; i < num_words; i++) {
+        out[i] = REG_READ(RSA_Z_BASE + (i * 4u));
+    }
+    return 0;
+}

@@ -17,6 +17,15 @@ uint32_t ds_wait_idle(void)
     return timeout != 0;
 }
 
+void ets_ds_enable(void)
+{
+    REG_SET_BIT(PCR_DS_CONF_REG, PCR_DS_CLK_EN);
+    REG_SET_BIT(PCR_DS_CONF_REG, PCR_DS_RST_EN);
+    REG_CLR_BIT(PCR_DS_CONF_REG, PCR_DS_RST_EN);
+    while (!(REG_READ(PCR_DS_CONF_REG) & PCR_DS_READY)) {
+    }
+}
+
 void ets_ds_disable(void)
 {
     REG_SET_BIT(PCR_DS_CONF_REG, PCR_DS_RST_EN);

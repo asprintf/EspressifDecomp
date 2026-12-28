@@ -89,6 +89,14 @@
       "src": "src/ets_bigint.c",
       "status": "match"
     },
+    "0x40000F98": {
+      "name": "ets_bigint_getz",
+      "obj_insns": 20,
+      "rom_insns": 20,
+      "score": 1.0,
+      "src": "src/ets_bigint.c",
+      "status": "match"
+    },
     "0x40000FCE": {
       "name": "ets_delay_us",
       "obj_insns": 8,
@@ -117,6 +125,14 @@
       "name": "ds_wait_idle",
       "obj_insns": 9,
       "rom_insns": 9,
+      "score": 1.0,
+      "src": "src/ets_ds.c",
+      "status": "match"
+    },
+    "0x40001018": {
+      "name": "ets_ds_enable",
+      "obj_insns": 15,
+      "rom_insns": 15,
       "score": 1.0,
       "src": "src/ets_ds.c",
       "status": "match"
@@ -168,6 +184,14 @@
       "score": 1.0,
       "src": "src/ets_hmac.c",
       "status": "match"
+    },
+    "0x40002256": {
+      "name": "ets_hmac_invalidate_downstream",
+      "obj_insns": 20,
+      "rom_insns": 20,
+      "score": 0.45,
+      "src": "src/ets_hmac.c",
+      "status": "diff"
     },
     "0x4000228A": {
       "name": "ets_intr_lock",
@@ -401,6 +425,14 @@
       "src": "src/ets_misc.c",
       "status": "diff"
     },
+    "0x40003C66": {
+      "name": "ets_sha_enable",
+      "obj_insns": 21,
+      "rom_insns": 21,
+      "score": 1.0,
+      "src": "src/ets_sha.c",
+      "status": "match"
+    },
     "0x40003CAC": {
       "name": "ets_sha_disable",
       "obj_insns": 8,
@@ -421,6 +453,14 @@
       "name": "ets_sha_starts",
       "obj_insns": 6,
       "rom_insns": 6,
+      "score": 1.0,
+      "src": "src/ets_sha.c",
+      "status": "match"
+    },
+    "0x40003D06": {
+      "name": "ets_sha_get_state",
+      "obj_insns": 21,
+      "rom_insns": 21,
       "score": 1.0,
       "src": "src/ets_sha.c",
       "status": "match"
@@ -1153,6 +1193,14 @@
       "src": "src/spiflash.c",
       "status": "match"
     },
+    "0x4000D7EA": {
+      "name": "spi_flash_attach",
+      "obj_insns": 4,
+      "rom_insns": 4,
+      "score": 0.5,
+      "src": "src/spi_flash_api.c",
+      "status": "diff"
+    },
     "0x4000D8A6": {
       "name": "esp_rom_spiflash_erase_chip",
       "obj_insns": 11,
@@ -1201,6 +1249,22 @@
       "src": "src/spiflash.c",
       "status": "match"
     },
+    "0x4000DDE8": {
+      "name": "spi_flash_cache_enabled",
+      "obj_insns": 5,
+      "rom_insns": 5,
+      "score": 1.0,
+      "src": "src/spi_flash_api.c",
+      "status": "match"
+    },
+    "0x4000DDF8": {
+      "name": "spi_flash_enable_cache",
+      "obj_insns": 4,
+      "rom_insns": 4,
+      "score": 1.0,
+      "src": "src/spi_flash_api.c",
+      "status": "match"
+    },
     "0x4000DE2A": {
       "name": "esp_rom_spiflash_write_encrypted_enable",
       "obj_insns": 7,
@@ -1225,6 +1289,94 @@
       "src": "src/spiflash.c",
       "status": "match"
     },
+    "0x4000EE4E": {
+      "name": "spi_flash_common_write_status_16b_wrsr",
+      "obj_insns": 7,
+      "rom_insns": 7,
+      "score": 0.8571,
+      "src": "src/spi_flash_api.c",
+      "status": "diff"
+    },
+    "0x4000EED8": {
+      "name": "spi_flash_chip_generic_probe",
+      "obj_insns": 2,
+      "rom_insns": 2,
+      "score": 1.0,
+      "src": "src/spi_flash_api.c",
+      "status": "match"
+    },
+    "0x4000F316": {
+      "name": "spi_flash_chip_generic_read_reg",
+      "obj_insns": 6,
+      "rom_insns": 7,
+      "score": 0.9231,
+      "src": "src/spi_flash_api.c",
+      "status": "diff"
+    },
+    "0x4000F530": {
+      "name": "spi_flash_common_read_status_8b_rdsr2",
+      "obj_insns": 6,
+      "rom_insns": 6,
+      "score": 0.8333,
+      "src": "src/spi_flash_api.c",
+      "status": "diff"
+    },
+    "0x4000F562": {
+      "name": "spi_flash_common_read_status_8b_rdsr",
+      "obj_insns": 6,
+      "rom_insns": 6,
+      "score": 0.8333,
+      "src": "src/spi_flash_api.c",
+      "status": "diff"
+    },
+    "0x4000F574": {
+      "name": "spi_flash_common_write_status_8b_wrsr",
+      "obj_insns": 7,
+      "rom_insns": 7,
+      "score": 0.8571,
+      "src": "src/spi_flash_api.c",
+      "status": "diff"
+    },
+    "0x4000F6C0": {
+      "name": "spi_flash_chip_generic_get_caps",
+      "obj_insns": 7,
+      "rom_insns": 5,
+      "score": 0.1667,
+      "src": "src/spi_flash_api.c",
+      "status": "diff"
+    },
+    "0x4000F808": {
+      "name": "spi_flash_mmap_os_func_set",
+      "obj_insns": 4,
+      "rom_insns": 5,
+      "score": 0.8889,
+      "src": "src/spi_flash_api.c",
+      "status": "diff"
+    },
+    "0x40010018": {
+      "name": "spi_flash_get_chip_size",
+      "obj_insns": 4,
+      "rom_insns": 4,
+      "score": 1.0,
+      "src": "src/spi_flash_api.c",
+      "status": "match"
+    },
+    "0x40010024": {
+      "name": "spi_flash_guard_set",
+      "obj_insns": 3,
+      "rom_insns": 3,
+      "score": 1.0,
+      "src": "src/spi_flash_api.c",
+      "status": "match"
+    },
+    "0x4001002E": {
+      "name": "spi_flash_guard_get",
+      "obj_insns": 3,
+      "rom_insns": 3,
+      "score": 1.0,
+      "src": "src/spi_flash_api.c",
+      "status": "match"
+    },
     "0x4001009A": {
       "name": "Cache_Get_ICache_Line_Size",
       "obj_insns": 2,
@@ -1240,6 +1392,22 @@
       "score": 0.88,
       "src": "src/cache.c",
       "status": "diff"
+    },
+    "0x400100C4": {
+      "name": "MMU_Set_Page_Mode",
+      "obj_insns": 8,
+      "rom_insns": 8,
+      "score": 1.0,
+      "src": "src/cache.c",
+      "status": "match"
+    },
+    "0x400100DA": {
+      "name": "MMU_Get_Page_Mode",
+      "obj_insns": 5,
+      "rom_insns": 5,
+      "score": 1.0,
+      "src": "src/cache.c",
+      "status": "match"
     },
     "0x400100E8": {
       "name": "Cache_Address_Through_Cache",
@@ -1269,6 +1437,110 @@
       "name": "Cache_Resume_ICache_Autoload",
       "obj_insns": 6,
       "rom_insns": 6,
+      "score": 1.0,
+      "src": "src/cache.c",
+      "status": "match"
+    },
+    "0x400103A4": {
+      "name": "Cache_Invalidate_ICache_All",
+      "obj_insns": 8,
+      "rom_insns": 8,
+      "score": 1.0,
+      "src": "src/cache.c",
+      "status": "match"
+    },
+    "0x400103BC": {
+      "name": "Cache_Mask_All",
+      "obj_insns": 5,
+      "rom_insns": 5,
+      "score": 1.0,
+      "src": "src/cache.c",
+      "status": "match"
+    },
+    "0x400103CA": {
+      "name": "Cache_UnMask_Dram0",
+      "obj_insns": 5,
+      "rom_insns": 5,
+      "score": 1.0,
+      "src": "src/cache.c",
+      "status": "match"
+    },
+    "0x40010444": {
+      "name": "Cache_ICache_Preload_Done",
+      "obj_insns": 4,
+      "rom_insns": 4,
+      "score": 1.0,
+      "src": "src/cache.c",
+      "status": "match"
+    },
+    "0x40010450": {
+      "name": "Cache_End_ICache_Preload",
+      "obj_insns": 6,
+      "rom_insns": 6,
+      "score": 1.0,
+      "src": "src/cache.c",
+      "status": "match"
+    },
+    "0x4001052E": {
+      "name": "Cache_Enable_ICache_Autoload",
+      "obj_insns": 5,
+      "rom_insns": 5,
+      "score": 1.0,
+      "src": "src/cache.c",
+      "status": "match"
+    },
+    "0x400105CE": {
+      "name": "Cache_Disable_ICache_PreLock",
+      "obj_insns": 8,
+      "rom_insns": 8,
+      "score": 1.0,
+      "src": "src/cache.c",
+      "status": "match"
+    },
+    "0x400106C0": {
+      "name": "Cache_Enable_ICache",
+      "obj_insns": 7,
+      "rom_insns": 7,
+      "score": 1.0,
+      "src": "src/cache.c",
+      "status": "match"
+    },
+    "0x40010718": {
+      "name": "Cache_Set_IDROM_MMU_Size",
+      "obj_insns": 13,
+      "rom_insns": 16,
+      "score": 0.3448,
+      "src": "src/cache.c",
+      "status": "diff"
+    },
+    "0x40010748": {
+      "name": "Cache_Get_IROM_MMU_End",
+      "obj_insns": 3,
+      "rom_insns": 3,
+      "score": 1.0,
+      "src": "src/cache.c",
+      "status": "match"
+    },
+    "0x40010752": {
+      "name": "Cache_Get_DROM_MMU_End",
+      "obj_insns": 5,
+      "rom_insns": 6,
+      "score": 0.9091,
+      "src": "src/cache.c",
+      "status": "diff"
+    },
+    "0x40010766": {
+      "name": "Cache_MMU_Init",
+      "obj_insns": 8,
+      "rom_insns": 8,
+      "score": 1.0,
+      "src": "src/cache.c",
+      "status": "match"
+    },
+    "0x40010908": {
+      "name": "Cache_Get_Virtual_Addr",
+      "obj_insns": 15,
+      "rom_insns": 15,
       "score": 1.0,
       "src": "src/cache.c",
       "status": "match"
@@ -1407,6 +1679,54 @@
       "rom_insns": 9,
       "score": 1.0,
       "src": "src/gpio.c",
+      "status": "match"
+    },
+    "0x4001149A": {
+      "name": "intr_handler_set",
+      "obj_insns": 7,
+      "rom_insns": 7,
+      "score": 0.5714,
+      "src": "src/esprv_intc.c",
+      "status": "diff"
+    },
+    "0x400114CE": {
+      "name": "esprv_intc_int_enable",
+      "obj_insns": 6,
+      "rom_insns": 6,
+      "score": 1.0,
+      "src": "src/esprv_intc.c",
+      "status": "match"
+    },
+    "0x400114DE": {
+      "name": "esprv_intc_int_disable",
+      "obj_insns": 7,
+      "rom_insns": 7,
+      "score": 1.0,
+      "src": "src/esprv_intc.c",
+      "status": "match"
+    },
+    "0x400114F2": {
+      "name": "esprv_intc_int_set_type",
+      "obj_insns": 12,
+      "rom_insns": 11,
+      "score": 0.4348,
+      "src": "src/esprv_intc.c",
+      "status": "diff"
+    },
+    "0x4001150E": {
+      "name": "esprv_intc_int_set_priority",
+      "obj_insns": 6,
+      "rom_insns": 6,
+      "score": 1.0,
+      "src": "src/esprv_intc.c",
+      "status": "match"
+    },
+    "0x4001151E": {
+      "name": "esprv_intc_int_set_threshold",
+      "obj_insns": 3,
+      "rom_insns": 3,
+      "score": 1.0,
+      "src": "src/esprv_intc.c",
       "status": "match"
     },
     "0x40011A46": {
@@ -1553,6 +1873,22 @@
       "src": "src/uart_hal.c",
       "status": "match"
     },
+    "0x40011BF6": {
+      "name": "uart_hal_core_rst",
+      "obj_insns": 1,
+      "rom_insns": 1,
+      "score": 1.0,
+      "src": "src/uart_hal.c",
+      "status": "match"
+    },
+    "0x40011BF8": {
+      "name": "uart_hal_clk_enable",
+      "obj_insns": 26,
+      "rom_insns": 26,
+      "score": 1.0,
+      "src": "src/uart_hal.c",
+      "status": "match"
+    },
     "0x40011C40": {
       "name": "uart_hal_clk_set_div",
       "obj_insns": 22,
@@ -1642,7 +1978,7 @@
       "status": "match"
     }
   },
-  "matched": 163,
+  "matched": 192,
   "target": "esp32h2",
-  "total": 206
+  "total": 248
 }

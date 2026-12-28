@@ -3225,6 +3225,246 @@
       "src": "src/ets_misc.c",
       "status": "match"
     },
+    "0x40011190": {
+      "name": "abort",
+      "obj_insns": 6,
+      "rom_insns": 6,
+      "score": 1.0,
+      "src": "src/syscall_stubs.c",
+      "status": "match"
+    },
+    "0x400111A4": {
+      "name": "_malloc_r",
+      "obj_insns": 6,
+      "rom_insns": 6,
+      "score": 1.0,
+      "src": "src/syscall_stubs.c",
+      "status": "match"
+    },
+    "0x400111B8": {
+      "name": "_free_r",
+      "obj_insns": 6,
+      "rom_insns": 6,
+      "score": 1.0,
+      "src": "src/syscall_stubs.c",
+      "status": "match"
+    },
+    "0x400111CC": {
+      "name": "_realloc_r",
+      "obj_insns": 6,
+      "rom_insns": 6,
+      "score": 1.0,
+      "src": "src/syscall_stubs.c",
+      "status": "match"
+    },
+    "0x400111E0": {
+      "name": "_calloc_r",
+      "obj_insns": 6,
+      "rom_insns": 6,
+      "score": 1.0,
+      "src": "src/syscall_stubs.c",
+      "status": "match"
+    },
+    "0x400111F4": {
+      "name": "_system_r",
+      "obj_insns": 6,
+      "rom_insns": 6,
+      "score": 1.0,
+      "src": "src/syscall_stubs.c",
+      "status": "match"
+    },
+    "0x40011208": {
+      "name": "_rename_r",
+      "obj_insns": 6,
+      "rom_insns": 6,
+      "score": 1.0,
+      "src": "src/syscall_stubs.c",
+      "status": "match"
+    },
+    "0x4001121C": {
+      "name": "_times_r",
+      "obj_insns": 6,
+      "rom_insns": 6,
+      "score": 1.0,
+      "src": "src/syscall_stubs.c",
+      "status": "match"
+    },
+    "0x40011230": {
+      "name": "_gettimeofday_r",
+      "obj_insns": 6,
+      "rom_insns": 6,
+      "score": 1.0,
+      "src": "src/syscall_stubs.c",
+      "status": "match"
+    },
+    "0x40011244": {
+      "name": "_raise_r",
+      "obj_insns": 6,
+      "rom_insns": 6,
+      "score": 1.0,
+      "src": "src/syscall_stubs.c",
+      "status": "match"
+    },
+    "0x40011258": {
+      "name": "_unlink_r",
+      "obj_insns": 6,
+      "rom_insns": 6,
+      "score": 1.0,
+      "src": "src/syscall_stubs.c",
+      "status": "match"
+    },
+    "0x4001126C": {
+      "name": "_link_r",
+      "obj_insns": 6,
+      "rom_insns": 6,
+      "score": 1.0,
+      "src": "src/syscall_stubs.c",
+      "status": "match"
+    },
+    "0x40011280": {
+      "name": "_stat_r",
+      "obj_insns": 6,
+      "rom_insns": 6,
+      "score": 1.0,
+      "src": "src/syscall_stubs.c",
+      "status": "match"
+    },
+    "0x40011294": {
+      "name": "_fstat_r",
+      "obj_insns": 6,
+      "rom_insns": 6,
+      "score": 1.0,
+      "src": "src/syscall_stubs.c",
+      "status": "match"
+    },
+    "0x400112A8": {
+      "name": "_sbrk_r",
+      "obj_insns": 6,
+      "rom_insns": 6,
+      "score": 1.0,
+      "src": "src/syscall_stubs.c",
+      "status": "match"
+    },
+    "0x400112BC": {
+      "name": "_getpid_r",
+      "obj_insns": 6,
+      "rom_insns": 6,
+      "score": 1.0,
+      "src": "src/syscall_stubs.c",
+      "status": "match"
+    },
+    "0x400112D0": {
+      "name": "_kill_r",
+      "obj_insns": 6,
+      "rom_insns": 6,
+      "score": 1.0,
+      "src": "src/syscall_stubs.c",
+      "status": "match"
+    },
+    "0x400112E4": {
+      "name": "_exit_r",
+      "obj_insns": 6,
+      "rom_insns": 6,
+      "score": 1.0,
+      "src": "src/syscall_stubs.c",
+      "status": "match"
+    },
+    "0x400112F8": {
+      "name": "_close_r",
+      "obj_insns": 6,
+      "rom_insns": 6,
+      "score": 1.0,
+      "src": "src/syscall_stubs.c",
+      "status": "match"
+    },
+    "0x4001130C": {
+      "name": "_open_r",
+      "obj_insns": 6,
+      "rom_insns": 6,
+      "score": 1.0,
+      "src": "src/syscall_stubs.c",
+      "status": "match"
+    },
+    "0x40011320": {
+      "name": "_write_r",
+      "obj_insns": 6,
+      "rom_insns": 6,
+      "score": 1.0,
+      "src": "src/syscall_stubs.c",
+      "status": "match"
+    },
+    "0x40011334": {
+      "name": "_lseek_r",
+      "obj_insns": 6,
+      "rom_insns": 6,
+      "score": 1.0,
+      "src": "src/syscall_stubs.c",
+      "status": "match"
+    },
+    "0x40011348": {
+      "name": "_read_r",
+      "obj_insns": 6,
+      "rom_insns": 6,
+      "score": 1.0,
+      "src": "src/syscall_stubs.c",
+      "status": "match"
+    },
+    "0x400113BA": {
+      "name": "malloc",
+      "obj_insns": 11,
+      "rom_insns": 11,
+      "score": 0.9091,
+      "src": "src/syscall_stubs.c",
+      "status": "diff"
+    },
+    "0x400113DA": {
+      "name": "free",
+      "obj_insns": 11,
+      "rom_insns": 11,
+      "score": 0.9091,
+      "src": "src/syscall_stubs.c",
+      "status": "diff"
+    },
+    "0x400113FA": {
+      "name": "realloc",
+      "obj_insns": 13,
+      "rom_insns": 13,
+      "score": 0.9231,
+      "src": "src/syscall_stubs.c",
+      "status": "diff"
+    },
+    "0x4001141E": {
+      "name": "calloc",
+      "obj_insns": 13,
+      "rom_insns": 13,
+      "score": 0.9231,
+      "src": "src/syscall_stubs.c",
+      "status": "diff"
+    },
+    "0x40011442": {
+      "name": "_printf_float",
+      "obj_insns": 6,
+      "rom_insns": 6,
+      "score": 1.0,
+      "src": "src/syscall_stubs.c",
+      "status": "match"
+    },
+    "0x40011458": {
+      "name": "_scanf_float",
+      "obj_insns": 6,
+      "rom_insns": 6,
+      "score": 1.0,
+      "src": "src/syscall_stubs.c",
+      "status": "match"
+    },
+    "0x40011484": {
+      "name": "_cleanup_r",
+      "obj_insns": 6,
+      "rom_insns": 6,
+      "score": 1.0,
+      "src": "src/syscall_stubs.c",
+      "status": "match"
+    },
     "0x4001149A": {
       "name": "intr_handler_set",
       "obj_insns": 7,
@@ -3545,8 +3785,24 @@
       "src": "src/newlib_misc.c",
       "status": "match"
     },
+    "0x40017CC8": {
+      "name": "_atoi_r",
+      "obj_insns": 3,
+      "rom_insns": 3,
+      "score": 1.0,
+      "src": "src/newlib_misc.c",
+      "status": "match"
+    },
     "0x40017CD0": {
       "name": "atol",
+      "obj_insns": 3,
+      "rom_insns": 3,
+      "score": 1.0,
+      "src": "src/newlib_misc.c",
+      "status": "match"
+    },
+    "0x40017CD8": {
+      "name": "_atol_r",
       "obj_insns": 3,
       "rom_insns": 3,
       "score": 1.0,
@@ -3561,12 +3817,116 @@
       "src": "src/newlib_misc.c",
       "status": "match"
     },
+    "0x40017CE8": {
+      "name": "div",
+      "obj_insns": 20,
+      "rom_insns": 15,
+      "score": 0.1714,
+      "src": "src/newlib_misc.c",
+      "status": "diff"
+    },
+    "0x40017D10": {
+      "name": "explicit_bzero",
+      "obj_insns": 1,
+      "rom_insns": 1,
+      "score": 1.0,
+      "src": "src/newlib_misc.c",
+      "status": "match"
+    },
+    "0x40018060": {
+      "name": "isalnum",
+      "obj_insns": 6,
+      "rom_insns": 6,
+      "score": 1.0,
+      "src": "src/newlib_ctype.c",
+      "status": "match"
+    },
+    "0x40018072": {
+      "name": "isalpha",
+      "obj_insns": 6,
+      "rom_insns": 6,
+      "score": 1.0,
+      "src": "src/newlib_ctype.c",
+      "status": "match"
+    },
     "0x40018084": {
       "name": "isascii",
       "obj_insns": 2,
       "rom_insns": 2,
       "score": 1.0,
       "src": "src/newlib_misc.c",
+      "status": "match"
+    },
+    "0x4001808A": {
+      "name": "isblank",
+      "obj_insns": 10,
+      "rom_insns": 10,
+      "score": 1.0,
+      "src": "src/newlib_ctype.c",
+      "status": "match"
+    },
+    "0x400180A8": {
+      "name": "iscntrl",
+      "obj_insns": 6,
+      "rom_insns": 6,
+      "score": 1.0,
+      "src": "src/newlib_ctype.c",
+      "status": "match"
+    },
+    "0x400180BC": {
+      "name": "isdigit",
+      "obj_insns": 6,
+      "rom_insns": 6,
+      "score": 1.0,
+      "src": "src/newlib_ctype.c",
+      "status": "match"
+    },
+    "0x400180CE": {
+      "name": "islower",
+      "obj_insns": 8,
+      "rom_insns": 8,
+      "score": 1.0,
+      "src": "src/newlib_ctype.c",
+      "status": "match"
+    },
+    "0x400180E6": {
+      "name": "isgraph",
+      "obj_insns": 6,
+      "rom_insns": 6,
+      "score": 1.0,
+      "src": "src/newlib_ctype.c",
+      "status": "match"
+    },
+    "0x400180F8": {
+      "name": "isprint",
+      "obj_insns": 6,
+      "rom_insns": 6,
+      "score": 1.0,
+      "src": "src/newlib_ctype.c",
+      "status": "match"
+    },
+    "0x4001810C": {
+      "name": "ispunct",
+      "obj_insns": 6,
+      "rom_insns": 6,
+      "score": 1.0,
+      "src": "src/newlib_ctype.c",
+      "status": "match"
+    },
+    "0x4001811E": {
+      "name": "isspace",
+      "obj_insns": 6,
+      "rom_insns": 6,
+      "score": 1.0,
+      "src": "src/newlib_ctype.c",
+      "status": "match"
+    },
+    "0x40018130": {
+      "name": "isupper",
+      "obj_insns": 8,
+      "rom_insns": 8,
+      "score": 1.0,
+      "src": "src/newlib_ctype.c",
       "status": "match"
     },
     "0x40018192": {
@@ -3577,12 +3937,236 @@
       "src": "src/newlib_misc.c",
       "status": "match"
     },
+    "0x4001819C": {
+      "name": "ldiv",
+      "obj_insns": 20,
+      "rom_insns": 15,
+      "score": 0.1714,
+      "src": "src/newlib_misc.c",
+      "status": "diff"
+    },
+    "0x400182E0": {
+      "name": "memccpy",
+      "obj_insns": 11,
+      "rom_insns": 11,
+      "score": 1.0,
+      "src": "src/newlib_mem.c",
+      "status": "match"
+    },
+    "0x40018300": {
+      "name": "memchr",
+      "obj_insns": 9,
+      "rom_insns": 9,
+      "score": 1.0,
+      "src": "src/newlib_mem.c",
+      "status": "match"
+    },
+    "0x4001831A": {
+      "name": "memcmp",
+      "obj_insns": 12,
+      "rom_insns": 25,
+      "score": 0.5405,
+      "src": "src/newlib_mem.c",
+      "status": "diff"
+    },
+    "0x40018362": {
+      "name": "memcpy",
+      "obj_insns": 9,
+      "rom_insns": 56,
+      "score": 0.0308,
+      "src": "src/newlib_mem.c",
+      "status": "diff"
+    },
+    "0x40018420": {
+      "name": "memmove",
+      "obj_insns": 23,
+      "rom_insns": 23,
+      "score": 1.0,
+      "src": "src/newlib_mem.c",
+      "status": "match"
+    },
+    "0x4001846A": {
+      "name": "memrchr",
+      "obj_insns": 12,
+      "rom_insns": 12,
+      "score": 1.0,
+      "src": "src/newlib_mem.c",
+      "status": "match"
+    },
+    "0x4001848E": {
+      "name": "memset",
+      "obj_insns": 7,
+      "rom_insns": 55,
+      "score": 0.0323,
+      "src": "src/newlib_mem.c",
+      "status": "diff"
+    },
+    "0x40019236": {
+      "name": "strcasecmp",
+      "obj_insns": 22,
+      "rom_insns": 22,
+      "score": 1.0,
+      "src": "src/newlib_str.c",
+      "status": "match"
+    },
+    "0x4001930E": {
+      "name": "strcat",
+      "obj_insns": 12,
+      "rom_insns": 12,
+      "score": 1.0,
+      "src": "src/newlib_str.c",
+      "status": "match"
+    },
+    "0x4001932E": {
+      "name": "strchr",
+      "obj_insns": 10,
+      "rom_insns": 10,
+      "score": 1.0,
+      "src": "src/newlib_str.c",
+      "status": "match"
+    },
     "0x40019466": {
       "name": "strcoll",
       "obj_insns": 1,
       "rom_insns": 1,
       "score": 1.0,
       "src": "src/newlib_misc.c",
+      "status": "match"
+    },
+    "0x400194CC": {
+      "name": "strcspn",
+      "obj_insns": 13,
+      "rom_insns": 13,
+      "score": 1.0,
+      "src": "src/newlib_str.c",
+      "status": "match"
+    },
+    "0x400194EE": {
+      "name": "strdup",
+      "obj_insns": 8,
+      "rom_insns": 8,
+      "score": 0.25,
+      "src": "src/newlib_str.c",
+      "status": "diff"
+    },
+    "0x40019500": {
+      "name": "_strdup_r",
+      "obj_insns": 19,
+      "rom_insns": 24,
+      "score": 0.6512,
+      "src": "src/newlib_str.c",
+      "status": "diff"
+    },
+    "0x40019536": {
+      "name": "strlcat",
+      "obj_insns": 28,
+      "rom_insns": 33,
+      "score": 0.5902,
+      "src": "src/newlib_str.c",
+      "status": "diff"
+    },
+    "0x4001958A": {
+      "name": "strlcpy",
+      "obj_insns": 23,
+      "rom_insns": 23,
+      "score": 1.0,
+      "src": "src/newlib_str.c",
+      "status": "match"
+    },
+    "0x40019630": {
+      "name": "strlwr",
+      "obj_insns": 15,
+      "rom_insns": 15,
+      "score": 1.0,
+      "src": "src/newlib_str.c",
+      "status": "match"
+    },
+    "0x4001965E": {
+      "name": "strncasecmp",
+      "obj_insns": 29,
+      "rom_insns": 29,
+      "score": 1.0,
+      "src": "src/newlib_str.c",
+      "status": "match"
+    },
+    "0x400196B8": {
+      "name": "strncat",
+      "obj_insns": 18,
+      "rom_insns": 18,
+      "score": 1.0,
+      "src": "src/newlib_str.c",
+      "status": "match"
+    },
+    "0x400196E6": {
+      "name": "strncmp",
+      "obj_insns": 15,
+      "rom_insns": 15,
+      "score": 1.0,
+      "src": "src/newlib_str.c",
+      "status": "match"
+    },
+    "0x40019712": {
+      "name": "strncpy",
+      "obj_insns": 14,
+      "rom_insns": 14,
+      "score": 1.0,
+      "src": "src/newlib_str.c",
+      "status": "match"
+    },
+    "0x40019736": {
+      "name": "strndup",
+      "obj_insns": 10,
+      "rom_insns": 12,
+      "score": 0.2727,
+      "src": "src/newlib_str.c",
+      "status": "diff"
+    },
+    "0x40019750": {
+      "name": "_strndup_r",
+      "obj_insns": 22,
+      "rom_insns": 31,
+      "score": 0.566,
+      "src": "src/newlib_str.c",
+      "status": "diff"
+    },
+    "0x4001979E": {
+      "name": "strnlen",
+      "obj_insns": 9,
+      "rom_insns": 9,
+      "score": 1.0,
+      "src": "src/newlib_str.c",
+      "status": "match"
+    },
+    "0x400197B6": {
+      "name": "strrchr",
+      "obj_insns": 19,
+      "rom_insns": 22,
+      "score": 0.3902,
+      "src": "src/newlib_str.c",
+      "status": "diff"
+    },
+    "0x400197F0": {
+      "name": "strspn",
+      "obj_insns": 13,
+      "rom_insns": 13,
+      "score": 1.0,
+      "src": "src/newlib_str.c",
+      "status": "match"
+    },
+    "0x40019812": {
+      "name": "strstr",
+      "obj_insns": 22,
+      "rom_insns": 19,
+      "score": 0.0976,
+      "src": "src/newlib_str.c",
+      "status": "diff"
+    },
+    "0x40019B88": {
+      "name": "strupr",
+      "obj_insns": 15,
+      "rom_insns": 15,
+      "score": 1.0,
+      "src": "src/newlib_str.c",
       "status": "match"
     },
     "0x40019BC8": {
@@ -3592,9 +4176,25 @@
       "score": 1.0,
       "src": "src/newlib_misc.c",
       "status": "match"
+    },
+    "0x40019BCE": {
+      "name": "tolower",
+      "obj_insns": 10,
+      "rom_insns": 9,
+      "score": 0.8421,
+      "src": "src/newlib_ctype.c",
+      "status": "diff"
+    },
+    "0x40019BEA": {
+      "name": "toupper",
+      "obj_insns": 10,
+      "rom_insns": 9,
+      "score": 0.8421,
+      "src": "src/newlib_ctype.c",
+      "status": "diff"
     }
   },
-  "matched": 293,
+  "matched": 350,
   "target": "esp32h2",
-  "total": 450
+  "total": 525
 }

@@ -260,7 +260,7 @@ def parse_objdump_section(
                     addend = int(raw_sym.split("+")[1], 16) if "+" in raw_sym else 0
                     addr = data_syms[sym] + addend
                     hi, _lo = _riscv_hi_lo(addr)
-                    if 0x4001D <= hi <= 0x40020:
+                    if 0x4001C <= hi <= 0x40020:
                         tokens.append((mnem, f"{rd},<ro-hi>"))
                     else:
                         tokens.append((mnem, f"{rd},0x{hi:x}"))
@@ -275,7 +275,7 @@ def parse_objdump_section(
                         addend = int(raw_sym.split("+")[1], 16) if "+" in raw_sym else 0
                         addr = data_syms[sym] + addend
                         hi, lo = _riscv_hi_lo(addr)
-                        if 0x4001D <= hi <= 0x40020:
+                        if 0x4001C <= hi <= 0x40020:
                             tokens.append((mnem, f"{parts[0]},{parts[1]},<ro-lo>"))
                         else:
                             tokens.append((mnem, f"{parts[0]},{parts[1]},{lo}"))
@@ -361,8 +361,9 @@ def parse_rom_slice(
             ops_nc = re.sub(r"\s*#.*$", "", ops).strip()
             # Normalize ROM rodata address materialization (0x4001D000..0x4001FFFF)
             if mnem == "lui":
-                m_hi = re.match(r"^(x\d+),\s*0x(4001[def]|40020)$", ops_nc)
+                m_hi = re.match(r"^(x\d+),\s*0x(4001[cdef]|40020)$", ops_nc)
                 if m_hi:
+                    prev_ro_regs[m_hi.group(1)] = True
                     tokens.append((mnem, f"{m_hi.group(1)},<ro-hi>"))
                     continue
             elif mnem == "addi" and _pc is not None:

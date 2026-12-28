@@ -86,6 +86,10 @@ int Cache_Invalidate_Addr(uint32_t addr, uint32_t size);
 uint32_t Cache_Get_IROM_MMU_End(void);
 uint32_t Cache_Get_DROM_MMU_End(void);
 bool ets_efuse_cache_encryption_enabled(void);
+extern const char _ctype_[];
+struct _reent;
+struct _reent *__getreent(void);
+void *_malloc_r(struct _reent *r, size_t n);
 uint64_t systimer_hal_get_counter_value(void *hal, uint32_t counter_id);
 
 // AES functions defined in src/ets_aes.c

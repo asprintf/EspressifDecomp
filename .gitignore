@@ -1,0 +1,27 @@
+# Build outputs & scratch
+out/
+__pycache__/
+*.pyc
+*.o
+*.elf
+*.map
+
+# Downloaded toolchains & virtualenvs
+toolchain/
+.venv/
+
+# Local reference repos (ROM binaries + ESP-IDF headers/linker scripts)
+esp32-roms/
+esp-idf/
+
+# Permuter temp files & IDA artifacts
+scratchpad/
+.permuter/
+ida_export/
+*.i64
+*.idb
+*.id0
+*.id1
+*.id2
+*.nam
+*.til

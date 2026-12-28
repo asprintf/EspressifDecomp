@@ -1,0 +1,27 @@
+{
+  "name": "ESP32-H2",
+  "target": "esp32h2",
+  "arch": "riscv32",
+  "isa": "rv32imac",
+  "abi": "ilp32",
+  "rom_path": "esp32-roms/roms/esp32h2-rom.bin",
+  "sym_path": "esp32-roms/roms/esp32h2-rom.sym",
+  "ld_dir": "esp-idf/components/esp_rom/esp32h2/ld",
+  "rom_base": "0x40000000",
+  "rom_size": "0x20000",
+  "toolchain_prefix": "riscv32-esp-elf-",
+  "toolchain_dir": "toolchain/riscv32-esp-elf/bin",
+  "default_opt": ["-Os"],
+  "base_cflags": [
+    "-march=rv32imac",
+    "-mabi=ilp32",
+    "-ffreestanding",
+    "-nostdlib",
+    "-fno-builtin",
+    "-fno-common",
+    "-ffunction-sections",
+    "-fdata-sections",
+    "-Wall"
+  ],
+  "libgcc_spans": []
+}

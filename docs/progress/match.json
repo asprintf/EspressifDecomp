@@ -2785,6 +2785,14 @@
       "src": "src/spiflash.c",
       "status": "diff"
     },
+    "0x4000DCF2": {
+      "name": "esp_rom_spi_flash_auto_sus_res",
+      "obj_insns": 58,
+      "rom_insns": 58,
+      "score": 1.0,
+      "src": "src/spiflash.c",
+      "status": "match"
+    },
     "0x4000DDB2": {
       "name": "spi_flash_disable_cache",
       "obj_insns": 10,
@@ -3056,6 +3064,22 @@
       "score": 1.0,
       "src": "src/esp_flash.c",
       "status": "match"
+    },
+    "0x4000E83C": {
+      "name": "esp_flash_get_protected_region",
+      "obj_insns": 60,
+      "rom_insns": 60,
+      "score": 0.85,
+      "src": "src/esp_flash.c",
+      "status": "diff"
+    },
+    "0x4000E8D0": {
+      "name": "esp_flash_set_protected_region",
+      "obj_insns": 69,
+      "rom_insns": 69,
+      "score": 0.9275,
+      "src": "src/esp_flash.c",
+      "status": "diff"
     },
     "0x4000E970": {
       "name": "esp_flash_read",
@@ -5242,7 +5266,7 @@
       "status": "diff"
     }
   },
-  "matched": 462,
+  "matched": 463,
   "target": "esp32h2",
-  "total": 656
+  "total": 659
 }

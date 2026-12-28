@@ -109,6 +109,50 @@ def load_save_restore_syms(tc_bin: Path, prefix: str, cfg: dict) -> dict[int, st
     return out
 
 
+def load_libgcc_sym_addrs(tc_bin: Path, prefix: str, cfg: dict, rom_data: bytes, rom_base: int) -> dict[int, str]:
+    """Map ROM addresses of libgcc helpers embedded verbatim in the ROM to symbol names.
+
+    Lets a compiled ``jal __ashldi3`` (reloc ``sym:__ashldi3``) normalize to the same
+    token as the ROM's raw ``jal <addr>`` into a libgcc span. Only addresses that fall
+    inside a configured ``libgcc_spans`` range are accepted, and existing names win.
+    """
+    libgcc = build.find_libgcc(tc_bin, prefix, cfg)
+    if not libgcc:
+        return {}
+    spans = [(int(a, 16), int(b, 16)) for a, b in cfg.get("libgcc_spans", [])]
+    ar = tc_bin / f"{prefix}ar"
+    nm = tc_bin / f"{prefix}nm"
+    objcopy = tc_bin / f"{prefix}objcopy"
+    out: dict[int, str] = {}
+    with tempfile.TemporaryDirectory() as td:
+        res = subprocess.run([str(ar), "x", str(libgcc)], cwd=td, capture_output=True)
+        if res.returncode != 0:
+            return {}
+        for obj in sorted(Path(td).glob("*.o")):
+            binp = obj.with_suffix(".bin")
+            r = subprocess.run([str(objcopy), "-O", "binary", "-j", ".text", str(obj), str(binp)],
+                               capture_output=True)
+            if r.returncode != 0 or not binp.is_file():
+                continue
+            blob = binp.read_bytes()
+            if len(blob) < 16:
+                continue
+            idx = rom_data.find(blob)
+            if idx < 0:
+                continue
+            obj_base = rom_base + idx
+            if spans and not any(s <= obj_base < e for s, e in spans):
+                continue
+            nres = subprocess.run([str(nm), "-g", "--defined-only", str(obj)], capture_output=True, text=True)
+            if nres.returncode != 0:
+                continue
+            for line in nres.stdout.splitlines():
+                parts = line.split()
+                if len(parts) == 3 and parts[1] in ("T", "W", "i"):
+                    out.setdefault(obj_base + int(parts[0], 16), parts[2])
+    return out
+
+
 def load_names() -> dict[str, int]:
     p = ROOT / "decomp/names.tsv"
     if not p.is_file():
@@ -502,6 +546,8 @@ def main(argv=None) -> int:
     data_syms = load_data_syms()
     addr_names = {a: n for n, a in name_addrs.items()}
     addr_names.update(load_save_restore_syms(tc, prefix, cfg))
+    for _a, _n in load_libgcc_sym_addrs(tc, prefix, cfg, rom_data, rom_base).items():
+        addr_names.setdefault(_a, _n)
     func_sizes = load_funcs()
     wanted = set(args.names)
 

@@ -960,3 +960,23 @@ int _esp_rom_spiflash_read(uint32_t src_addr, uint32_t *dest, int32_t len)
     esp_rom_spi_set_rd_cmd_bit_len(1u, (*cb_p)[3], extra_dummy);
     return SPI_read_data(*chip_p, src_addr, dest, len) != 0;
 }
+
+void esp_rom_spi_flash_auto_sus_res(uint32_t enable)
+{
+    volatile uint32_t *spi0 = (volatile uint32_t *)SPI0_BASE;
+    spi0[39] |= 0x01000000u;
+    spi0[39] |= 0x00800000u;
+    spi0[39] = (spi0[39] & 0x01FFFFFFu) | 0x0A000000u;
+    spi0[39] &= 0xFFBFFFFFu;
+    spi0[39] = (spi0[39] & 0xFFC0003Fu) | 0x00002100u;
+    spi0[40] = (spi0[40] & 0x0000FFFFu) | 0x00350000u;
+    spi0[40] = (spi0[40] & 0xFFFF0000u) | 0x00000075u;
+    spi0[40] = (spi0[40] & 0x0000FFFFu) | 0x007A0000u;
+    if (enable) {
+        spi0[39] |= 0x00000010u;
+        spi0[39] |= 0x00000020u;
+    } else {
+        spi0[39] &= ~0x00000010u;
+        spi0[39] &= ~0x00000020u;
+    }
+}

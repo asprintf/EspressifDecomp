@@ -14,6 +14,7 @@
 #define ESP_ERR_NO_MEM              0x101
 #define ESP_ERR_INVALID_ARG         0x102
 #define ESP_ERR_INVALID_SIZE        0x104
+#define ESP_ERR_NOT_FOUND           0x105
 #define ESP_ERR_NOT_SUPPORTED       0x106
 #define ESP_ERR_FLASH_BASE          0x6000u
 #define ESP_ERR_FLASH_NOT_INIT      0x6003u
@@ -54,6 +55,11 @@ typedef struct {
 } esp_flash_host_inst_t;
 
 typedef struct {
+    uint32_t offset;    ///< Start address of this region
+    uint32_t size;      ///< Size of the region
+} esp_flash_region_t;
+
+typedef struct {
     void *pad0[4];
     int (*detect_size)(esp_flash_t *chip, uint32_t *size);
     int (*erase_chip)(esp_flash_t *chip);
@@ -64,7 +70,7 @@ typedef struct {
     uint8_t pad_regions[3];
     const void *protectable_regions;
     int (*get_protected_regions)(esp_flash_t *chip, uint64_t *regions);
-    void *pad15;
+    int (*set_protected_regions)(esp_flash_t *chip, uint64_t regions);
     int (*read)(esp_flash_t *chip, void *buffer, uint32_t address, uint32_t length);
     int (*write)(esp_flash_t *chip, const void *buffer, uint32_t address, uint32_t length);
     void *pad18[2];
@@ -222,6 +228,87 @@ int esp_flash_get_protectable_regions(const esp_flash_t *chip, const void **out_
     *out_num_regions = chip->chip_drv->num_protectable_regions;
     *out_regions = chip->chip_drv->protectable_regions;
     return ESP_OK;
+}
+
+// covered: 0x4000E3AA find_region.isra.0 (specialized clone; takes &chip->chip_drv)
+__attribute__((noinline)) static int find_region(const esp_flash_chip_driver_t *const *chip_drv,
+                                                 const esp_flash_region_t *region, uint8_t *index)
+{
+    if (region == NULL) {
+        return ESP_ERR_INVALID_ARG;
+    }
+    const esp_flash_chip_driver_t *drv = *chip_drv;
+    const esp_flash_region_t *regions = (const esp_flash_region_t *)drv->protectable_regions;
+    for (*index = 0; *index < drv->num_protectable_regions; (*index)++) {
+        if (memcmp(&regions[*index], region, sizeof(esp_flash_region_t)) == 0) {
+            return ESP_OK;
+        }
+    }
+    return ESP_ERR_NOT_FOUND;
+}
+
+int esp_flash_get_protected_region(esp_flash_t *chip, const esp_flash_region_t *region, bool *out_protected)
+{
+    const esp_flash_api_funcs_t *const volatile *api_p =
+        (const esp_flash_api_funcs_t *const volatile *)G_ESP_FLASH_API_FUNCS_ADDR;
+    int err = (*api_p)->check_chip_pointer(&chip);
+    if (err != ESP_OK) {
+        return err;
+    }
+    if (chip->chip_drv->get_protected_regions == NULL) {
+        return (int)ESP_ERR_FLASH_UNSUPPORTED_CHIP;
+    }
+    if (out_protected == NULL) {
+        return ESP_ERR_INVALID_ARG;
+    }
+    uint8_t index;
+    err = find_region(&chip->chip_drv, region, &index);
+    if (err != ESP_OK) {
+        return err;
+    }
+    uint64_t protection_mask = 0;
+    err = (*api_p)->start(chip);
+    if (err != ESP_OK) {
+        return err;
+    }
+    err = chip->chip_drv->get_protected_regions(chip, &protection_mask);
+    if (err == ESP_OK) {
+        *out_protected = protection_mask & (1LL << index);
+    }
+    return (*api_p)->end(chip, err);
+}
+
+int esp_flash_set_protected_region(esp_flash_t *chip, const esp_flash_region_t *region, bool protect)
+{
+    const esp_flash_api_funcs_t *const volatile *api_p =
+        (const esp_flash_api_funcs_t *const volatile *)G_ESP_FLASH_API_FUNCS_ADDR;
+    int err = (*api_p)->check_chip_pointer(&chip);
+    if (err != ESP_OK) {
+        return err;
+    }
+    if (chip->chip_drv->set_protected_regions == NULL) {
+        return (int)ESP_ERR_FLASH_UNSUPPORTED_CHIP;
+    }
+    uint8_t index;
+    err = find_region(&chip->chip_drv, region, &index);
+    if (err != ESP_OK) {
+        return err;
+    }
+    uint64_t protection_mask = 0;
+    err = (*api_p)->start(chip);
+    if (err != ESP_OK) {
+        return err;
+    }
+    err = chip->chip_drv->get_protected_regions(chip, &protection_mask);
+    if (err == ESP_OK) {
+        if (protect) {
+            protection_mask |= (1LL << index);
+        } else {
+            protection_mask &= ~(1LL << index);
+        }
+        err = chip->chip_drv->set_protected_regions(chip, protection_mask);
+    }
+    return (*api_p)->end(chip, err);
 }
 
 int esp_flash_read(esp_flash_t *chip, void *buffer, uint32_t address, uint32_t length)

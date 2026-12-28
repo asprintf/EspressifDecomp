@@ -506,3 +506,11 @@ void ROM_Direct_Boot_MMU_Init(void)
     int map_bytes = 0x1000000 >> pm1;
     Cache_MSPI_MMU_Set((uint32_t)enc, 0u, 0x42000000u, (uint32_t)(64 >> pm0), (uint32_t)(map_bytes / page_bytes), 0u);
 }
+
+// covered: 0x4000F7B8 rom_get_mmu_region.part.1
+void rom_get_mmu_region(uint32_t *out_irom_mmu_end, uint32_t *out_drom_mmu_size, uint32_t *out_vaddr)
+{
+    *out_irom_mmu_end = Cache_Get_IROM_MMU_End() >> 2;
+    *out_drom_mmu_size = (Cache_Get_DROM_MMU_End() >> 2) - (Cache_Get_IROM_MMU_End() >> 2);
+    *out_vaddr = 0x42000000u + (Cache_Get_IROM_MMU_End() >> 2) * (0x10000u >> MMU_Get_Page_Mode());
+}

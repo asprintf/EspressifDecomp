@@ -17,8 +17,12 @@ extern "C" {
 #define REG_SET_BIT(addr, b)  REG_WRITE((addr), REG_READ(addr) | (uint32_t)(b))
 #define REG_CLR_BIT(addr, b)  REG_WRITE((addr), REG_READ(addr) & ~(uint32_t)(b))
 
-// DRAM tick rate variable used by ets_*_cpu_frequency / ets_delay_us
+// DRAM tick rate & interrupt lock nesting counter
 #define G_TICKS_PER_US_ADDR   0x4084FFB4u
+#define G_INTR_LOCK_NEST_ADDR 0x4084F384u
+
+// Interrupt matrix base register
+#define INTERRUPT_CORE0_BASE  0x60010000u
 
 // PCR clock & reset registers
 #define PCR_AES_CONF_REG      0x600960C4u
@@ -26,9 +30,29 @@ extern "C" {
 #define PCR_AES_CLK_EN        (1u << 0)
 #define PCR_AES_READY         (1u << 2)
 
+#define PCR_SHA_CONF_REG      0x600960C8u
+#define PCR_SHA_CLK_EN        (1u << 0)
+#define PCR_SHA_RST_EN        (1u << 1)
+
+#define PCR_RSA_CONF_REG      0x600960CCu
+#define PCR_RSA_CLK_EN        (1u << 0)
+#define PCR_RSA_RST_EN        (1u << 1)
+#define PCR_RSA_READY         (1u << 2)
+
+#define PCR_RSA_PD_CTRL_REG   0x600960D0u
+#define PCR_RSA_MEM_PD        (1u << 0)
+
 #define PCR_DS_CONF_REG       0x600960DCu
 #define PCR_DS_RST_EN         (1u << 1)
 #define PCR_DS_CLK_EN         (1u << 0)
+
+#define PCR_HMAC_CONF_REG     0x600960E0u
+#define PCR_HMAC_CLK_EN       (1u << 0)
+#define PCR_HMAC_RST_EN       (1u << 1)
+#define PCR_HMAC_READY        (1u << 2)
+
+#define PCR_ECDSA_CONF_REG    0x600960E4u
+#define PCR_ECDSA_RST_EN      (1u << 1)
 
 // AES peripheral registers
 #define AES_KEY_BASE          0x60088000u
@@ -39,11 +63,38 @@ extern "C" {
 #define AES_STATE_REG         0x6008804Cu
 
 // RSA / BigInt peripheral registers
+#define RSA_CLEAN_REG         0x6008A808u
+#define RSA_MODEXP_START_REG  0x6008A80Cu
+#define RSA_MODMULT_START_REG 0x6008A810u
 #define RSA_QUERY_IDLE_REG    0x6008A818u
 #define RSA_CLEAR_INT_REG     0x6008A81Cu
 
 // DS (Digital Signature) registers
 #define DS_QUERY_BUSY_REG     0x6008CE0Cu
+
+// HMAC peripheral registers
+#define HMAC_QUERY_BUSY_REG   0x6008D06Cu
+
+// GPIO registers
+#define GPIO_BASE             0x60091000u
+#define GPIO_OUT_W1TS_REG     (GPIO_BASE + 0x008u)
+#define GPIO_OUT_W1TC_REG     (GPIO_BASE + 0x00Cu)
+#define GPIO_ENABLE_REG       (GPIO_BASE + 0x020u)
+#define GPIO_ENABLE_W1TS_REG  (GPIO_BASE + 0x024u)
+#define GPIO_ENABLE_W1TC_REG  (GPIO_BASE + 0x028u)
+#define GPIO_IN_REG           (GPIO_BASE + 0x03Cu)
+#define GPIO_PIN_REG(n)       (GPIO_BASE + 0x074u + ((uint32_t)(n) * 4u))
+#define GPIO_FUNC_IN_SEL(n)   (GPIO_BASE + 0x154u + ((uint32_t)(n) * 4u))
+#define GPIO_FUNC_OUT_SEL(n)  (GPIO_BASE + 0x554u + ((uint32_t)(n) * 4u))
+
+#define GPIO_PIN_WAKEUP_EN    (1u << 10)
+#define GPIO_PIN_INT_TYPE_M   (0x7u << 7)
+#define GPIO_SIG_IN_INV_M     (1u << 6)
+#define GPIO_SIG_IN_SEL_M     (1u << 7)
+#define GPIO_SIG_OUT_INV_M    (1u << 8)
+#define GPIO_SIG_OEN_INV_M    (1u << 10)
+#define GPIO_FUNC_IN_GPIO_SEL 58u
+#define GPIO_MAX_PIN          31u
 
 #ifdef __cplusplus
 }

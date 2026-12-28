@@ -1,4 +1,4 @@
-/* CFLAGS: -Os -msave-restore -DMINIZ_NO_STDIO -DMINIZ_NO_TIME -DMINIZ_NO_ARCHIVE_APIS -DMINIZ_NO_ARCHIVE_WRITING_APIS -DMINIZ_NO_ZLIB_APIS -DMINIZ_NO_ZLIB_COMPATIBLE_NAMES -DMINIZ_NO_MALLOC -DMINIZ_X86_OR_X64_CPU=0 -DMINIZ_LITTLE_ENDIAN=1 -DMINIZ_USE_UNALIGNED_LOADS_AND_STORES=0 -DMINIZ_HAS_64BIT_REGISTERS=0 -DTINFL_USE_64BIT_BITBUF=0 */
+/* CFLAGS: -Os -msave-restore -DNDEBUG -DMINIZ_NO_STDIO -DMINIZ_NO_TIME -DMINIZ_NO_ARCHIVE_APIS -DMINIZ_NO_ARCHIVE_WRITING_APIS -DMINIZ_NO_ZLIB_APIS -DMINIZ_NO_ZLIB_COMPATIBLE_NAMES -DMINIZ_NO_MALLOC -DMINIZ_X86_OR_X64_CPU=0 -DMINIZ_LITTLE_ENDIAN=1 -DMINIZ_USE_UNALIGNED_LOADS_AND_STORES=0 -DMINIZ_HAS_64BIT_REGISTERS=0 -DTINFL_USE_64BIT_BITBUF=0 */
 /**************************************************************************
  *
  * Copyright 2013-2014 RAD Game Tools and Valve Software
@@ -1413,30 +1413,24 @@ static mz_bool tdefl_output_buffer_putter(const void *pBuf, int len, void *pUser
 
 void *tdefl_compress_mem_to_heap(const void *pSrc_buf, size_t src_buf_len, size_t *pOut_len, int flags)
 {
-    tdefl_output_buffer out_buf;
-    MZ_CLEAR_OBJ(out_buf);
+    (void)pSrc_buf;
+    (void)src_buf_len;
+    (void)flags;
     if (!pOut_len)
         return MZ_FALSE;
     else
         *pOut_len = 0;
-    out_buf.m_expandable = MZ_TRUE;
-    if (!tdefl_compress_mem_to_output(pSrc_buf, src_buf_len, tdefl_output_buffer_putter, &out_buf, flags))
-        return NULL;
-    *pOut_len = out_buf.m_size;
-    return out_buf.m_pBuf;
+    return NULL;
 }
 
 size_t tdefl_compress_mem_to_mem(void *pOut_buf, size_t out_buf_len, const void *pSrc_buf, size_t src_buf_len, int flags)
 {
-    tdefl_output_buffer out_buf;
-    MZ_CLEAR_OBJ(out_buf);
-    if (!pOut_buf)
-        return 0;
-    out_buf.m_pBuf = (mz_uint8 *)pOut_buf;
-    out_buf.m_capacity = out_buf_len;
-    if (!tdefl_compress_mem_to_output(pSrc_buf, src_buf_len, tdefl_output_buffer_putter, &out_buf, flags))
-        return 0;
-    return out_buf.m_size;
+    (void)pOut_buf;
+    (void)out_buf_len;
+    (void)pSrc_buf;
+    (void)src_buf_len;
+    (void)flags;
+    return 0;
 }
 
 static const mz_uint s_tdefl_num_probes[11] = { 0, 1, 6, 32, 16, 32, 128, 256, 512, 768, 1500 };

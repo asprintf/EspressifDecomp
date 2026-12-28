@@ -68,8 +68,22 @@ SAVE_RESTORE_SYMS = {
 }
 
 
+def _canon_save_restore(sym: str) -> str:
+    m = re.match(r"^__riscv_(save|restore)_(\d+)$", sym)
+    if not m:
+        return sym
+    kind, n = m.group(1), int(m.group(2))
+    if n <= 3:
+        return f"__riscv_{kind}_0_3"
+    if n <= 7:
+        return f"__riscv_{kind}_4_7"
+    if n <= 11:
+        return f"__riscv_{kind}_8_11"
+    return f"__riscv_{kind}_12"
+
+
 def load_save_restore_syms(tc_bin: Path, prefix: str, cfg: dict) -> dict[int, str]:
-    """Read exact __riscv_save_*/__riscv_restore_* offsets inside save-restore.o."""
+    """Read exact __riscv_save_*/__riscv_restore_* entry points inside save-restore.o."""
     sr_base = 0x40017B72
     libgcc = build.find_libgcc(tc_bin, prefix, cfg)
     if not libgcc:
@@ -86,7 +100,7 @@ def load_save_restore_syms(tc_bin: Path, prefix: str, cfg: dict) -> dict[int, st
         for line in nres.stdout.splitlines():
             parts = line.split()
             if len(parts) == 3 and parts[1] in ("T", "t") and parts[2].startswith("__riscv_"):
-                out[sr_base + int(parts[0], 16)] = parts[2]
+                out[sr_base + int(parts[0], 16)] = _canon_save_restore(parts[2])
     return out
 
 
@@ -188,7 +202,7 @@ def parse_objdump_section(tc_bin: Path, prefix: str, obj: Path, func_name: str) 
                 if nmnem == "jalr":
                     skip_next = True
                     rd = nops.split(",")[0].strip()
-                    tokens.append(("jal", f"{rd},sym:{sym}"))
+                    tokens.append(("jal", f"{rd},sym:{_canon_save_restore(sym)}"))
                     continue
             if mnem in JUMP_MNEMS or "CALL" in _rtype:
                 if sym.startswith(".L"):
@@ -197,7 +211,7 @@ def parse_objdump_section(tc_bin: Path, prefix: str, obj: Path, func_name: str) 
                         t = int(m_t.group(1), 16)
                         tokens.append((mnem, f"local#{off_to_idx.get(t, t - base)}"))
                         continue
-                tokens.append((mnem, f"sym:{sym}"))
+                tokens.append((mnem, f"sym:{_canon_save_restore(sym)}"))
                 continue
             if mnem in BRANCH_MNEMS or "BRANCH" in _rtype:
                 m_t = re.search(r"([0-9a-f]+)\s*(?:<[^>]+>)?$", ops_nocomment)
@@ -206,6 +220,15 @@ def parse_objdump_section(tc_bin: Path, prefix: str, obj: Path, func_name: str) 
                     ops_nocomment = ops_nocomment[: m_t.start()] + f"local#{off_to_idx.get(t, t - base)}"
                 tokens.append((mnem, ops_nocomment.replace(" ", "")))
                 continue
+            if _rtype in ("R_RISCV_HI20", "R_RISCV_PCREL_HI20") and mnem == "lui":
+                rd = ops_nocomment.split(",")[0].strip()
+                tokens.append((mnem, f"{rd},<ro-hi>"))
+                continue
+            if _rtype in ("R_RISCV_LO12_I", "R_RISCV_PCREL_LO12_I") and mnem == "addi":
+                parts = [p.strip() for p in ops_nocomment.split(",")]
+                if len(parts) == 3:
+                    tokens.append((mnem, f"{parts[0]},{parts[1]},<ro-lo>"))
+                    continue
             ops_nocomment = re.sub(r"-?0x[0-9a-f]+|-?\d+", f"sym:{sym}", ops_nocomment, count=1)
         elif mnem in BRANCH_MNEMS or mnem in JUMP_MNEMS:
             m_t = re.search(r"([0-9a-f]+)\s*(?:<[^>]+>)?$", ops_nocomment)
@@ -249,8 +272,17 @@ def parse_rom_slice(
             continue
         insns.append((int(im.group(1), 16), im.group(3), (im.group(4) or "").strip()))
     off_to_idx = {off: i for i, (off, _m, _o) in enumerate(insns)}
+    prev_ro_regs: dict[str, bool] = {}
     tokens: list[tuple[str, str]] = []
     for _pc, mnem, ops in insns:
+        if mnem == "lui":
+            m_hi_trk = re.match(r"^(x\d+),\s*0x(4001[def]|40020)$", ops)
+            if m_hi_trk:
+                prev_ro_regs[m_hi_trk.group(1)] = True
+            else:
+                m_rd = re.match(r"^(x\d+),", ops)
+                if m_rd:
+                    prev_ro_regs.pop(m_rd.group(1), None)
         if mnem in BRANCH_MNEMS or mnem in JUMP_MNEMS:
             def _norm_rom_target(m):
                 t = int(m.group(1), 16)
@@ -273,7 +305,19 @@ def parse_rom_slice(
                     elif t in SAVE_RESTORE_SYMS:
                         ops = ops[: m2.start()] + f"sym:{SAVE_RESTORE_SYMS[t]}"
         else:
-            ops = re.sub(r"\s*#.*$", "", ops)
+            ops_nc = re.sub(r"\s*#.*$", "", ops).strip()
+            # Normalize ROM rodata address materialization (0x4001D000..0x4001FFFF)
+            if mnem == "lui":
+                m_hi = re.match(r"^(x\d+),\s*0x(4001[def]|40020)$", ops_nc)
+                if m_hi:
+                    tokens.append((mnem, f"{m_hi.group(1)},<ro-hi>"))
+                    continue
+            elif mnem == "addi" and _pc is not None:
+                m_lo = re.match(r"^(x\d+),\s*(x\d+),\s*-?\d+$", ops_nc)
+                if m_lo and m_lo.group(1) == m_lo.group(2) and prev_ro_regs.get(m_lo.group(2)):
+                    tokens.append((mnem, f"{m_lo.group(1)},{m_lo.group(2)},<ro-lo>"))
+                    continue
+            ops = ops_nc
         tokens.append((mnem, ops.replace(" ", "")))
     return tokens
 

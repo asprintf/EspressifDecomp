@@ -136,6 +136,7 @@ addr	name	evidence
 0x400056A4	md5_vector	wokwisym+esp-idf-ld
 0x400056E6	tdefl_compress_lz_codes	wokwisym
 0x40005998	tdefl_flush_output_buffer	wokwisym
+0x40005A00	tdefl_optimize_huffman_table	miniz
 0x40005F1C	tdefl_start_static_block	wokwisym
 0x40005FFA	tdefl_start_dynamic_block	wokwisym
 0x4000656E	tdefl_flush_block	wokwisym

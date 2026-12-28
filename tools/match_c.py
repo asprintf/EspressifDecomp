@@ -112,6 +112,28 @@ def load_names() -> dict[str, int]:
         return {r["name"]: int(r["addr"], 16) for r in csv.DictReader(f, delimiter="\t")}
 
 
+def load_data_syms() -> dict[str, int]:
+    p = ROOT / "decomp/data_syms.tsv"
+    if not p.is_file():
+        return {}
+    out: dict[str, int] = {}
+    for line in p.read_text().splitlines():
+        if not line or line.startswith("#") or line.startswith("addr\t"):
+            continue
+        parts = line.split("\t")
+        if len(parts) >= 2:
+            out[parts[1]] = int(parts[0], 16)
+    return out
+
+
+def _riscv_hi_lo(addr: int) -> tuple[int, int]:
+    lo = addr & 0xFFF
+    if lo >= 0x800:
+        lo -= 0x1000
+    hi = (addr - lo) >> 12
+    return hi, lo
+
+
 def load_funcs() -> dict[int, int]:
     out: dict[int, int] = {}
     p = ROOT / "decomp/funcs.txt"
@@ -129,7 +151,13 @@ def c_functions(path: Path, name_addrs: dict[str, int]) -> list[tuple[str, int]]
     return [(m.group(1), name_addrs[m.group(1)]) for m in DEF.finditer(text) if m.group(1) in name_addrs]
 
 
-def parse_objdump_section(tc_bin: Path, prefix: str, obj: Path, func_name: str) -> list[tuple[str, str]]:
+def parse_objdump_section(
+    tc_bin: Path,
+    prefix: str,
+    obj: Path,
+    func_name: str,
+    data_syms: dict[str, int] | None = None,
+) -> list[tuple[str, str]]:
     objdump = tc_bin / f"{prefix}objdump"
     sec = f".text.{func_name}"
     res = subprocess.run(
@@ -227,12 +255,32 @@ def parse_objdump_section(tc_bin: Path, prefix: str, obj: Path, func_name: str) 
                 continue
             if _rtype in ("R_RISCV_HI20", "R_RISCV_PCREL_HI20") and mnem == "lui":
                 rd = ops_nocomment.split(",")[0].strip()
-                tokens.append((mnem, f"{rd},<ro-hi>"))
+                if data_syms and sym in data_syms:
+                    raw_sym = relocs[off][1]
+                    addend = int(raw_sym.split("+")[1], 16) if "+" in raw_sym else 0
+                    addr = data_syms[sym] + addend
+                    hi, _lo = _riscv_hi_lo(addr)
+                    if 0x4001D <= hi <= 0x40020:
+                        tokens.append((mnem, f"{rd},<ro-hi>"))
+                    else:
+                        tokens.append((mnem, f"{rd},0x{hi:x}"))
+                else:
+                    tokens.append((mnem, f"{rd},<ro-hi>"))
                 continue
             if _rtype in ("R_RISCV_LO12_I", "R_RISCV_PCREL_LO12_I") and mnem == "addi":
                 parts = [p.strip() for p in ops_nocomment.split(",")]
                 if len(parts) == 3:
-                    tokens.append((mnem, f"{parts[0]},{parts[1]},<ro-lo>"))
+                    if data_syms and sym in data_syms:
+                        raw_sym = relocs[off][1]
+                        addend = int(raw_sym.split("+")[1], 16) if "+" in raw_sym else 0
+                        addr = data_syms[sym] + addend
+                        hi, lo = _riscv_hi_lo(addr)
+                        if 0x4001D <= hi <= 0x40020:
+                            tokens.append((mnem, f"{parts[0]},{parts[1]},<ro-lo>"))
+                        else:
+                            tokens.append((mnem, f"{parts[0]},{parts[1]},{lo}"))
+                    else:
+                        tokens.append((mnem, f"{parts[0]},{parts[1]},<ro-lo>"))
                     continue
             ops_nocomment = re.sub(r"-?0x[0-9a-f]+|-?\d+", f"sym:{sym}", ops_nocomment, count=1)
         elif mnem in BRANCH_MNEMS or mnem in JUMP_MNEMS:
@@ -372,6 +420,7 @@ def main(argv=None) -> int:
     rom_size = int(cfg["rom_size"], 16)
     rom_data = Path(args.rom).read_bytes()[:rom_size]
     name_addrs = load_names()
+    data_syms = load_data_syms()
     addr_names = {a: n for n, a in name_addrs.items()}
     addr_names.update(load_save_restore_syms(tc, prefix, cfg))
     func_sizes = load_funcs()
@@ -392,7 +441,7 @@ def main(argv=None) -> int:
                     continue
                 total += 1
                 rom_toks = parse_rom_slice(tc, prefix, rom_data, rom_base, addr, size, addr_names)
-                obj_toks = parse_objdump_section(tc, prefix, obj, name)
+                obj_toks = parse_objdump_section(tc, prefix, obj, name, data_syms)
                 eq = rom_toks == obj_toks and len(rom_toks) > 0
                 score = 1.0 if eq else score_tokens(rom_toks, obj_toks)
                 if eq:

@@ -95,7 +95,7 @@ uint32_t spi_flash_chip_generic_get_caps(const esp_flash_t *chip)
 {
     uint32_t caps = 4u;
     if (chip->chip_id == 0xCDu) {
-        caps |= 1u;
+        caps = 5u;
     }
     return caps;
 }

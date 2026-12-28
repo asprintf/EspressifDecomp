@@ -10,8 +10,7 @@
 #include "rom_regs.h"
 
 typedef struct {
-    uint16_t icache_size;
-    uint16_t icache_line_size;
+    uint32_t icache_size;
     uint16_t icache_ways;
     uint8_t dcache_flag;
 } cache_mode_t;
@@ -24,11 +23,23 @@ typedef struct {
 
 typedef struct {
     uint16_t (*get_size_cb)(void);
-    void *pad1[2];
+    uint32_t (*addr_through_cache)(uint32_t addr);
+    void *pad1;
     void (*invalidate_addr)(uint32_t addr, uint32_t size);
-    void *pad2[3];
+    void (*lock_addr)(uint32_t addr, uint32_t size);
+    void (*unlock_addr)(uint32_t addr, uint32_t size);
+    uint32_t (*suspend_autoload)(void);
     void (*preload_end)(void);
+    uint32_t (*disable_preload)(uint32_t val);
+    void (*resume_preload)(uint32_t val);
+    int (*op_addr)(uint32_t addr, uint32_t size, uint32_t line_size, uint32_t max_size,
+                   void (*op_fn)(uint32_t, uint32_t));
 } rom_cache_op_cb_t;
+
+typedef struct {
+    void (*start_op)(void);
+    void (*end_op)(void);
+} rom_cache_if_t;
 
 uint32_t Cache_Get_ICache_Line_Size(void)
 {
@@ -38,7 +49,6 @@ uint32_t Cache_Get_ICache_Line_Size(void)
 void Cache_Get_Mode(cache_mode_t *mode)
 {
     mode->icache_size = 0x4000u;
-    mode->icache_line_size = 0u;
     rom_cache_op_cb_t *cb = *(rom_cache_op_cb_t *volatile *)G_ROM_CACHE_OP_CB_ADDR;
     mode->icache_ways = cb->get_size_cb();
     mode->dcache_flag = 8u;
@@ -61,7 +71,7 @@ uint32_t Cache_Address_Through_Cache(uint32_t addr)
         return 0u;
     }
     uint32_t page_mode = MMU_Get_Page_Mode();
-    return addr < (0x42000000u + (0x01000000u >> page_mode));
+    return addr < (0x42000000u + (uint32_t)(0x01000000 >> page_mode));
 }
 
 void Cache_Invalidate_ICache_All(void)
@@ -109,7 +119,7 @@ uint32_t Cache_Suspend_ICache_Autoload(void)
 
 void Cache_Freeze_ICache_Disable(void)
 {
-    REG_CLR_BIT(CACHE_L1_CACHE_CTRL_REG, 0x0000F000u);
+    REG_CLR_BIT(CACHE_L1_CACHE_CTRL_REG, (1u << 16));
     while (REG_READ(CACHE_L1_CACHE_CTRL_REG) & (1u << 18)) {
     }
 }
@@ -173,4 +183,195 @@ uint32_t Cache_Get_Virtual_Addr(const cache_layout_t *mode, uint32_t way, uint32
     int32_t page_mode = (int32_t)MMU_Get_Page_Mode();
     uint32_t mask = (uint32_t)(0x01000000 >> page_mode) - 1u;
     return 0x42000000u + addr + (offset & mask);
+}
+
+void Cache_Invalidate_ICache_Items(uint32_t addr, uint32_t items)
+{
+    REG_WRITE(CACHE_L1_INV_ADDR_REG, addr);
+    uint32_t val = REG_READ(CACHE_L1_INV_SIZE_REG) & 0xFF000000u;
+    REG_WRITE(CACHE_L1_INV_SIZE_REG, val | (items & 0x00FFFFFFu));
+    REG_SET_BIT(CACHE_L1_INV_CTRL_REG, 1u);
+    while (!(REG_READ(CACHE_L1_INV_CTRL_REG) & 16u)) {
+    }
+}
+
+void Cache_Op_Addr(uint32_t addr, uint32_t size, uint32_t line_size, uint32_t max_items,
+                   void (*op_fn)(uint32_t, uint32_t))
+{
+    uint32_t align_mask = line_size - 1u;
+    uint32_t offset = addr & align_mask;
+    uint32_t cur = addr - offset;
+    uint32_t chunk_max = max_items * line_size;
+    uint32_t remain = (size + align_mask + offset) & ~align_mask;
+
+    rom_cache_if_t *iface = *(rom_cache_if_t *volatile *)G_ROM_CACHE_IF_PTR_ADDR;
+    if (iface && iface->start_op) {
+        iface->start_op();
+    }
+    while (remain != 0u) {
+        uint32_t boundary = (cur + chunk_max) & -chunk_max;
+        uint32_t step = boundary - cur;
+        if (remain < step) {
+            step = remain;
+        }
+        op_fn(cur, step);
+        cur += step;
+        remain -= step;
+    }
+    if (iface && iface->end_op) {
+        iface->end_op();
+    }
+}
+
+void Cache_Lock_ICache_Items(uint32_t addr, uint32_t items)
+{
+    REG_WRITE(CACHE_L1_SYNC_ADDR_REG, addr);
+    REG_WRITE(CACHE_L1_SYNC_MAP_REG, 63u);
+    uint32_t val = REG_READ(CACHE_L1_SYNC_SIZE_REG) & 0xFFFF0000u;
+    REG_WRITE(CACHE_L1_SYNC_SIZE_REG, val | (items & 0xFFFFu));
+    REG_SET_BIT(CACHE_L1_SYNC_CTRL_REG, 1u);
+    while (!(REG_READ(CACHE_L1_SYNC_CTRL_REG) & 4u)) {
+    }
+}
+
+void Cache_Unlock_ICache_Items(uint32_t addr, uint32_t items)
+{
+    REG_WRITE(CACHE_L1_SYNC_ADDR_REG, addr);
+    REG_WRITE(CACHE_L1_SYNC_MAP_REG, 63u);
+    uint32_t val = REG_READ(CACHE_L1_SYNC_SIZE_REG) & 0xFFFF0000u;
+    REG_WRITE(CACHE_L1_SYNC_SIZE_REG, val | (items & 0xFFFFu));
+    REG_SET_BIT(CACHE_L1_SYNC_CTRL_REG, 2u);
+    while (!(REG_READ(CACHE_L1_SYNC_CTRL_REG) & 4u)) {
+    }
+}
+
+void Cache_Freeze_ICache_Enable(uint32_t mode)
+{
+    if (mode != 0u) {
+        REG_SET_BIT(CACHE_L1_CACHE_CTRL_REG, (1u << 17));
+    } else {
+        REG_CLR_BIT(CACHE_L1_CACHE_CTRL_REG, (1u << 17));
+    }
+    REG_SET_BIT(CACHE_L1_CACHE_CTRL_REG, (1u << 16));
+    while (!(REG_READ(CACHE_L1_CACHE_CTRL_REG) & (1u << 18))) {
+    }
+}
+
+int Cache_Invalidate_Addr(uint32_t addr, uint32_t size)
+{
+    rom_cache_op_cb_t *cb = *(rom_cache_op_cb_t *volatile *)G_ROM_CACHE_OP_CB_ADDR;
+    if (!cb->addr_through_cache(addr) || !cb->addr_through_cache(addr + size - 1u)) {
+        return 1;
+    }
+    uint32_t line_size = cb->get_size_cb();
+    return cb->op_addr(addr, size, line_size, 0x800000u, cb->invalidate_addr);
+}
+
+void Cache_Disable_ICache_Autoload(void)
+{
+    REG_CLR_BIT(CACHE_L1_AUTOLOAD_CTRL_REG, 1u);
+    while (!(REG_READ(CACHE_L1_AUTOLOAD_CTRL_REG) & 2u)) {
+    }
+    REG_CLR_BIT(CACHE_L1_AUTOLOAD_CTRL_REG, (1u << 8));
+    REG_CLR_BIT(CACHE_L1_AUTOLOAD_CTRL_REG, (1u << 9));
+}
+
+int Cache_Lock_Addr(uint32_t addr, uint32_t size)
+{
+    rom_cache_op_cb_t *cb = *(rom_cache_op_cb_t *volatile *)G_ROM_CACHE_OP_CB_ADDR;
+    if (!cb->addr_through_cache(addr) || !cb->addr_through_cache(addr + size - 1u)) {
+        return 1;
+    }
+    uint32_t line_size = cb->get_size_cb();
+    return cb->op_addr(addr, size, line_size, 0x8000u, cb->lock_addr);
+}
+
+int Cache_Unlock_Addr(uint32_t addr, uint32_t size)
+{
+    rom_cache_op_cb_t *cb = *(rom_cache_op_cb_t *volatile *)G_ROM_CACHE_OP_CB_ADDR;
+    if (!cb->addr_through_cache(addr) || !cb->addr_through_cache(addr + size - 1u)) {
+        return 1;
+    }
+    uint32_t line_size = cb->get_size_cb();
+    return cb->op_addr(addr, size, line_size, 0x8000u, cb->unlock_addr);
+}
+
+uint32_t Cache_Disable_ICache(void)
+{
+    REG_SET_BIT(CACHE_L1_CACHE_BUS_CTRL_REG, 3u);
+    uint32_t autoload = Cache_Suspend_ICache_Autoload();
+    while (!(REG_READ(CACHE_L1_PRELOAD_CTRL_REG) & 2u)) {
+    }
+    while (!(REG_READ(CACHE_L1_INV_CTRL_REG) & 16u)) {
+    }
+    rom_cache_op_cb_t *cb = *(rom_cache_op_cb_t *volatile *)G_ROM_CACHE_OP_CB_ADDR;
+    uint32_t val = cb->disable_preload(0u);
+    cb->resume_preload(val);
+    cb->invalidate_addr(0u, 0u);
+    return autoload;
+}
+
+uint32_t Cache_Suspend_ICache(void)
+{
+    REG_SET_BIT(CACHE_L1_CACHE_BUS_CTRL_REG, 3u);
+    rom_cache_op_cb_t *cb = *(rom_cache_op_cb_t *volatile *)G_ROM_CACHE_OP_CB_ADDR;
+    uint32_t autoload = cb->suspend_autoload();
+    while (!(REG_READ(CACHE_L1_PRELOAD_CTRL_REG) & 2u)) {
+    }
+    uint32_t val = cb->disable_preload(0u);
+    cb->resume_preload(val);
+    return autoload;
+}
+
+void Cache_MSPI_MMU_Set(uint32_t ext_ram, uint32_t vaddr, uint32_t paddr, uint32_t psize, uint32_t num, uint32_t fixed)
+{
+    uint32_t mask = 0xFFFFu >> (0x40u / psize - 1u);
+    if ((mask & (vaddr | paddr)) != 0u) {
+        return;
+    }
+    uint32_t shift;
+    switch (psize) {
+    case 0x40u:
+        shift = 16u;
+        break;
+    case 0x20u:
+        shift = 15u;
+        break;
+    case 0x10u:
+        shift = 14u;
+        break;
+    case 8u:
+        shift = 13u;
+        break;
+    default:
+        return;
+    }
+    while (num != 0u) {
+        uint32_t span = 0x01000000u >> MMU_Get_Page_Mode();
+        uint32_t end_vaddr = (vaddr + span) & -(int32_t)(0x01000000u >> MMU_Get_Page_Mode());
+        uint32_t chunk = end_vaddr - vaddr;
+        uint32_t pages = chunk >> shift;
+        if (num < pages) {
+            pages = num;
+        }
+        uint32_t pentry = paddr >> shift;
+        if (vaddr < 0x42000000u || vaddr >= 0x42000000u + (0x01000000u >> MMU_Get_Page_Mode())) {
+            break;
+        }
+        uint32_t idx_base = (vaddr & ((0x01000000u >> MMU_Get_Page_Mode()) - 1u)) >> shift;
+        uint32_t i;
+        for (i = 0; i != pages; i++) {
+            REG_WRITE(SPI_MEM_MMU_ITEM_INDEX_REG, i + idx_base);
+            if (fixed != 0u) {
+                REG_WRITE(SPI_MEM_MMU_ITEM_CONTENT_REG, pentry | ext_ram | 0x200u);
+            } else {
+                REG_WRITE(SPI_MEM_MMU_ITEM_CONTENT_REG, (i + pentry) | ext_ram | 0x200u);
+            }
+        }
+        num -= i;
+        if (fixed == 0u) {
+            paddr += chunk;
+        }
+        vaddr = end_vaddr;
+    }
 }

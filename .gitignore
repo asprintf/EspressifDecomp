@@ -25,3 +25,6 @@ ida_export/
 *.id2
 *.nam
 *.til
+
+# Local session memory
+MEMORY.md

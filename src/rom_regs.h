@@ -200,10 +200,32 @@ extern "C" {
 #define SYSTEM_XTS_AES_CONF_REG      0x60095000u
 
 // eFuse registers
+#define EFUSE_PGM_DATA0_REG          0x600B0800u
+#define EFUSE_PGM_CHECK_VALUE0_REG   0x600B0820u
+#define EFUSE_RD_WR_DIS_REG          0x600B082Cu
 #define EFUSE_RD_REPEAT_DATA0_REG    0x600B0830u
 #define EFUSE_RD_REPEAT_DATA1_REG    0x600B0834u
 #define EFUSE_RD_REPEAT_DATA2_REG    0x600B0838u
 #define EFUSE_RD_REPEAT_DATA3_REG    0x600B083Cu
+#define EFUSE_RD_MAC_SPI_SYS_0_REG   0x600B0844u
+#define EFUSE_RD_MAC_SPI_SYS_1_REG   0x600B0848u
+#define EFUSE_CONF_REG               0x600B09CCu
+#define EFUSE_CMD_REG                0x600B09D4u
+
+typedef struct {
+    uint32_t pgm_data[8];
+    uint32_t pgm_check_value[3];
+    uint32_t rd_wr_dis;
+    uint32_t rd_repeat_data0;
+    uint32_t rd_repeat_data1;
+    uint32_t rd_repeat_data2;
+    uint32_t rd_repeat_data3;
+    uint32_t rd_repeat_data4;
+    uint32_t rd_mac_spi_sys_0;
+    uint32_t rd_mac_spi_sys_1;
+} efuse_dev_t;
+
+extern volatile efuse_dev_t EFUSE;
 
 // Cache & MMU registers
 #define SPI_MEM_MMU_ITEM_CONTENT_REG 0x6000237Cu
@@ -213,9 +235,17 @@ extern "C" {
 #define CACHE_L1_CACHE_BUS_CTRL_REG  (CACHE_BASE + 0x004u)
 #define CACHE_L1_CACHE_CTRL_REG      (CACHE_BASE + 0x02Cu)
 #define CACHE_L1_PRELOCK_CTRL_REG    (CACHE_BASE + 0x078u)
+#define CACHE_L1_SYNC_CTRL_REG       (CACHE_BASE + 0x088u)
+#define CACHE_L1_SYNC_MAP_REG        (CACHE_BASE + 0x08Cu)
+#define CACHE_L1_SYNC_ADDR_REG       (CACHE_BASE + 0x090u)
+#define CACHE_L1_SYNC_SIZE_REG       (CACHE_BASE + 0x094u)
+#define CACHE_L1_INV_CTRL_REG        (CACHE_BASE + 0x098u)
+#define CACHE_L1_INV_ADDR_REG        (CACHE_BASE + 0x0A0u)
+#define CACHE_L1_INV_SIZE_REG        (CACHE_BASE + 0x0A4u)
 #define CACHE_L1_PRELOAD_CTRL_REG    (CACHE_BASE + 0x0D8u)
 #define CACHE_L1_AUTOLOAD_CTRL_REG   (CACHE_BASE + 0x134u)
 #define G_ROM_CACHE_OP_CB_ADDR       0x4084FFC8u
+#define G_ROM_CACHE_IF_PTR_ADDR      0x4084FFCCu
 #define G_IROM_MMU_END_ADDR          0x4084FF9Cu
 #define G_DROM_MMU_SIZE_ADDR         0x4084FF98u
 

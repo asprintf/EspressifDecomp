@@ -42,13 +42,14 @@ int ets_hmac_calculate_downstream(uint32_t key_block, uint32_t key_purpose)
 int ets_hmac_invalidate_downstream(uint32_t key_purpose)
 {
     hmac_wait_idle();
-    if (key_purpose == 7u) {
-        REG_WRITE(HMAC_SET_INVALIDATE_DS_REG, 1u);
-        return 0;
-    }
-    if (key_purpose == 6u) {
+    switch (key_purpose) {
+    case 6u:
         REG_WRITE(HMAC_SET_INVALIDATE_JTAG_REG, 1u);
         return 0;
+    case 7u:
+        REG_WRITE(HMAC_SET_INVALIDATE_DS_REG, 1u);
+        return 0;
+    default:
+        return 1;
     }
-    return 1;
 }

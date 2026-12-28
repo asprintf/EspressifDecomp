@@ -42,13 +42,12 @@ void esprv_intc_int_disable(int int_no)
 void esprv_intc_int_set_type(int intr, int type)
 {
     uint32_t bit = 1u << intr;
-    uint32_t val = REG_READ(INTC_INT_TYPE_REG);
+    volatile uint32_t *reg = (volatile uint32_t *)INTC_INT_TYPE_REG;
     if (type) {
-        val |= bit;
+        *reg |= bit;
     } else {
-        val &= ~bit;
+        *reg &= ~bit;
     }
-    REG_WRITE(INTC_INT_TYPE_REG, val);
 }
 
 void esprv_intc_int_set_priority(int intr, int priority)

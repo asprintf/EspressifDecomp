@@ -112,8 +112,8 @@ void uart_div_modify(uint32_t uart_no, uint32_t div)
 
 int uart_tx_one_char3(uint8_t ch)
 {
-    int ret = 0;
-    if (usb_serial_device_print_is_enabled()) {
+    int ret = usb_serial_device_print_is_enabled();
+    if (ret) {
         ret = usb_serial_device_tx_one_char(ch);
         if (ch == '\n') {
             usb_serial_device_tx_flush();
@@ -174,9 +174,9 @@ void *GetUartDevice(void)
     return (void *)0x4084FEE4u;
 }
 
-void uartAttach(void *rx_fn)
+void uartAttach(void *rx_fn, uint32_t uart_no)
 {
-    uart_serial_param_attach(rx_fn, 0u);
+    uart_serial_param_attach(rx_fn, uart_no);
 }
 
 typedef struct {

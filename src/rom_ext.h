@@ -95,6 +95,11 @@ bool ets_efuse_security_download_modes_enabled(void);
 int spi_flash_attach_impl(uint32_t ishspi, uint32_t legacy);
 int spi_flash_common_read_status(void *host, uint8_t cmd, uint32_t *out_status);
 int spi_flash_common_write_status(void *host, uint8_t cmd, uint32_t bits, uint32_t status);
+void spi_flash_check_and_flush_cache(uint32_t addr, uint32_t size);
+void abort(void);
+void __assert_func(const char *file, int line, const char *func, const char *failedexpr);
+int ets_printf(const char *fmt, ...);
+size_t tlsf_size(void);
 
 #ifdef __cplusplus
 }

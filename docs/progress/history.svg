@@ -23,9 +23,9 @@
 <circle class="f3 sep" cx="261.0" cy="40.0" r="4.5"><title>2026-12-28 identified: 752</title></circle>
 <circle class="f2 sep" cx="261.0" cy="247.7" r="4.5"><title>2026-12-28 reconstructed: 29</title></circle>
 <circle class="f1 sep" cx="261.0" cy="256.0" r="4.5"><title>2026-12-28 tested: 0</title></circle>
-<circle class="f0 sep" cx="261.0" cy="248.0" r="4.5"><title>2026-12-28 byte-matched: 28</title></circle>
+<circle class="f0 sep" cx="261.0" cy="247.7" r="4.5"><title>2026-12-28 byte-matched: 29</title></circle>
 <text font-size="12" x="480.0" y="44.0">identified <tspan class="m">752</tspan></text>
-<text font-size="12" x="480.0" y="251.7">reconstructed <tspan class="m">29</tspan></text>
-<text font-size="12" x="480.0" y="265.7">byte-matched <tspan class="m">28</tspan></text>
+<text font-size="12" x="480.0" y="251.7">byte-matched <tspan class="m">29</tspan></text>
+<text font-size="12" x="480.0" y="265.7">reconstructed <tspan class="m">29</tspan></text>
 <text font-size="12" x="480.0" y="279.7">tested <tspan class="m">0</tspan></text>
 </svg>

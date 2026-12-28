@@ -211,11 +211,11 @@
     },
     "0x40008532": {
       "name": "tdefl_compress_mem_to_heap",
-      "obj_insns": 4,
+      "obj_insns": 6,
       "rom_insns": 6,
-      "score": 0.6,
+      "score": 1.0,
       "src": "src/third_party/miniz.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x40008540": {
       "name": "tdefl_compress_mem_to_mem",
@@ -234,7 +234,7 @@
       "status": "match"
     }
   },
-  "matched": 29,
+  "matched": 30,
   "target": "esp32h2",
   "total": 30
 }

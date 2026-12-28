@@ -6,10 +6,9 @@
 /* CFLAGS: -Os -msave-restore */
 
 #include <stdint.h>
+#include "ets_intr.h"
+#include "gpio.h"
 #include "rom_regs.h"
-
-extern void ets_intr_lock(void);
-extern void ets_intr_unlock(void);
 
 void gpio_output_set(uint32_t set_mask, uint32_t clear_mask, uint32_t enable_mask, uint32_t disable_mask)
 {

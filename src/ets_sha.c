@@ -5,12 +5,11 @@
  */
 /* CFLAGS: -Os -msave-restore */
 
-#include <stdint.h>
 #include <stddef.h>
+#include <stdint.h>
 #include <string.h>
+#include "rom_ext.h"
 #include "rom_regs.h"
-
-extern void explicit_bzero(void *s, size_t n);
 
 #define ETS_SHA_CTX_SIZE  216u
 #define ETS_SHA_ERR_PARAM 258

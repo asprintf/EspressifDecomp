@@ -6,31 +6,10 @@
 /* CFLAGS: -Os -msave-restore */
 
 #include <stdint.h>
+#include "ets_intr.h"
+#include "rom_ext.h"
 #include "rom_regs.h"
-
-extern void uart_hal_clr_intsts_mask(uint32_t uart_no, uint32_t mask);
-extern void uart_hal_enable_intr_mask(uint32_t uart_no, uint32_t mask);
-extern void uart_hal_disable_intr_mask(uint32_t uart_no, uint32_t mask);
-extern void uart_hal_clk_set_div(uint32_t uart_no, uint32_t div);
-extern void uart_hal_txfifo_rst(uint32_t uart_no);
-extern void uart_hal_rxfifo_rst(uint32_t uart_no);
-extern uint32_t uart_hal_get_txfifo_count(uint32_t uart_no);
-extern uint32_t uart_hal_get_rxfifo_count(uint32_t uart_no);
-extern uint32_t uart_hal_get_fsm_status(uint32_t uart_no);
-extern void uart_hal_write_fifo(uint32_t uart_no, uint8_t ch);
-extern uint8_t uart_hal_read_fifo(uint32_t uart_no);
-extern void esprv_intc_int_set_type(int intr, int type);
-extern void esprv_intc_int_set_priority(int intr, int priority);
-extern void uart_serial_init(uint32_t uart_no);
-extern void uart_serial_config(uint32_t uart_no);
-extern void ets_set_printf_channel(uint8_t ch);
-extern uint32_t uart_serial_baudrate_detect(uint32_t uart_no);
-extern uint32_t usb_serial_device_print_is_enabled(void);
-extern int usb_serial_device_tx_one_char(uint8_t ch);
-extern void usb_serial_device_tx_flush(void);
-extern uint8_t usb_serial_device_rx_one_char_block(void);
-extern int usb_serial_device_rx_one_char(uint8_t *p_rx_char);
-extern void uart_serial_rx_isr_handler(void *arg);
+#include "uart_hal.h"
 
 void uart_serial_intr_config(uint32_t uart_no)
 {

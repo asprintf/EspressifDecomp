@@ -6,9 +6,9 @@
 /* CFLAGS: -Os -msave-restore */
 
 #include <stdint.h>
+#include "gpio.h"
 #include "rom_regs.h"
-
-extern void gpio_pad_unhold(uint32_t gpio_num);
+#include "uart_hal.h"
 
 void uart_ll_update(uint32_t uart_no)
 {

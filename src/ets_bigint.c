@@ -6,11 +6,8 @@
 /* CFLAGS: -Os -msave-restore */
 
 #include <stdint.h>
+#include "rom_ext.h"
 #include "rom_regs.h"
-
-extern int ets_bigint_modcommon(uint32_t start_reg, const uint32_t *z, const uint32_t *x,
-                                const uint32_t *y, const uint32_t *m, uint32_t m_dash,
-                                uint32_t num_words, uint32_t flag);
 
 void ets_bigint_enable(void)
 {

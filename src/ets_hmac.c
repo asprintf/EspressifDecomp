@@ -6,9 +6,8 @@
 /* CFLAGS: -Os -msave-restore */
 
 #include <stdint.h>
+#include "rom_ext.h"
 #include "rom_regs.h"
-
-extern void ets_sha_enable(void);
 
 void hmac_wait_idle(void)
 {

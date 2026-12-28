@@ -6,11 +6,8 @@
 /* CFLAGS: -Os -msave-restore */
 
 #include <stdint.h>
+#include "ets_intr.h"
 #include "rom_regs.h"
-
-extern void intr_handler_set(int int_no, void (*fn)(void *), void *arg);
-extern void esprv_intc_int_disable(int int_no);
-extern void esprv_intc_int_enable(int int_no);
 
 void ets_intr_lock(void)
 {

@@ -5,11 +5,10 @@
  */
 /* CFLAGS: -Os -msave-restore */
 
-#include <stdint.h>
 #include <stdbool.h>
+#include <stdint.h>
+#include "rom_ext.h"
 #include "rom_regs.h"
-
-extern uint32_t crc32_le(uint32_t crc, uint8_t const *buf, uint32_t len);
 
 uint32_t rtc_get_reset_reason(void)
 {

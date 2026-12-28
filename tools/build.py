@@ -53,6 +53,8 @@ def file_cflags(path: Path, cfg: dict | None = None) -> list[str]:
     head = path.read_text(errors="replace")[:1024]
     m = CFLAGS_OVERRIDE.search(head)
     opt = m.group(1).split() if m else default_opt
+    if "-fbuiltin" in opt:
+        base = [f for f in base if f not in ("-fno-builtin", "-ffreestanding")]
     return opt + base
 
 

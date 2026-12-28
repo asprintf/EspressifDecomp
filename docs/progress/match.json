@@ -13,9 +13,9 @@
       "name": "ets_delay_us",
       "obj_insns": 8,
       "rom_insns": 8,
-      "score": 0.375,
+      "score": 1.0,
       "src": "src/ets_sys.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x40000FEA": {
       "name": "ets_update_cpu_frequency",
@@ -85,9 +85,9 @@
       "name": "tdefl_flush_output_buffer",
       "obj_insns": 42,
       "rom_insns": 42,
-      "score": 0.9762,
+      "score": 1.0,
       "src": "src/third_party/miniz.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x40005F1C": {
       "name": "tdefl_start_static_block",
@@ -131,11 +131,11 @@
     },
     "0x40006AEC": {
       "name": "tinfl_decompress",
-      "obj_insns": 1409,
+      "obj_insns": 1413,
       "rom_insns": 1413,
-      "score": 0.859,
+      "score": 1.0,
       "src": "src/third_party/miniz.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x40007B60": {
       "name": "tinfl_decompress_mem_to_heap",
@@ -234,7 +234,7 @@
       "status": "match"
     }
   },
-  "matched": 26,
+  "matched": 29,
   "target": "esp32h2",
   "total": 30
 }

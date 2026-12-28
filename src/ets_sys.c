@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-/* CFLAGS: -Os */
+/* CFLAGS: -O2 */
 
 #include <stdint.h>
 #include "rom_regs.h"
@@ -28,7 +28,7 @@ uint32_t ets_get_cpu_frequency(void)
 void ets_delay_us(uint32_t us)
 {
     uint32_t start = read_csr_0x802();
-    uint32_t ticks = us * REG_READ(G_TICKS_PER_US_ADDR);
-    while ((uint32_t)(read_csr_0x802() - start) < ticks) {
-    }
+    uint32_t ticks = us * *(uint32_t *)G_TICKS_PER_US_ADDR;
+    do {
+    } while ((uint32_t)(read_csr_0x802() - start) < ticks);
 }

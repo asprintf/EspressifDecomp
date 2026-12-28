@@ -209,7 +209,12 @@ def parse_objdump_section(tc_bin: Path, prefix: str, obj: Path, func_name: str) 
                     m_t = re.search(r"([0-9a-f]+)\s*(?:<[^>]+>)?$", ops_nocomment)
                     if m_t:
                         t = int(m_t.group(1), 16)
-                        tokens.append((mnem, f"local#{off_to_idx.get(t, t - base)}"))
+                        prefix_rd = ""
+                        if mnem == "jal":
+                            m_rd = re.match(r"^(x\d+),\s*", ops_nocomment)
+                            if m_rd:
+                                prefix_rd = f"{m_rd.group(1)},"
+                        tokens.append((mnem, f"{prefix_rd}local#{off_to_idx.get(t, t - base)}"))
                         continue
                 tokens.append((mnem, f"sym:{_canon_save_restore(sym)}"))
                 continue

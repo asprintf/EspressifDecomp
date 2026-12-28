@@ -8,10 +8,10 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 25/752 functions byte-matched (3.3%), 11.3% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 28/752 functions byte-matched (3.7%), 16.8% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">29/752 reconstructed, 0 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">25</tspan></text>
-<rect class="f2" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">written, untested <tspan class="m">4</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">28</tspan></text>
+<rect class="f2" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">written, untested <tspan class="m">1</tspan></text>
 <rect class="f3" x="336" y="55" width="11" height="11" rx="2"/><text font-size="12" x="352" y="65">named <tspan class="m">723</tspan></text>
 <g><title>0x004000: 8 of 29 functions reconstructed</title>
 <rect class="f0 sep1" x="21.0" y="88.0" width="72.1" height="93.6"><title>40004C40 MD5Transform, 2312 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -26,7 +26,7 @@
 <rect class="f3 sep1" x="140.8" y="168.0" width="21.8" height="20.9"><title>40004A54 crc32_le, 156 bytes, named</title></rect>
 <rect class="f3 sep1" x="162.6" y="168.0" width="18.1" height="20.9"><title>4000448E ets_run_direct_boot, 130 bytes, named</title></rect>
 <rect class="f0 sep1" x="117.4" y="188.9" width="17.8" height="20.7"><title>40005626 MD5Final, 126 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="117.4" y="209.6" width="17.8" height="17.1"><title>40005998 tdefl_flush_output_buffer, 104 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="117.4" y="209.6" width="17.8" height="17.1"><title>40005998 tdefl_flush_output_buffer, 104 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f3 sep1" x="117.4" y="226.6" width="17.8" height="11.5"><title>400041CC check_condCOUNTER.4730, 70 bytes, named</title></rect>
 <rect class="f3 sep1" x="135.2" y="188.9" width="15.3" height="12.9"><title>40004124 print_hash, 68 bytes, named</title></rect>
 <rect class="f3 sep1" x="150.5" y="188.9" width="15.3" height="12.9"><title>40004B64 crc16_be, 68 bytes, named</title></rect>
@@ -378,7 +378,7 @@
 <text class="m" font-size="10" x="345.8" y="85.0">0C000  0/78</text>
 </g>
 <g><title>0x006000: 8 of 8 functions reconstructed</title>
-<rect class="f2 sep1" x="342.8" y="255.2" width="83.0" height="147.8"><title>40006AEC tinfl_decompress, 4212 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="342.8" y="255.2" width="83.0" height="147.8"><title>40006AEC tinfl_decompress, 4212 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="425.8" y="255.2" width="71.5" height="81.6"><title>40007C3A tdefl_compress, 2004 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="425.8" y="336.9" width="53.9" height="66.1"><title>4000656E tdefl_flush_block, 1224 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="479.7" y="336.9" width="17.6" height="29.8"><title>40006A36 mz_adler32, 180 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -745,7 +745,7 @@
 <rect class="f3 sep1" x="690.7" y="394.4" width="10.9" height="8.6"><title>40000F64 ets_bigint_modexp, 32 bytes, named</title></rect>
 <rect class="f3 sep1" x="701.6" y="375.1" width="8.8" height="10.6"><title>4000141E check_condCOUNTER.3875, 32 bytes, named</title></rect>
 <rect class="f0 sep1" x="710.4" y="375.1" width="7.7" height="10.6"><title>40000CDE ets_aes_disable, 28 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="718.1" y="375.1" width="7.7" height="10.6"><title>40000FCE ets_delay_us, 28 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="718.1" y="375.1" width="7.7" height="10.6"><title>40000FCE ets_delay_us, 28 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f3 sep1" x="701.6" y="385.7" width="9.1" height="9.0"><title>4000104C ets_ds_disable, 28 bytes, named</title></rect>
 <rect class="f3 sep1" x="701.6" y="394.7" width="9.1" height="8.3"><title>40000FFE ds_wait_idle, 26 bytes, named</title></rect>
 <rect class="f3 sep1" x="710.6" y="385.7" width="8.4" height="6.9"><title>40000F84 ets_bigint_wait_finish, 20 bytes, named</title></rect>
@@ -803,16 +803,16 @@
 <rect class="f3 sep1" x="796.9" y="397.5" width="2.1" height="5.5"><title>40017D10 explicit_bzero, 4 bytes, named</title></rect>
 </g>
 <text x="20" y="430" font-size="13" font-weight="600">Largest functions not yet byte-matched (bytes, GCC match score)</text>
-<text class="m" font-size="11" x="20" y="457">40006AEC</text><text font-size="11" x="86" y="457">tinfl_decompress</text><rect class="f1" x="250" y="448" width="420.0" height="9" rx="2"/><text font-size="11" x="676.0" y="457">4212, 86%</text>
-<text class="m" font-size="11" x="20" y="474">400015EA</text><text font-size="11" x="86" y="474">ets_efuse_rs_calculate</text><rect class="f1" x="250" y="465" width="264.0" height="9" rx="2"/><text font-size="11" x="520.0" y="474">2648, 0%</text>
-<text class="m" font-size="11" x="20" y="491">40004510</text><text font-size="11" x="86" y="491">ets_run_flash_bootloader</text><rect class="f1" x="250" y="482" width="134.4" height="9" rx="2"/><text font-size="11" x="390.4" y="491">1348, 0%</text>
-<text class="m" font-size="11" x="20" y="508">40002432</text><text font-size="11" x="86" y="508">main</text><rect class="f1" x="250" y="499" width="122.6" height="9" rx="2"/><text font-size="11" x="378.6" y="508">1230, 0%</text>
-<text class="m" font-size="11" x="20" y="525">4000A21C</text><text font-size="11" x="86" y="525">tlsf_memalign_offs</text><rect class="f1" x="250" y="516" width="122.5" height="9" rx="2"/><text font-size="11" x="378.5" y="525">1228, 0%</text>
-<text class="m" font-size="11" x="20" y="542">4000AA5E</text><text font-size="11" x="86" y="542">tlsf_realloc</text><rect class="f1" x="250" y="533" width="94.3" height="9" rx="2"/><text font-size="11" x="350.3" y="542">946, 0%</text>
-<text class="m" font-size="11" x="20" y="559">400029EE</text><text font-size="11" x="86" y="559">ets_vprintf</text><rect class="f1" x="250" y="550" width="89.5" height="9" rx="2"/><text font-size="11" x="345.5" y="559">898, 0%</text>
-<text class="m" font-size="11" x="20" y="576">4000A6F6</text><text font-size="11" x="86" y="576">tlsf_free</text><rect class="f1" x="250" y="567" width="87.0" height="9" rx="2"/><text font-size="11" x="343.0" y="576">872, 0%</text>
-<text class="m" font-size="11" x="20" y="593">400037F2</text><text font-size="11" x="86" y="593">ets_secure_boot_verify_boo</text><rect class="f1" x="250" y="584" width="85.0" height="9" rx="2"/><text font-size="11" x="341.0" y="593">852, 0%</text>
-<text class="m" font-size="11" x="20" y="610">400185CA</text><text font-size="11" x="86" y="610">_vfiprintf_r</text><rect class="f1" x="250" y="601" width="76.2" height="9" rx="2"/><text font-size="11" x="332.2" y="610">764, 0%</text>
-<text class="m" font-size="11" x="20" y="627">40009E1C</text><text font-size="11" x="86" y="627">tlsf_malloc</text><rect class="f1" x="250" y="618" width="74.8" height="9" rx="2"/><text font-size="11" x="330.8" y="627">750, 0%</text>
-<text class="m" font-size="11" x="20" y="644">4000C660</text><text font-size="11" x="86" y="644">UartDwnLdProc</text><rect class="f1" x="250" y="635" width="73.6" height="9" rx="2"/><text font-size="11" x="329.6" y="644">738, 0%</text>
+<text class="m" font-size="11" x="20" y="457">400015EA</text><text font-size="11" x="86" y="457">ets_efuse_rs_calculate</text><rect class="f1" x="250" y="448" width="420.0" height="9" rx="2"/><text font-size="11" x="676.0" y="457">2648, 0%</text>
+<text class="m" font-size="11" x="20" y="474">40004510</text><text font-size="11" x="86" y="474">ets_run_flash_bootloader</text><rect class="f1" x="250" y="465" width="213.8" height="9" rx="2"/><text font-size="11" x="469.8" y="474">1348, 0%</text>
+<text class="m" font-size="11" x="20" y="491">40002432</text><text font-size="11" x="86" y="491">main</text><rect class="f1" x="250" y="482" width="195.1" height="9" rx="2"/><text font-size="11" x="451.1" y="491">1230, 0%</text>
+<text class="m" font-size="11" x="20" y="508">4000A21C</text><text font-size="11" x="86" y="508">tlsf_memalign_offs</text><rect class="f1" x="250" y="499" width="194.8" height="9" rx="2"/><text font-size="11" x="450.8" y="508">1228, 0%</text>
+<text class="m" font-size="11" x="20" y="525">4000AA5E</text><text font-size="11" x="86" y="525">tlsf_realloc</text><rect class="f1" x="250" y="516" width="150.0" height="9" rx="2"/><text font-size="11" x="406.0" y="525">946, 0%</text>
+<text class="m" font-size="11" x="20" y="542">400029EE</text><text font-size="11" x="86" y="542">ets_vprintf</text><rect class="f1" x="250" y="533" width="142.4" height="9" rx="2"/><text font-size="11" x="398.4" y="542">898, 0%</text>
+<text class="m" font-size="11" x="20" y="559">4000A6F6</text><text font-size="11" x="86" y="559">tlsf_free</text><rect class="f1" x="250" y="550" width="138.3" height="9" rx="2"/><text font-size="11" x="394.3" y="559">872, 0%</text>
+<text class="m" font-size="11" x="20" y="576">400037F2</text><text font-size="11" x="86" y="576">ets_secure_boot_verify_boo</text><rect class="f1" x="250" y="567" width="135.1" height="9" rx="2"/><text font-size="11" x="391.1" y="576">852, 0%</text>
+<text class="m" font-size="11" x="20" y="593">400185CA</text><text font-size="11" x="86" y="593">_vfiprintf_r</text><rect class="f1" x="250" y="584" width="121.2" height="9" rx="2"/><text font-size="11" x="377.2" y="593">764, 0%</text>
+<text class="m" font-size="11" x="20" y="610">40009E1C</text><text font-size="11" x="86" y="610">tlsf_malloc</text><rect class="f1" x="250" y="601" width="119.0" height="9" rx="2"/><text font-size="11" x="375.0" y="610">750, 0%</text>
+<text class="m" font-size="11" x="20" y="627">4000C660</text><text font-size="11" x="86" y="627">UartDwnLdProc</text><rect class="f1" x="250" y="618" width="117.1" height="9" rx="2"/><text font-size="11" x="373.1" y="627">738, 0%</text>
+<text class="m" font-size="11" x="20" y="644">4000F850</text><text font-size="11" x="86" y="644">spi_flash_mmap_pages</text><rect class="f1" x="250" y="635" width="112.6" height="9" rx="2"/><text font-size="11" x="368.6" y="644">710, 0%</text>
 </svg>

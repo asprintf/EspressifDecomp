@@ -100,8 +100,9 @@ int esp_flash_read_id(esp_flash_t *chip, uint32_t *out_id)
 
 int esp_flash_get_size(esp_flash_t *chip, uint32_t *out_size)
 {
-    const esp_flash_api_funcs_t *api = *(const esp_flash_api_funcs_t *volatile *)G_ESP_FLASH_API_FUNCS_ADDR;
-    int err = api->check_chip_pointer(&chip);
+    const esp_flash_api_funcs_t *const volatile *api_p =
+        (const esp_flash_api_funcs_t *const volatile *)G_ESP_FLASH_API_FUNCS_ADDR;
+    int err = (*api_p)->check_chip_pointer(&chip);
     if (err != ESP_OK) {
         return err;
     }
@@ -115,7 +116,7 @@ int esp_flash_get_size(esp_flash_t *chip, uint32_t *out_size)
         *out_size = chip->size;
         return ESP_OK;
     }
-    err = api->start(chip);
+    err = (*api_p)->start(chip);
     if (err != ESP_OK) {
         return err;
     }
@@ -124,7 +125,7 @@ int esp_flash_get_size(esp_flash_t *chip, uint32_t *out_size)
     if (err == ESP_OK) {
         chip->size = size;
     }
-    return api->end(chip, err);
+    return (*api_p)->end(chip, err);
 }
 
 int esp_flash_erase_chip(esp_flash_t *chip)
@@ -163,8 +164,9 @@ int esp_flash_erase_chip(esp_flash_t *chip)
 
 int esp_flash_get_chip_write_protect(esp_flash_t *chip, bool *out_write_protected)
 {
-    const esp_flash_api_funcs_t *api = *(const esp_flash_api_funcs_t *volatile *)G_ESP_FLASH_API_FUNCS_ADDR;
-    int err = api->check_chip_pointer(&chip);
+    const esp_flash_api_funcs_t *const volatile *api_p =
+        (const esp_flash_api_funcs_t *const volatile *)G_ESP_FLASH_API_FUNCS_ADDR;
+    int err = (*api_p)->check_chip_pointer(&chip);
     if (err != ESP_OK) {
         return err;
     }
@@ -174,30 +176,31 @@ int esp_flash_get_chip_write_protect(esp_flash_t *chip, bool *out_write_protecte
     if (out_write_protected == NULL) {
         return ESP_ERR_INVALID_ARG;
     }
-    err = api->start(chip);
+    err = (*api_p)->start(chip);
     if (err != ESP_OK) {
         return err;
     }
     err = chip->chip_drv->get_chip_write_protect(chip, out_write_protected);
-    return api->end(chip, err);
+    return (*api_p)->end(chip, err);
 }
 
 int esp_flash_set_chip_write_protect(esp_flash_t *chip, bool write_protect)
 {
-    const esp_flash_api_funcs_t *api = *(const esp_flash_api_funcs_t *volatile *)G_ESP_FLASH_API_FUNCS_ADDR;
-    int err = api->check_chip_pointer(&chip);
+    const esp_flash_api_funcs_t *const volatile *api_p =
+        (const esp_flash_api_funcs_t *const volatile *)G_ESP_FLASH_API_FUNCS_ADDR;
+    int err = (*api_p)->check_chip_pointer(&chip);
     if (err != ESP_OK) {
         return err;
     }
     if (chip->chip_drv->set_chip_write_protect == NULL) {
         return (int)ESP_ERR_FLASH_UNSUPPORTED_CHIP;
     }
-    err = api->start(chip);
+    err = (*api_p)->start(chip);
     if (err != ESP_OK) {
         return err;
     }
     err = chip->chip_drv->set_chip_write_protect(chip, write_protect);
-    return api->end(chip, err);
+    return (*api_p)->end(chip, err);
 }
 
 int esp_flash_get_protectable_regions(const esp_flash_t *chip, const void **out_regions, uint32_t *out_num_regions)

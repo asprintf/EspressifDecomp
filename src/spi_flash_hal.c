@@ -69,7 +69,7 @@ uint32_t spi_flash_hal_check_status(spi_flash_host_inst_t *host)
     volatile uint32_t *spi = host->spi;
     uint32_t cmd = spi[0];
     uint32_t sus = spi[41];
-    return ((cmd & 0xFu) == 0u) | ((sus & 1u) << 1);
+    return ((cmd & 0xFu) == 0u) | (uint32_t)((bool)(sus & 1u) << 1);
 }
 
 void spi_flash_hal_setup_auto_resume_mode(void)

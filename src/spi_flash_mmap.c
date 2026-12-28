@@ -139,3 +139,90 @@ uint32_t spi_flash_phys2cache(uint32_t phys_offs, uint32_t memory)
     }
     return 0u;
 }
+
+typedef struct mmap_entry_t {
+    uint32_t handle;
+    uint32_t page;
+    uint32_t count;
+    struct mmap_entry_t *next;
+    struct mmap_entry_t **prev;
+} mmap_entry_t;
+
+#define G_MMAP_MALLOC_CB_ADDR  0x4084FF78u
+#define G_MMAP_FREE_CB_ADDR    0x4084FF74u
+#define G_MMAP_LIST_HEAD_ADDR  0x4084FF7Cu
+#define G_MMAP_OS_FUNC_ADDR    0x4084FFF4u
+
+typedef struct {
+    void (*start)(void);
+    void (*end)(void);
+} mmap_os_funcs_t;
+
+int spi_flash_mmap(uint32_t src_addr, uint32_t size, uint32_t memory, const void **out_ptr, uint32_t *out_handle)
+{
+    int page_size = 0x10000 >> MMU_Get_Page_Mode();
+    if ((src_addr & ((uint32_t)page_size - 1u)) != 0u) {
+        return 0x102;
+    }
+    if (src_addr + size > spi_flash_get_chip_size()) {
+        return 0x104;
+    }
+    uint32_t start_page = src_addr / (uint32_t)(0x10000 >> MMU_Get_Page_Mode());
+    int page_count = (int)((size + (uint32_t)(0x10000 >> MMU_Get_Page_Mode()) - 1u) /
+                           (uint32_t)(0x10000 >> MMU_Get_Page_Mode()));
+    void *(*const volatile *mmap_malloc_p)(uint32_t) = (void *(*const volatile *)(uint32_t))G_MMAP_MALLOC_CB_ADDR;
+    void (*const volatile *mmap_free_p)(void *) = (void (*const volatile *)(void *))G_MMAP_FREE_CB_ADDR;
+    if (*mmap_malloc_p == NULL || *mmap_free_p == NULL) {
+        __assert_func("spi_flash_mmap.c", 196, "spi_flash_mmap",
+                      "flash_mmap_malloc_internal_cb != NULL && flash_mmap_free_internal_cb != NULL");
+    }
+    int *pages = (int *)(*mmap_malloc_p)((uint32_t)page_count * 4u);
+    if (pages == NULL) {
+        return 0x101;
+    }
+    for (int i = 0; i < page_count; i++) {
+        pages[i] = (int)start_page + i;
+    }
+    int err = spi_flash_mmap_pages(pages, (uint32_t)page_count, memory, out_ptr, out_handle);
+    (*mmap_free_p)(pages);
+    return err;
+}
+
+void spi_flash_munmap(uint32_t handle)
+{
+    const mmap_os_funcs_t *const volatile *os_p = (const mmap_os_funcs_t *const volatile *)G_MMAP_OS_FUNC_ADDR;
+    if (*os_p != NULL && (*os_p)->start != NULL) {
+        (*os_p)->start();
+    }
+    mmap_entry_t *it = *(mmap_entry_t *volatile *)G_MMAP_LIST_HEAD_ADDR;
+    while (it != NULL) {
+        if (it->handle == handle) {
+            uint8_t *ref_cnt = *(uint8_t *volatile *)G_MMAP_REF_COUNT_ADDR;
+            for (int i = (int)it->page; i < (int)(it->page + it->count); i++) {
+                if (ref_cnt[i] == 0u) {
+                    __assert_func("spi_flash_mmap.c", 221, "spi_flash_munmap", "s_mmap_page_refcnt[i] > 0");
+                }
+                ref_cnt[i]--;
+                if (ref_cnt[i] == 0u) {
+                    SPI_MEM_MMU_ITEM_INDEX = (uint32_t)i;
+                    SPI_MEM_MMU_ITEM_CONTENT = 0u;
+                }
+            }
+            if (it->next != NULL) {
+                it->next->prev = it->prev;
+            }
+            *it->prev = it->next;
+            break;
+        }
+        it = it->next;
+    }
+    if (*os_p != NULL && (*os_p)->end != NULL) {
+        (*os_p)->end();
+    }
+    if (it == NULL) {
+        __assert_func("spi_flash_mmap.c", 232, "spi_flash_munmap",
+                      "0 && \"invalid handle, or handle already unmapped\"");
+    }
+    void (*mmap_free)(void *) = *(void (**volatile)(void *))G_MMAP_FREE_CB_ADDR;
+    mmap_free(it);
+}

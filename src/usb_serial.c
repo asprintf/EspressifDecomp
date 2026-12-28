@@ -34,3 +34,27 @@ uint32_t usb_serial_device_print_is_enabled(void)
 {
     return !ets_efuse_usb_print_is_disabled();
 }
+
+int usb_serial_device_tx_one_char(uint8_t ch)
+{
+    volatile uint32_t *attached = (volatile uint32_t *)0x4084FEE0u;
+    if (*attached == 0u) {
+        if ((REG_READ(USB_SERIAL_JTAG_EP1_CONF_REG) & 2u) != 0u) {
+            *attached = 1u;
+            REG_WRITE(USB_SERIAL_JTAG_EP1_REG, ch);
+        }
+        return 0;
+    }
+    int retry = 50;
+    void (*const volatile *delay_p)(uint32_t) = (void (*const volatile *)(uint32_t))0x4084FFF8u;
+    while ((REG_READ(USB_SERIAL_JTAG_EP1_CONF_REG) & 2u) == 0u) {
+        if (retry == 0) {
+            *attached = 0u;
+            return 0;
+        }
+        retry--;
+        (*delay_p)(100u);
+    }
+    REG_WRITE(USB_SERIAL_JTAG_EP1_REG, ch);
+    return 0;
+}

@@ -61,8 +61,7 @@ void ets_clk_assist_debug_clock_enable(void)
 int ets_common_command(const uint32_t *cmd)
 {
     uint32_t local_cmd[2];
-    local_cmd[0] = cmd[0];
-    local_cmd[1] = cmd[1];
+    memcpy(local_cmd, cmd, sizeof(local_cmd));
     uint32_t autoload = Cache_Suspend_ICache();
     int ret = SPI_Common_Command(local_cmd);
     Cache_Enable_ICache(autoload);

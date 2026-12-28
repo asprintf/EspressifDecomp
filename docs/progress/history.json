@@ -3,20 +3,20 @@
   "day": "2026-12-28",
   "sha": "worktree",
   "tested": 4,
-  "reconstructed": 624,
-  "named": 124,
+  "reconstructed": 641,
+  "named": 107,
   "unidentified": 0,
   "total": 752,
   "omitted": 0,
   "bytes": {
    "tested": 570,
-   "reconstructed": 45506,
-   "named": 33136,
+   "reconstructed": 48646,
+   "named": 29996,
    "unidentified": 0,
    "total": 79212,
    "omitted": 0,
-   "matched": 28108
+   "matched": 28544
   },
-  "matched": 435
+  "matched": 440
  }
 ]

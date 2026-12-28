@@ -19,8 +19,9 @@ typedef struct {
     uint8_t cached;
     uint8_t pad[2];
     uint32_t mode;
-    uint32_t state[8];
-    uint8_t rest[ETS_SHA_CTX_SIZE - 40];
+    uint32_t state[16];
+    uint8_t buffer[128];
+    uint32_t total[4];
 } ets_sha_ctx_t;
 
 static const uint8_t s_sha_digest_len[3] = { 20, 28, 32 };
@@ -43,8 +44,9 @@ void ets_sha_disable(void)
     REG_CLR_BIT(PCR_SHA_CONF_REG, PCR_SHA_CLK_EN);
 }
 
-int ets_sha_init(ets_sha_ctx_t *ctx, uint32_t type)
+int ets_sha_init(void *ctx_ptr, uint32_t type)
 {
+    ets_sha_ctx_t *ctx = (ets_sha_ctx_t *)ctx_ptr;
     if (!ctx || type > 2) {
         return ETS_SHA_ERR_PARAM;
     }
@@ -108,4 +110,64 @@ void ets_sha_process(ets_sha_ctx_t *ctx, const uint8_t *block)
         ctx->state_flag = 1u;
     }
     ctx->cached = 1u;
+}
+
+void ets_sha_update(void *ctx_ptr, const void *input_ptr, uint32_t ilen, int keep)
+{
+    ets_sha_ctx_t *ctx = (ets_sha_ctx_t *)ctx_ptr;
+    const uint8_t *input = (const uint8_t *)input_ptr;
+    uint32_t bsize = s_sha_block_len[ctx->mode];
+    uint32_t left = (ctx->total[0] >> 3) & (bsize - 1u);
+    uint32_t bits = ilen * 8u;
+    ctx->total[0] += bits;
+    if (ctx->total[0] < bits) {
+        if (++ctx->total[1] == 0u) {
+            if (++ctx->total[2] == 0u) {
+                ctx->total[3]++;
+            }
+        }
+    }
+    if (left != 0u) {
+        uint32_t fill = bsize - left;
+        if (ilen >= fill) {
+            memcpy(ctx->buffer + left, input, fill);
+            ets_sha_process(ctx, ctx->buffer);
+            input += fill;
+            ilen -= fill;
+            left = 0u;
+        }
+    }
+    while (ilen >= s_sha_block_len[ctx->mode]) {
+        ets_sha_process(ctx, input);
+        uint32_t step = s_sha_block_len[ctx->mode];
+        input += step;
+        ilen -= step;
+    }
+    if (ilen != 0u) {
+        memcpy(ctx->buffer + left, input, ilen);
+    }
+    if (keep != 0 && ctx->cached != 0u) {
+        ets_sha_get_state(ctx);
+    }
+}
+
+static const uint8_t s_sha_padding[64] = { 0x80 };
+
+static inline uint32_t sha_bswap32(uint32_t v)
+{
+    return (v << 24) | ((v << 8) & 0x00FF0000u) | ((v >> 8) & 0x0000FF00u) | (v >> 24);
+}
+
+int ets_sha_finish(void *ctx_ptr, uint8_t *output)
+{
+    ets_sha_ctx_t *ctx = (ets_sha_ctx_t *)ctx_ptr;
+    uint32_t msg_len[2];
+    msg_len[0] = sha_bswap32(ctx->total[1]);
+    msg_len[1] = sha_bswap32(ctx->total[0]);
+    uint8_t last = (uint8_t)((ctx->total[0] >> 3) & (s_sha_block_len[ctx->mode] - 1u));
+    uint8_t padn = (last < 56u) ? (uint8_t)(56u - last) : (uint8_t)(120u - last);
+    ets_sha_update(ctx, s_sha_padding, padn, 0);
+    ets_sha_update(ctx, msg_len, 8u, 1);
+    memcpy(output, ctx->state, s_sha_digest_len[ctx->mode]);
+    return 0;
 }

@@ -160,7 +160,27 @@ int esp_rom_spiflash_unlock(void);
 int esp_rom_spiflash_erase_sector(uint32_t sector_num);
 int esp_rom_spiflash_erase_block(uint32_t block_num);
 uint32_t spi_flash_get_chip_size(void);
+void ets_sha_enable(void);
+void ets_sha_disable(void);
+int ets_sha_init(void *ctx, uint32_t type);
+void ets_sha_update(void *ctx, const void *input, uint32_t ilen, int keep);
+int ets_sha_finish(void *ctx, uint8_t *output);
+void ets_bigint_enable(void);
+void ets_bigint_disable(void);
+int ets_bigint_modexp(const uint32_t *z, const uint32_t *x, const uint32_t *y,
+                      const uint32_t *m, uint32_t m_dash, uint32_t r_inv, uint32_t num_words);
+void ets_bigint_wait_finish(void);
+int ets_bigint_getz(uint32_t *out, uint32_t num_words);
+void MD5Init(void *context);
+void MD5Update(void *context, const uint8_t *buf, uint32_t len);
+void MD5Final(uint8_t digest[16], void *context);
 
 #ifdef __cplusplus
 }
+int spi_flash_mmap_pages(const int *pages, uint32_t page_count, uint32_t memory,
+                         const void **out_ptr, uint32_t *out_handle);
+void ets_delay_us(uint32_t us);
+void gpio_pad_set_drv(uint32_t gpio_num, uint32_t drv);
+int SPI_page_program(void *flashchip, uint32_t dst_addr, const void *buf, uint32_t len);
+
 #endif

@@ -231,7 +231,7 @@ int MemPacketSendReqMsgProc(const uart_dwnld_pkt_t *pkt, uint32_t *err, uart_dwn
         return 1;
     }
     uint32_t seq = pkt->p1;
-    if (seq != ctx->written_size || ctx->block_size < pkt->p0) {
+    if (ctx->written_size != seq || ctx->block_size < pkt->p0) {
         *err = 5u;
         return 1;
     }
@@ -242,12 +242,77 @@ int MemPacketSendReqMsgProc(const uart_dwnld_pkt_t *pkt, uint32_t *err, uart_dwn
     for (int i = 0; i < (int)pkt->p0; i++) {
         csum ^= data[i];
     }
-    if (csum != expect) {
+    if (expect != csum) {
         *err = 7u;
         return 1;
     }
     memcpy((void *)(uintptr_t)ctx->entry_addr, data, pkt->p0);
     ctx->start_addr += pkt->p0;
     ctx->entry_addr += pkt->p0;
+    return 0;
+}
+
+int VerifyFlashMd5Proc(const uart_dwnld_pkt_t *pkt, uint32_t *err, uint8_t *out_hex)
+{
+    if (pkt->size > 0x1810u) {
+        *err = 5u;
+        return 1;
+    }
+    uint8_t md5_ctx[88];
+    uint8_t buf[128];
+    MD5Init(md5_ctx);
+    int32_t rem = (int32_t)pkt->p1;
+    uint32_t addr = pkt->p0;
+    while (rem > 0) {
+        int32_t chunk = (rem > 128) ? 128 : rem;
+        if (esp_rom_spiflash_read(addr, (uint32_t *)buf, (chunk + 3) & ~3) != 0) {
+            *err = 9u;
+            return 1;
+        }
+        MD5Update(md5_ctx, buf, (uint32_t)chunk);
+        addr += (uint32_t)chunk;
+        rem -= chunk;
+    }
+    MD5Final(buf, md5_ctx);
+    for (int i = 0; i != 32; i++) {
+        uint8_t b = buf[i >> 1];
+        int nib = ((i & 1) == 0) ? ((int)b >> 4) : (b & 0xF);
+        if (nib <= 9) {
+            out_hex[i] = (uint8_t)(nib + 48);
+        } else {
+            out_hex[i] = (uint8_t)(nib + 87);
+        }
+    }
+    *err = 0u;
+    return 0;
+}
+
+typedef struct {
+    volatile uint32_t *addr;
+    uint32_t val;
+    uint32_t mask;
+    uint32_t delay_us;
+} uart_reg_write_item_t;
+
+int UartRegReadProc(const uart_dwnld_pkt_t *pkt, uint32_t *err, uint32_t *out_val)
+{
+    volatile uint32_t *reg = (volatile uint32_t *)pkt->p0;
+    *out_val = *reg;
+    *err = 0u;
+    return 0;
+}
+
+int UartRegWriteProc(const uart_dwnld_pkt_t *pkt, uint32_t *err)
+{
+    const uart_reg_write_item_t *item = (const uart_reg_write_item_t *)(uintptr_t)&pkt->p0;
+    uint32_t count = pkt->size >> 4;
+    while (count != 0u) {
+        ets_delay_us(item->delay_us);
+        uint32_t old = *item->addr;
+        *item->addr = ((old ^ item->val) & item->mask) ^ old;
+        item++;
+        count--;
+    }
+    *err = 0u;
     return 0;
 }

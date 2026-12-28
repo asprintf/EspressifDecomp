@@ -77,10 +77,11 @@ int hmac_start(uint32_t key_block, uint32_t key_purpose)
     hmac[18] = key_purpose - 4u;
     hmac[19] = 1u;
     hmac_wait_idle();
-    if (hmac[26] != 0u) {
-        hmac[23] = 2u;
-        return 1;
+    int err = (int)hmac[26];
+    if (err == 0) {
+        hmac_wait_idle();
+        return err;
     }
-    hmac_wait_idle();
-    return 0;
+    hmac[23] = 2u;
+    return 1;
 }

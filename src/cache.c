@@ -110,11 +110,10 @@ void Cache_Enable_ICache_Autoload(void)
 uint32_t Cache_Suspend_ICache_Autoload(void)
 {
     uint32_t enabled = REG_READ(CACHE_L1_AUTOLOAD_CTRL_REG) & 1u;
-    if (!enabled) {
-        return 0u;
-    }
-    REG_CLR_BIT(CACHE_L1_AUTOLOAD_CTRL_REG, 1u);
-    while (!(REG_READ(CACHE_L1_AUTOLOAD_CTRL_REG) & 2u)) {
+    if (enabled != 0u) {
+        REG_CLR_BIT(CACHE_L1_AUTOLOAD_CTRL_REG, 1u);
+        while (!(REG_READ(CACHE_L1_AUTOLOAD_CTRL_REG) & 2u)) {
+        }
     }
     return enabled;
 }
@@ -306,10 +305,10 @@ uint32_t Cache_Disable_ICache(void)
     }
     while (!(REG_READ(CACHE_L1_INV_CTRL_REG) & 16u)) {
     }
-    rom_cache_op_cb_t *cb = *(rom_cache_op_cb_t *volatile *)G_ROM_CACHE_OP_CB_ADDR;
-    uint32_t val = cb->disable_preload(0u);
-    cb->resume_preload(val);
-    cb->invalidate_addr(0u, 0u);
+    rom_cache_op_cb_t *const volatile *cb_p = (rom_cache_op_cb_t *const volatile *)G_ROM_CACHE_OP_CB_ADDR;
+    uint32_t val = (*cb_p)->disable_preload(0u);
+    (*cb_p)->resume_preload(val);
+    (*cb_p)->invalidate_addr(0u, 0u);
     return autoload;
 }
 

@@ -61,3 +61,33 @@ int ets_bigint_getz(uint32_t *out, uint32_t num_words)
     }
     return 0;
 }
+
+int ets_bigint_modcommon(uint32_t start_reg, const uint32_t *x, const uint32_t *y,
+                         const uint32_t *m, const uint32_t *r_inv, uint32_t m_dash,
+                         uint32_t const_time, uint32_t num_words)
+{
+    if (num_words - 1u > 95u) {
+        return 1;
+    }
+    if (!x || !y || !m || !r_inv) {
+        return 1;
+    }
+    uint32_t nbytes = num_words * 4u;
+    for (uint32_t i = 0u; i < nbytes; i += 4u) {
+        REG_WRITE(0x6008A600u + i, *(const uint32_t *)((const uint8_t *)x + i));
+    }
+    for (uint32_t i = 0u; i < nbytes; i += 4u) {
+        REG_WRITE(0x6008A400u + i, *(const uint32_t *)((const uint8_t *)y + i));
+    }
+    for (uint32_t i = 0u; i < nbytes; i += 4u) {
+        REG_WRITE(0x6008A000u + i, *(const uint32_t *)((const uint8_t *)m + i));
+    }
+    for (uint32_t i = 0u; i < nbytes; i += 4u) {
+        REG_WRITE(0x6008A200u + i, *(const uint32_t *)((const uint8_t *)r_inv + i));
+    }
+    REG_WRITE(0x6008A820u, const_time);
+    REG_WRITE(0x6008A800u, m_dash);
+    REG_WRITE(0x6008A804u, num_words - 1u);
+    REG_WRITE(start_reg, 1u);
+    return 0;
+}

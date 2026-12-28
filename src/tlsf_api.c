@@ -57,7 +57,9 @@ typedef struct {
     void *(*realloc)(void *tlsf, void *ptr, size_t size);
     void (*free)(void *tlsf, void *ptr);
     size_t (*get_allocated_size)(void *ptr);
-    void *(*pad[5])(void);
+    void *(*pad[2])(void);
+    size_t (*pool_overhead)(void);
+    void *(*pad2[2])(void);
     size_t (*alloc_overhead)(void);
     void (*walk_pool)(void *pool, tlsf_walker_t walker, void *user);
     int (*check)(void *tlsf);
@@ -274,14 +276,14 @@ heap_t *multi_heap_register_impl(void *start_ptr, size_t size)
     if (!start_ptr) {
         __assert_func("multi_heap.c", 77, "multi_heap_register_impl", "start_ptr");
     }
-    const heap_impl_table_t *tbl = *(const heap_impl_table_t *volatile *)G_HEAP_IMPL_TABLE_ADDR;
-    size_t min_size = tlsf_size() + tbl->alloc_overhead() + sizeof(heap_t);
+    const heap_impl_table_t *const volatile *tbl_p = (const heap_impl_table_t *const volatile *)G_HEAP_IMPL_TABLE_ADDR;
+    size_t min_size = tlsf_size() + (*tbl_p)->pool_overhead() + sizeof(heap_t);
     if (size < min_size) {
         return NULL;
     }
     heap_t *heap = (heap_t *)start_ptr;
     size_t pool_size = size - sizeof(heap_t);
-    heap->heap_data = tbl->create_with_pool((uint8_t *)start_ptr + sizeof(heap_t), pool_size);
+    heap->heap_data = (*tbl_p)->create_with_pool((uint8_t *)start_ptr + sizeof(heap_t), pool_size);
     if (!heap->heap_data) {
         return NULL;
     }
@@ -321,11 +323,11 @@ void *multi_heap_malloc_impl(heap_t *heap, size_t size)
         return NULL;
     }
     multi_heap_internal_lock(heap);
-    const heap_impl_table_t *tbl = *(const heap_impl_table_t *volatile *)G_HEAP_IMPL_TABLE_ADDR;
-    void *result = tbl->malloc(heap->heap_data, size);
+    const heap_impl_table_t *const volatile *tbl_p = (const heap_impl_table_t *const volatile *)G_HEAP_IMPL_TABLE_ADDR;
+    void *result = (*tbl_p)->malloc(heap->heap_data, size);
     if (result) {
-        heap->free_bytes -= tbl->get_allocated_size(result);
-        heap->free_bytes -= tbl->alloc_overhead();
+        heap->free_bytes -= (*tbl_p)->get_allocated_size(result);
+        heap->free_bytes -= (*tbl_p)->alloc_overhead();
         if (heap->free_bytes < heap->minimum_free_bytes) {
             heap->minimum_free_bytes = heap->free_bytes;
         }
@@ -341,10 +343,10 @@ void multi_heap_free_impl(heap_t *heap, void *p)
     }
     assert_valid_block(heap, (const block_header_t *)((const uint8_t *)p - 8u));
     multi_heap_internal_lock(heap);
-    const heap_impl_table_t *tbl = *(const heap_impl_table_t *volatile *)G_HEAP_IMPL_TABLE_ADDR;
-    heap->free_bytes += tbl->get_allocated_size(p);
-    heap->free_bytes += tbl->alloc_overhead();
-    tbl->free(heap->heap_data, p);
+    const heap_impl_table_t *const volatile *tbl_p = (const heap_impl_table_t *const volatile *)G_HEAP_IMPL_TABLE_ADDR;
+    heap->free_bytes += (*tbl_p)->get_allocated_size(p);
+    heap->free_bytes += (*tbl_p)->alloc_overhead();
+    (*tbl_p)->free(heap->heap_data, p);
     multi_heap_internal_unlock(heap);
 }
 
@@ -372,18 +374,18 @@ void *multi_heap_realloc_impl(heap_t *heap, void *p, size_t size)
     return result;
 }
 
-void *multi_heap_aligned_alloc_impl_offs(void *heap_ptr, size_t alignment, size_t size, size_t offset)
+void *multi_heap_aligned_alloc_impl_offs(void *heap_ptr, size_t size, size_t alignment, size_t offset)
 {
     heap_t *heap = (heap_t *)heap_ptr;
     if (!heap || !size || (alignment & (alignment - 1u)) != 0u || alignment == 0u) {
         return NULL;
     }
     multi_heap_internal_lock(heap);
-    const heap_impl_table_t *tbl = *(const heap_impl_table_t *volatile *)G_HEAP_IMPL_TABLE_ADDR;
-    void *result = tbl->memalign_offs(heap->heap_data, alignment, size, offset);
+    const heap_impl_table_t *const volatile *tbl_p = (const heap_impl_table_t *const volatile *)G_HEAP_IMPL_TABLE_ADDR;
+    void *result = (*tbl_p)->memalign_offs(heap->heap_data, alignment, size, offset);
     if (result) {
-        heap->free_bytes -= tbl->get_allocated_size(result);
-        heap->free_bytes -= tbl->alloc_overhead();
+        heap->free_bytes -= (*tbl_p)->get_allocated_size(result);
+        heap->free_bytes -= (*tbl_p)->alloc_overhead();
         if (heap->free_bytes < heap->minimum_free_bytes) {
             heap->minimum_free_bytes = heap->free_bytes;
         }
@@ -399,8 +401,9 @@ bool multi_heap_check(heap_t *heap, bool print_errors)
         __assert_func("multi_heap.c", 255, "multi_heap_check", "heap != NULL");
     }
     multi_heap_internal_lock(heap);
-    const heap_impl_table_t *tbl = *(const heap_impl_table_t *volatile *)G_HEAP_IMPL_TABLE_ADDR;
-    int r1 = tbl->check(heap->heap_data);
+    const heap_impl_table_t *const volatile *tbl_p = (const heap_impl_table_t *const volatile *)G_HEAP_IMPL_TABLE_ADDR;
+    int r1 = (*tbl_p)->check(heap->heap_data);
+    const heap_impl_table_t *tbl = *tbl_p;
     int r2 = tbl->check_pool(tbl->get_pool(heap->heap_data));
     multi_heap_internal_unlock(heap);
     return (r1 | r2) == 0;
@@ -425,16 +428,16 @@ void multi_heap_get_info_impl(heap_t *heap, multi_heap_info_t *info)
         return;
     }
     multi_heap_internal_lock(heap);
-    const heap_impl_table_t *tbl = *(const heap_impl_table_t *volatile *)G_HEAP_IMPL_TABLE_ADDR;
-    tbl->walk_pool(tbl->get_pool(heap->heap_data), multi_heap_get_info_tlsf, info);
-    size_t overhead = info->allocated_blocks * tbl->alloc_overhead();
+    const heap_impl_table_t *const volatile *tbl_p = (const heap_impl_table_t *const volatile *)G_HEAP_IMPL_TABLE_ADDR;
+    (*tbl_p)->walk_pool((*tbl_p)->get_pool(heap->heap_data), multi_heap_get_info_tlsf, info);
+    size_t overhead = info->allocated_blocks * (*tbl_p)->alloc_overhead();
     info->total_allocated_bytes = heap->pool_size - heap->free_bytes - tlsf_size() - overhead;
     info->minimum_free_bytes = heap->minimum_free_bytes;
     info->total_free_bytes = heap->free_bytes;
     if (info->largest_free_block != 0u) {
-        uint32_t msb = 31u - (uint32_t)__builtin_clz(info->largest_free_block);
-        uint32_t step = (1u << msb) / 32u;
-        info->largest_free_block &= -(int32_t)step;
+        int msb = 31 - __builtin_clz(info->largest_free_block);
+        int step = (int)(1u << msb) / 32;
+        info->largest_free_block &= (size_t)(-step);
     }
     multi_heap_internal_unlock(heap);
 }

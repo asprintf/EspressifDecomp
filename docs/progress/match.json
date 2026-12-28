@@ -78,7 +78,7 @@
       "obj_insns": 221,
       "rom_insns": 221,
       "score": 1.0,
-      "src": "src/third_party/miniz/miniz_tdef.c",
+      "src": "src/third_party/miniz.c",
       "status": "match"
     },
     "0x40005998": {
@@ -86,7 +86,7 @@
       "obj_insns": 42,
       "rom_insns": 42,
       "score": 0.9762,
-      "src": "src/third_party/miniz/miniz_tdef.c",
+      "src": "src/third_party/miniz.c",
       "status": "diff"
     },
     "0x40005F1C": {
@@ -94,23 +94,23 @@
       "obj_insns": 82,
       "rom_insns": 82,
       "score": 1.0,
-      "src": "src/third_party/miniz/miniz_tdef.c",
+      "src": "src/third_party/miniz.c",
       "status": "match"
     },
     "0x40005FFA": {
       "name": "tdefl_start_dynamic_block",
       "obj_insns": 507,
       "rom_insns": 507,
-      "score": 0.998,
-      "src": "src/third_party/miniz/miniz_tdef.c",
-      "status": "diff"
+      "score": 1.0,
+      "src": "src/third_party/miniz.c",
+      "status": "match"
     },
     "0x4000656E": {
       "name": "tdefl_flush_block",
       "obj_insns": 471,
       "rom_insns": 471,
       "score": 1.0,
-      "src": "src/third_party/miniz/miniz_tdef.c",
+      "src": "src/third_party/miniz.c",
       "status": "match"
     },
     "0x40006A36": {
@@ -118,7 +118,7 @@
       "obj_insns": 63,
       "rom_insns": 63,
       "score": 1.0,
-      "src": "src/third_party/miniz/miniz.c",
+      "src": "src/third_party/miniz.c",
       "status": "match"
     },
     "0x40006AEA": {
@@ -126,15 +126,15 @@
       "obj_insns": 1,
       "rom_insns": 1,
       "score": 1.0,
-      "src": "src/third_party/miniz/miniz.c",
+      "src": "src/third_party/miniz.c",
       "status": "match"
     },
     "0x40006AEC": {
       "name": "tinfl_decompress",
-      "obj_insns": 1368,
+      "obj_insns": 1409,
       "rom_insns": 1413,
-      "score": 0.2661,
-      "src": "src/third_party/miniz/miniz_tinfl.c",
+      "score": 0.859,
+      "src": "src/third_party/miniz.c",
       "status": "diff"
     },
     "0x40007B60": {
@@ -142,7 +142,7 @@
       "obj_insns": 45,
       "rom_insns": 45,
       "score": 1.0,
-      "src": "src/third_party/miniz/miniz_tinfl.c",
+      "src": "src/third_party/miniz.c",
       "status": "match"
     },
     "0x40007BDA": {
@@ -150,7 +150,7 @@
       "obj_insns": 34,
       "rom_insns": 34,
       "score": 1.0,
-      "src": "src/third_party/miniz/miniz_tinfl.c",
+      "src": "src/third_party/miniz.c",
       "status": "match"
     },
     "0x40007C36": {
@@ -158,39 +158,39 @@
       "obj_insns": 2,
       "rom_insns": 2,
       "score": 1.0,
-      "src": "src/third_party/miniz/miniz_tinfl.c",
+      "src": "src/third_party/miniz.c",
       "status": "match"
     },
     "0x40007C3A": {
       "name": "tdefl_compress",
-      "obj_insns": 685,
+      "obj_insns": 689,
       "rom_insns": 689,
-      "score": 0.8472,
-      "src": "src/third_party/miniz/miniz_tdef.c",
-      "status": "diff"
+      "score": 1.0,
+      "src": "src/third_party/miniz.c",
+      "status": "match"
     },
     "0x4000840E": {
       "name": "tdefl_compress_buffer",
       "obj_insns": 10,
       "rom_insns": 10,
       "score": 1.0,
-      "src": "src/third_party/miniz/miniz_tdef.c",
+      "src": "src/third_party/miniz.c",
       "status": "match"
     },
     "0x40008428": {
       "name": "tdefl_init",
-      "obj_insns": 92,
+      "obj_insns": 83,
       "rom_insns": 83,
-      "score": 0.7543,
-      "src": "src/third_party/miniz/miniz_tdef.c",
-      "status": "diff"
+      "score": 1.0,
+      "src": "src/third_party/miniz.c",
+      "status": "match"
     },
     "0x40008526": {
       "name": "tdefl_get_prev_return_status",
       "obj_insns": 2,
       "rom_insns": 2,
       "score": 1.0,
-      "src": "src/third_party/miniz/miniz_tdef.c",
+      "src": "src/third_party/miniz.c",
       "status": "match"
     },
     "0x4000852A": {
@@ -198,7 +198,7 @@
       "obj_insns": 2,
       "rom_insns": 2,
       "score": 1.0,
-      "src": "src/third_party/miniz/miniz_tdef.c",
+      "src": "src/third_party/miniz.c",
       "status": "match"
     },
     "0x4000852E": {
@@ -206,7 +206,7 @@
       "obj_insns": 2,
       "rom_insns": 2,
       "score": 1.0,
-      "src": "src/third_party/miniz/miniz_tdef.c",
+      "src": "src/third_party/miniz.c",
       "status": "match"
     },
     "0x40008532": {
@@ -214,7 +214,7 @@
       "obj_insns": 4,
       "rom_insns": 6,
       "score": 0.6,
-      "src": "src/third_party/miniz/miniz_tdef.c",
+      "src": "src/third_party/miniz.c",
       "status": "diff"
     },
     "0x40008540": {
@@ -222,15 +222,7 @@
       "obj_insns": 2,
       "rom_insns": 2,
       "score": 1.0,
-      "src": "src/third_party/miniz/miniz_tdef.c",
-      "status": "match"
-    },
-    "0x40008544": {
-      "name": "tdefl_write_image_to_png_file_in_memory_ex",
-      "obj_insns": 3,
-      "rom_insns": 3,
-      "score": 1.0,
-      "src": "src/third_party/miniz/miniz_tdef.c",
+      "src": "src/third_party/miniz.c",
       "status": "match"
     },
     "0x4000854C": {
@@ -238,11 +230,11 @@
       "obj_insns": 3,
       "rom_insns": 3,
       "score": 1.0,
-      "src": "src/third_party/miniz/miniz_tdef.c",
+      "src": "src/third_party/miniz.c",
       "status": "match"
     }
   },
-  "matched": 24,
+  "matched": 26,
   "target": "esp32h2",
-  "total": 31
+  "total": 30
 }

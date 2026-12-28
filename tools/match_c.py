@@ -315,8 +315,17 @@ def parse_rom_slice(
             elif mnem == "addi" and _pc is not None:
                 m_lo = re.match(r"^(x\d+),\s*(x\d+),\s*-?\d+$", ops_nc)
                 if m_lo and m_lo.group(1) == m_lo.group(2) and prev_ro_regs.get(m_lo.group(2)):
+                    prev_ro_regs.pop(m_lo.group(2), None)
                     tokens.append((mnem, f"{m_lo.group(1)},{m_lo.group(2)},<ro-lo>"))
                     continue
+                m_rd = re.match(r"^(x\d+),", ops_nc)
+                if m_rd:
+                    prev_ro_regs.pop(m_rd.group(1), None)
+            else:
+                # Any other write to rd clears its tracked rodata hi20 state
+                m_rd = re.match(r"^(x\d+),", ops_nc)
+                if m_rd and mnem not in ("sw", "sh", "sb", "c.sw", "c.sh", "c.sb", "c.swsp"):
+                    prev_ro_regs.pop(m_rd.group(1), None)
             ops = ops_nc
         tokens.append((mnem, ops.replace(" ", "")))
     return tokens

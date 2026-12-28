@@ -69,7 +69,11 @@ SAVE_RESTORE_SYMS = {
 }
 
 
+_CLONE_RE = re.compile(r"\.(?:isra|part|constprop)\.\d+(?:\.(?:isra|part|constprop)\.\d+)*$")
+
+
 def _canon_save_restore(sym: str) -> str:
+    sym = _CLONE_RE.sub("", sym)
     m = re.match(r"^__riscv_(save|restore)_(\d+)$", sym)
     if not m:
         return sym
@@ -362,7 +366,7 @@ def parse_rom_slice(
                 if addr <= t < end:
                     return f"local#{off_to_idx.get(t, t - addr)}"
                 if t in addr_names:
-                    return f"sym:{addr_names[t]}"
+                    return f"sym:{_canon_save_restore(addr_names[t])}"
                 if t in SAVE_RESTORE_SYMS:
                     return f"sym:{SAVE_RESTORE_SYMS[t]}"
                 return f"0x{t:08x}"
@@ -374,7 +378,7 @@ def parse_rom_slice(
                     if addr <= t < end:
                         ops = ops[: m2.start()] + f"local#{off_to_idx.get(t, t - addr)}"
                     elif t in addr_names:
-                        ops = ops[: m2.start()] + f"sym:{addr_names[t]}"
+                        ops = ops[: m2.start()] + f"sym:{_canon_save_restore(addr_names[t])}"
                     elif t in SAVE_RESTORE_SYMS:
                         ops = ops[: m2.start()] + f"sym:{SAVE_RESTORE_SYMS[t]}"
         else:

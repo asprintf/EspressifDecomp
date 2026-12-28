@@ -85,22 +85,22 @@ int spi_flash_chip_generic_read_reg(esp_flash_t *chip, uint32_t reg, uint32_t *o
 
 int spi_flash_common_read_status_8b_rdsr2(void *chip, uint32_t *out_status)
 {
-    return spi_flash_common_read_status(((esp_flash_t *)chip)->host, 0x35u, out_status);
+    return spi_flash_common_read_qe_sr(((esp_flash_t *)chip)->host, 0x35u, out_status);
 }
 
 int spi_flash_common_read_status_8b_rdsr(esp_flash_t *chip, uint32_t *out_status)
 {
-    return spi_flash_common_read_status(chip->host, 0x05u, out_status);
+    return spi_flash_common_read_qe_sr(chip->host, 0x05u, out_status);
 }
 
 int spi_flash_common_write_status_8b_wrsr(esp_flash_t *chip, uint32_t status)
 {
-    return spi_flash_common_write_status(chip->host, 0x01u, 8u, status);
+    return spi_flash_common_write_qe_sr(chip->host, 0x01u, 8u, status);
 }
 
 int spi_flash_common_write_status_16b_wrsr(void *chip, uint32_t status)
 {
-    return spi_flash_common_write_status(((esp_flash_t *)chip)->host, 0x01u, 16u, status);
+    return spi_flash_common_write_qe_sr(((esp_flash_t *)chip)->host, 0x01u, 16u, status);
 }
 
 uint32_t spi_flash_chip_generic_get_caps(const esp_flash_t *chip)

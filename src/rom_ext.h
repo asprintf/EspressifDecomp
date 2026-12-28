@@ -106,7 +106,8 @@ int SPI_chip_erase(void *flashchip);
 // Misc ROM helpers not yet reconstructed
 int hmac_start(uint32_t key_purpose, uint32_t key_block);
 void hmac_wait_idle(void);
-void uart_tx_one_char(uint8_t ch);
+int uart_tx_one_char(uint8_t ch);
+uint32_t ets_get_printf_channel(void);
 int uart_tx_one_char3(uint8_t ch);
 uint32_t ets_clk_get_cpu_freq(void);
 void ets_update_cpu_frequency(uint32_t ticks_per_us);
@@ -125,6 +126,17 @@ void *tlsf_add_pool(void *tlsf, void *mem, size_t bytes);
 int recv_packet(void *p, int len);
 int spi_flash_attach(uint32_t ishspi, int legacy);
 void ROM_Boot_Cache_Init(void);
+void Cache_MMU_Init(void);
+void Cache_UnMask_Dram0(void);
+void Cache_MSPI_MMU_Set(uint32_t ext_ram, uint32_t vaddr, uint32_t paddr, uint32_t psize, uint32_t num, uint32_t fixed);
+uint32_t MMU_Get_Page_Mode(void);
+bool ets_efuse_cache_encryption_enabled(void);
+int SPILock(void *flashchip);
+int esp_rom_spiflash_read(uint32_t src_addr, uint32_t *dest, int32_t len);
+int esp_rom_spiflash_config_param(uint32_t device_id, uint32_t chip_size, uint32_t block_size, uint32_t sector_size,
+                                  uint32_t page_size, uint32_t status_mask);
+void tlsf_walk_pool(void *pool, void (*walker)(void *ptr, size_t size, int used, void *user), void *user);
+void lldesc_setup(void *desc, uint32_t len, void *buf, int is_rx);
 
 #ifdef __cplusplus
 }

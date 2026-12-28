@@ -445,3 +445,196 @@ void *tlsf_create_with_pool(void *mem, size_t bytes)
     tlsf_add_pool(tlsf, (uint8_t *)mem + tlsf_size(), bytes - tlsf_size());
     return tlsf;
 }
+
+typedef struct {
+    int prev_status;
+    int status;
+} integrity_t;
+
+void integrity_walker(void *ptr, size_t size, int used, void *user)
+{
+    block_header_t *block = (block_header_t *)((uint8_t *)ptr - 8u);
+    integrity_t *integ = (integrity_t *)user;
+    int this_prev_status = (block->size & 2u) ? 1 : 0;
+    int this_status = (block->size & 1u) ? 1 : 0;
+    size_t this_block_size = block->size & ~(size_t)3u;
+
+    int err = (integ->prev_status != this_prev_status);
+    integ->prev_status = this_status;
+    integ->status += (this_block_size == size) ? -err : ~err;
+}
+
+int tlsf_check_pool(void *pool)
+{
+    integrity_t integ = { 0, 0 };
+    tlsf_walk_pool(pool, integrity_walker, &integ);
+    return integ.status;
+}
+
+static inline __attribute__((always_inline)) void mapping_insert(size_t size, int *fli, int *sli)
+{
+    int fl;
+    int sl;
+    if (size < 128u) {
+        fl = 0;
+        sl = (int)size / 4;
+    } else {
+        fl = 31 - __builtin_clz((unsigned int)size);
+        sl = (int)(size >> (fl - 5)) ^ (1 << 5);
+        fl -= 6;
+    }
+    *fli = fl;
+    *sli = sl;
+}
+
+static inline void remove_free_block(control_t *control, block_header_t *block, int fl, int sl)
+{
+    block_header_t *prev = block->prev_free;
+    block_header_t *next = block->next_free;
+    if (!prev) {
+        __assert_func("heap_tlsf.c", 233, "remove_free_block", "prev && \"prev_free field can not be null\"");
+    }
+    if (!next) {
+        __assert_func("heap_tlsf.c", 234, "remove_free_block", "next && \"next_free field can not be null\"");
+    }
+    next->prev_free = prev;
+    prev->next_free = next;
+
+    if (control->blocks[fl][sl] == block) {
+        control->blocks[fl][sl] = next;
+        if (next == &control->block_null) {
+            control->sl_bitmap[fl] &= ~(1u << sl);
+            if (!control->sl_bitmap[fl]) {
+                control->fl_bitmap &= ~(1u << fl);
+            }
+        }
+    }
+}
+
+static inline void insert_free_block(control_t *control, block_header_t *block, int fl, int sl)
+{
+    block_header_t *current = control->blocks[fl][sl];
+    if (!current) {
+        __assert_func("heap_tlsf.c", 261, "insert_free_block", "current && \"free list cannot have a null entry\"");
+    }
+    block->next_free = current;
+    block->prev_free = &control->block_null;
+    current->prev_free = block;
+
+    if (((uint8_t *)block + 8u) != (uint8_t *)(((uintptr_t)block + 11u) & ~(uintptr_t)3u)) {
+        __assert_func("heap_tlsf.c", 267, "insert_free_block",
+                      "block_to_ptr(block) == align_ptr(block_to_ptr(block), ALIGN_SIZE) && \"block not aligned properly\"");
+    }
+    control->blocks[fl][sl] = block;
+    control->fl_bitmap |= (1u << fl);
+    control->sl_bitmap[fl] |= (1u << sl);
+}
+
+void *tlsf_add_pool(void *tlsf, void *mem, size_t bytes)
+{
+    if (((uintptr_t)mem & 3u) != 0u) {
+        return NULL;
+    }
+    size_t pool_bytes = (bytes - 8u) & ~(size_t)3u;
+    if (pool_bytes < 12u || pool_bytes > 0x80000u) {
+        return NULL;
+    }
+    control_t *control = (control_t *)tlsf;
+    block_header_t *block = (block_header_t *)((uint8_t *)mem - 4u);
+    block->size = pool_bytes | 1u;
+    int fl;
+    int sl;
+    mapping_insert(pool_bytes, &fl, &sl);
+    insert_free_block(control, block, fl, sl);
+    block_header_t *next = (block_header_t *)((uint8_t *)block + pool_bytes + 4u);
+    next->prev_phys_block = block;
+    next->size = 2u;
+    return mem;
+}
+
+void tlsf_remove_pool(void *tlsf, void *pool)
+{
+    control_t *control = (control_t *)tlsf;
+    block_header_t *block = (block_header_t *)((uint8_t *)pool - 4u);
+    if (!(block->size & 1u)) {
+        __assert_func("heap_tlsf.c", 751, "tlsf_remove_pool", "block_is_free(block) && \"block should be free\"");
+    }
+    block_header_t *next = (block_header_t *)((uint8_t *)block + (block->size & ~(size_t)3u) + 4u);
+    if (next->size & 1u) {
+        __assert_func("heap_tlsf.c", 752, "tlsf_remove_pool",
+                      "!block_is_free(block_next(block)) && \"next block should not be free\"");
+    }
+    if ((next->size & ~(size_t)3u) != 0u) {
+        __assert_func("heap_tlsf.c", 753, "tlsf_remove_pool",
+                      "block_size(block_next(block)) == 0 && \"next block size should be zero\"");
+    }
+    int fl;
+    int sl;
+    mapping_insert(block->size & ~(size_t)3u, &fl, &sl);
+    remove_free_block(control, block, fl, sl);
+}
+
+int tlsf_check(void *tlsf)
+{
+    int status = 0;
+    control_t *control = (control_t *)tlsf;
+    typedef int (*poison_check_fn_t)(void *ptr, size_t size);
+    poison_check_fn_t check_fn = *(poison_check_fn_t *volatile *)G_TLSF_POISON_CHECK_ADDR;
+
+    for (int i = 0; i < 13; i++) {
+        for (int j = 0; j < 32; j++) {
+            int fl_map = (int)(control->fl_bitmap & (1u << i));
+            int sl_list = (int)control->sl_bitmap[i];
+            int sl_map = sl_list & (1 << j);
+            block_header_t *block = control->blocks[i][j];
+
+            if (!fl_map) {
+                if (sl_map) {
+                    status--;
+                }
+            }
+            if (!sl_map) {
+                if (block != &control->block_null) {
+                    status--;
+                }
+                continue;
+            }
+            if (!sl_list) {
+                status--;
+            }
+            if (block == &control->block_null) {
+                status--;
+            }
+            while (block != &control->block_null) {
+                if (!(block->size & 1u)) {
+                    status--;
+                }
+                if (block->size & 2u) {
+                    status--;
+                }
+                size_t bsize = block->size & ~(size_t)3u;
+                block_header_t *next = (block_header_t *)((uint8_t *)block + bsize + 4u);
+                if (next->size & 1u) {
+                    status--;
+                }
+                if (!(next->size & 2u)) {
+                    status--;
+                }
+                if (bsize < 12u) {
+                    status--;
+                }
+                int fli;
+                int sli;
+                mapping_insert(bsize, &fli, &sli);
+                if (fli != i || sli != j) {
+                    status--;
+                }
+                if (check_fn && !check_fn((uint8_t *)block + 16u, bsize - 12u)) {
+                    status--;
+                }
+                block = block->next_free;
+            }
+        }
+    }
+    return status;
+}

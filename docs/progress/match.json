@@ -1073,6 +1073,14 @@
       "src": "src/spi_flash_hal.c",
       "status": "diff"
     },
+    "0x40008C1C": {
+      "name": "spimem_flash_ll_get_buffer_data",
+      "obj_insns": 32,
+      "rom_insns": 34,
+      "score": 0.6061,
+      "src": "src/spi_flash_hal.c",
+      "status": "diff"
+    },
     "0x40008C7A": {
       "name": "spi_flash_hal_poll_cmd_done",
       "obj_insns": 17,
@@ -1417,6 +1425,14 @@
       "src": "src/wdt_hal.c",
       "status": "match"
     },
+    "0x40009B0E": {
+      "name": "integrity_walker",
+      "obj_insns": 16,
+      "rom_insns": 16,
+      "score": 0.5,
+      "src": "src/tlsf_api.c",
+      "status": "diff"
+    },
     "0x40009B3C": {
       "name": "default_walker",
       "obj_insns": 1,
@@ -1440,6 +1456,14 @@
       "score": 1.0,
       "src": "src/tlsf_api.c",
       "status": "match"
+    },
+    "0x40009B8A": {
+      "name": "tlsf_check_pool",
+      "obj_insns": 11,
+      "rom_insns": 11,
+      "score": 0.8182,
+      "src": "src/tlsf_api.c",
+      "status": "diff"
     },
     "0x40009BAA": {
       "name": "tlsf_block_size_min",
@@ -1481,6 +1505,22 @@
       "src": "src/tlsf_api.c",
       "status": "match"
     },
+    "0x40009BFC": {
+      "name": "tlsf_check",
+      "obj_insns": 80,
+      "rom_insns": 87,
+      "score": 0.2395,
+      "src": "src/tlsf_api.c",
+      "status": "diff"
+    },
+    "0x40009CF4": {
+      "name": "tlsf_add_pool",
+      "obj_insns": 82,
+      "rom_insns": 83,
+      "score": 0.5333,
+      "src": "src/tlsf_api.c",
+      "status": "diff"
+    },
     "0x40009DF6": {
       "name": "tlsf_create_with_pool",
       "obj_insns": 13,
@@ -1488,6 +1528,14 @@
       "score": 1.0,
       "src": "src/tlsf_api.c",
       "status": "match"
+    },
+    "0x4000A10A": {
+      "name": "tlsf_remove_pool",
+      "obj_insns": 91,
+      "rom_insns": 86,
+      "score": 0.6554,
+      "src": "src/tlsf_api.c",
+      "status": "diff"
     },
     "0x4000A6E8": {
       "name": "tlsf_memalign",
@@ -1717,7 +1765,7 @@
       "name": "multi_heap_get_info_impl",
       "obj_insns": 45,
       "rom_insns": 49,
-      "score": 0.5106,
+      "score": 0.5319,
       "src": "src/tlsf_api.c",
       "status": "diff"
     },
@@ -1865,6 +1913,14 @@
       "src": "src/uart.c",
       "status": "match"
     },
+    "0x4000B7D6": {
+      "name": "uart_tx_one_char",
+      "obj_insns": 24,
+      "rom_insns": 25,
+      "score": 0.4082,
+      "src": "src/uart.c",
+      "status": "diff"
+    },
     "0x4000B81C": {
       "name": "uart_tx_one_char2",
       "obj_insns": 23,
@@ -1929,6 +1985,14 @@
       "src": "src/uart.c",
       "status": "match"
     },
+    "0x4000B91C": {
+      "name": "UartRxString",
+      "obj_insns": 25,
+      "rom_insns": 25,
+      "score": 1.0,
+      "src": "src/uart.c",
+      "status": "match"
+    },
     "0x4000B9CA": {
       "name": "SendMsg",
       "obj_insns": 4,
@@ -1961,12 +2025,52 @@
       "src": "src/uart.c",
       "status": "match"
     },
+    "0x4000BBEC": {
+      "name": "UartGetCmdLn",
+      "obj_insns": 24,
+      "rom_insns": 25,
+      "score": 0.4082,
+      "src": "src/uart.c",
+      "status": "diff"
+    },
     "0x4000BC3A": {
       "name": "GetUartDevice",
       "obj_insns": 3,
       "rom_insns": 3,
       "score": 1.0,
       "src": "src/uart.c",
+      "status": "match"
+    },
+    "0x4000C092": {
+      "name": "FlashDwnLdStopReqMsgProc",
+      "obj_insns": 22,
+      "rom_insns": 22,
+      "score": 0.6364,
+      "src": "src/uart_dwnld.c",
+      "status": "diff"
+    },
+    "0x4000C0CC": {
+      "name": "FlashDwnLdParamCfgMsgProc",
+      "obj_insns": 17,
+      "rom_insns": 17,
+      "score": 1.0,
+      "src": "src/uart_dwnld.c",
+      "status": "match"
+    },
+    "0x4000C0F8": {
+      "name": "MemDwnLdStartMsgProc",
+      "obj_insns": 22,
+      "rom_insns": 22,
+      "score": 0.6818,
+      "src": "src/uart_dwnld.c",
+      "status": "diff"
+    },
+    "0x4000C1B0": {
+      "name": "MemDwnLdStopReqMsgProc",
+      "obj_insns": 15,
+      "rom_insns": 15,
+      "score": 1.0,
+      "src": "src/uart_dwnld.c",
       "status": "match"
     },
     "0x4000C1D6": {
@@ -1985,6 +2089,14 @@
       "src": "src/uart.c",
       "status": "match"
     },
+    "0x4000C2B0": {
+      "name": "UartSpiReadProc",
+      "obj_insns": 17,
+      "rom_insns": 17,
+      "score": 1.0,
+      "src": "src/uart_dwnld.c",
+      "status": "match"
+    },
     "0x4000C2DE": {
       "name": "UartSetBaudProc",
       "obj_insns": 11,
@@ -1992,6 +2104,14 @@
       "score": 1.0,
       "src": "src/uart.c",
       "status": "match"
+    },
+    "0x4000C468": {
+      "name": "FlashDwnLdStopDeflatedReqMsgProc",
+      "obj_insns": 19,
+      "rom_insns": 19,
+      "score": 0.7368,
+      "src": "src/uart_dwnld.c",
+      "status": "diff"
     },
     "0x4000C942": {
       "name": "spi_dummy_len_fix",
@@ -2097,6 +2217,14 @@
       "src": "src/spiflash.c",
       "status": "match"
     },
+    "0x4000CEEC": {
+      "name": "esp_rom_spiflash_write_status",
+      "obj_insns": 30,
+      "rom_insns": 30,
+      "score": 0.8667,
+      "src": "src/spiflash.c",
+      "status": "diff"
+    },
     "0x4000D12C": {
       "name": "_SPI_write_enable",
       "obj_insns": 26,
@@ -2161,6 +2289,14 @@
       "src": "src/spiflash.c",
       "status": "diff"
     },
+    "0x4000D694": {
+      "name": "_esp_rom_spiflash_unlock",
+      "obj_insns": 26,
+      "rom_insns": 27,
+      "score": 0.7547,
+      "src": "src/spiflash.c",
+      "status": "diff"
+    },
     "0x4000D6E0": {
       "name": "esp_rom_spiflash_unlock",
       "obj_insns": 9,
@@ -2209,6 +2345,14 @@
       "src": "src/spiflash.c",
       "status": "diff"
     },
+    "0x4000D8CC": {
+      "name": "_esp_rom_spiflash_erase_block",
+      "obj_insns": 29,
+      "rom_insns": 30,
+      "score": 0.5763,
+      "src": "src/spiflash.c",
+      "status": "diff"
+    },
     "0x4000D928": {
       "name": "esp_rom_spiflash_erase_block",
       "obj_insns": 9,
@@ -2216,6 +2360,14 @@
       "score": 1.0,
       "src": "src/spiflash.c",
       "status": "match"
+    },
+    "0x4000D944": {
+      "name": "_esp_rom_spiflash_erase_sector",
+      "obj_insns": 29,
+      "rom_insns": 30,
+      "score": 0.5763,
+      "src": "src/spiflash.c",
+      "status": "diff"
     },
     "0x4000D9A0": {
       "name": "esp_rom_spiflash_erase_sector",
@@ -2295,6 +2447,14 @@
       "rom_insns": 4,
       "score": 1.0,
       "src": "src/spi_flash_api.c",
+      "status": "match"
+    },
+    "0x4000DE04": {
+      "name": "esp_enable_cache_flash_wrap",
+      "obj_insns": 13,
+      "rom_insns": 13,
+      "score": 1.0,
+      "src": "src/esp_flash_os.c",
       "status": "match"
     },
     "0x4000DE2A": {
@@ -2432,6 +2592,14 @@
       "score": 1.0,
       "src": "src/esp_flash_os.c",
       "status": "match"
+    },
+    "0x4000E2D2": {
+      "name": "flash_end_flush_cache",
+      "obj_insns": 40,
+      "rom_insns": 34,
+      "score": 0.5676,
+      "src": "src/esp_flash_os.c",
+      "status": "diff"
     },
     "0x4000E320": {
       "name": "check_chip_pointer_default",
@@ -2945,6 +3113,14 @@
       "src": "src/cache.c",
       "status": "match"
     },
+    "0x40010110": {
+      "name": "ROM_Boot_Cache_Init",
+      "obj_insns": 16,
+      "rom_insns": 16,
+      "score": 1.0,
+      "src": "src/cache.c",
+      "status": "match"
+    },
     "0x40010146": {
       "name": "ROM_Direct_Boot_Cache_Init",
       "obj_insns": 10,
@@ -2952,6 +3128,14 @@
       "score": 1.0,
       "src": "src/cache.c",
       "status": "match"
+    },
+    "0x40010162": {
+      "name": "ROM_Direct_Boot_MMU_Init",
+      "obj_insns": 22,
+      "rom_insns": 23,
+      "score": 0.6222,
+      "src": "src/cache.c",
+      "status": "diff"
     },
     "0x400101AC": {
       "name": "Cache_Invalidate_ICache_Items",
@@ -3187,9 +3371,9 @@
     },
     "0x40010780": {
       "name": "Cache_MSPI_MMU_Set",
-      "obj_insns": 81,
+      "obj_insns": 80,
       "rom_insns": 85,
-      "score": 0.253,
+      "score": 0.3636,
       "src": "src/cache.c",
       "status": "diff"
     },
@@ -3672,6 +3856,30 @@
       "score": 1.0,
       "src": "src/spi_slave_rom.c",
       "status": "match"
+    },
+    "0x40011770": {
+      "name": "spi_slave_rom_init_hw",
+      "obj_insns": 165,
+      "rom_insns": 166,
+      "score": 0.997,
+      "src": "src/spi_slave_rom.c",
+      "status": "diff"
+    },
+    "0x40011948": {
+      "name": "spi_slave_rom_rxdma_load",
+      "obj_insns": 38,
+      "rom_insns": 41,
+      "score": 0.7595,
+      "src": "src/spi_slave_rom.c",
+      "status": "diff"
+    },
+    "0x400119C0": {
+      "name": "spi_slave_rom_txdma_load",
+      "obj_insns": 40,
+      "rom_insns": 43,
+      "score": 0.7952,
+      "src": "src/spi_slave_rom.c",
+      "status": "diff"
     },
     "0x40011A46": {
       "name": "uart_ll_update",
@@ -4217,6 +4425,14 @@
       "src": "src/newlib_memset.S",
       "status": "diff"
     },
+    "0x400188C6": {
+      "name": "vfiprintf",
+      "obj_insns": 15,
+      "rom_insns": 15,
+      "score": 1.0,
+      "src": "src/newlib_printf.c",
+      "status": "match"
+    },
     "0x40018C92": {
       "name": "_printf_r",
       "obj_insns": 26,
@@ -4586,7 +4802,7 @@
       "status": "diff"
     }
   },
-  "matched": 421,
+  "matched": 428,
   "target": "esp32h2",
-  "total": 574
+  "total": 601
 }

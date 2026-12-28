@@ -7,6 +7,8 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+#include "rom_ext.h"
+#include "rom_regs.h"
 
 bool spi_slave_rom_check_conn(void)
 {
@@ -18,4 +20,88 @@ void spi_slave_rom_intr_enable(volatile uint32_t *regs)
     regs[13] |= (1u << 11);
     regs[13] |= (1u << 8);
     regs[13] |= (1u << 9);
+}
+
+void spi_slave_rom_init_hw(volatile uint32_t *spi)
+{
+    volatile uint32_t *gdma = (volatile uint32_t *)0x60080000u;
+    spi[3] = 0u;
+    spi[4] = 0u;
+    spi[2] = 0u;
+    spi[4] &= ~(1u << 17);
+    spi[56] |= (1u << 27);
+    spi[56] &= ~(1u << 27);
+    spi[12] = 0xE0000000u;
+    spi[12] = 0u;
+    spi[12] &= ~(1u << 21);
+    spi[4] &= ~1u;
+    spi[56] |= (1u << 26);
+    gdma[56] &= ~(1u << 21);
+    gdma[32] &= ~(1u << 22);
+    gdma[52] &= ~(1u << 5);
+    gdma[52] |= (1u << 4);
+    gdma[28] |= (1u << 2);
+    gdma[52] |= (1u << 3);
+    spi[5] = (spi[5] & 0x07FFFFFFu) | 0x38000000u;
+    spi[4] |= (1u << 30);
+    spi[6] = (spi[6] & 0x0FFFFFFFu) | 0x70000000u;
+    spi[4] |= (1u << 31);
+    spi[5] = (spi[5] & 0xFFFFFF00u) | 7u;
+    spi[4] |= (1u << 29);
+    spi[2] &= 0xFE7FFFFFu;
+    spi[2] &= 0xF9FFFFFFu;
+    spi[8] &= ~(1u << 29);
+    spi[4] &= ~(1u << 8);
+    spi[4] &= ~(1u << 5);
+    spi[56] &= ~(1u << 3);
+    spi[56] &= ~(1u << 2);
+    spi[13] &= ~(1u << 10);
+    spi[13] &= ~(1u << 11);
+    spi[13] &= ~(1u << 8);
+    spi[13] &= ~(1u << 9);
+    spi[13] &= ~(1u << 12);
+    spi[14] |= (1u << 12);
+    spi[14] |= (1u << 8);
+    spi[14] |= (1u << 9);
+    spi[14] |= (1u << 10);
+    spi[14] |= (1u << 11);
+    gdma[15] |= (1u << 3);
+    gdma[15] |= (1u << 1);
+    gdma[3] |= (1u << 1);
+    spi[56] &= ~(1u << 10);
+    spi[56] |= (1u << 11);
+    spi[56] |= (1u << 8);
+    spi[56] |= (1u << 9);
+}
+
+int spi_slave_rom_rxdma_load(volatile uint32_t *spi, void *buf, uint32_t len)
+{
+    volatile uint32_t *gdma = (volatile uint32_t *)0x60080000u;
+    void *desc = (void *)0x4084FDB0u;
+    lldesc_setup(desc, len, buf, 1);
+    gdma[28] |= 1u;
+    gdma[28] &= ~1u;
+    spi[12] = 0xE0000000u;
+    spi[12] |= 0x08000000u;
+    gdma[32] = (gdma[32] & 0xFFF00000u) | ((uintptr_t)desc & 0xFFFFFu);
+    gdma[3] |= (1u << 6);
+    gdma[32] |= (1u << 22);
+    return 0;
+}
+
+int spi_slave_rom_txdma_load(volatile uint32_t *spi, void *buf, uint32_t len)
+{
+    if (len > 0xFFCu) {
+        return 0x104;
+    }
+    volatile uint32_t *gdma = (volatile uint32_t *)0x60080000u;
+    void *desc = (void *)0x4084FDD4u;
+    lldesc_setup(desc, len, buf, 0);
+    gdma[52] |= 1u;
+    gdma[52] &= ~1u;
+    gdma[56] = (gdma[56] & 0xFFF00000u) | ((uintptr_t)desc & 0xFFFFFu);
+    gdma[56] |= (1u << 21);
+    spi[12] = 0xE0000000u;
+    spi[12] |= 0x10000000u;
+    return 0;
 }

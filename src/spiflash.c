@@ -225,7 +225,7 @@ int SPI_block_erase(rom_spiflash_chip_t *flashchip, uint32_t block_addr)
     return 0;
 }
 
-int SPILock(rom_spiflash_chip_t *flashchip)
+int SPILock(void *flashchip)
 {
     uint32_t status = 0u;
     if (esp_rom_spiflash_read_statushigh(flashchip, &status) != 0) {
@@ -505,4 +505,64 @@ int Disable_QMode(void *flashchip)
     uint32_t status;
     esp_rom_spiflash_read_status(flashchip, &status);
     return esp_rom_spiflash_write_status(flashchip, status & 0xFFu) != 0;
+}
+
+int esp_rom_spiflash_write_status(void *flashchip, uint32_t status_value)
+{
+    Wait_SPI_Idle(flashchip);
+    REG_WRITE(0x6000302Cu, (REG_READ(0x6000302Cu) & 0xFFFF0000u) | (status_value & 0xFFFFu));
+    REG_WRITE(SPI0_CMD_REG, 1u << 26);
+    rom_spi_flash_cb_t *cb = *(rom_spi_flash_cb_t *volatile *)G_ROM_SPI_FLASH_CB_ADDR;
+    while (REG_READ(SPI0_CMD_REG) != 0u) {
+        if (cb->chip_erase_cb) {
+            cb->chip_erase_cb();
+        }
+    }
+    Wait_SPI_Idle(flashchip);
+    return 0;
+}
+
+int _esp_rom_spiflash_unlock(void)
+{
+    void *const volatile *chip_p = (void *const volatile *)G_ROM_FLASHCHIP_ADDR;
+    uint32_t status;
+    if (esp_rom_spiflash_read_statushigh(*chip_p, &status) != 0) {
+        return 1;
+    }
+    status &= 0x200u;
+    if (SPI_write_enable(*chip_p) != 0) {
+        return 1;
+    }
+    REG_SET_BIT(SPI0_CTRL_REG, 1u << 22);
+    return esp_rom_spiflash_write_status(*chip_p, status) != 0;
+}
+
+int _esp_rom_spiflash_erase_block(uint32_t block_num)
+{
+    REG_WRITE(0x60003018u, REG_READ(0x60003018u) & 0xDFFFFFFFu);
+    const uint8_t *cb = *(const uint8_t *const volatile *)G_ROM_SPI_FLASH_CB_ADDR;
+    esp_rom_spi_set_address_bit_len(1u, (int)cb[2]);
+    rom_spiflash_chip_t *chip = *(rom_spiflash_chip_t *volatile *)G_ROM_FLASHCHIP_ADDR;
+    if (block_num >= chip->chip_size / chip->block_size) {
+        return 1;
+    }
+    if (SPI_write_enable(chip) != 0) {
+        return 1;
+    }
+    return SPI_block_erase(chip, block_num * chip->block_size) != 0;
+}
+
+int _esp_rom_spiflash_erase_sector(uint32_t sector_num)
+{
+    REG_WRITE(0x60003018u, REG_READ(0x60003018u) & 0xDFFFFFFFu);
+    const uint8_t *cb = *(const uint8_t *const volatile *)G_ROM_SPI_FLASH_CB_ADDR;
+    esp_rom_spi_set_address_bit_len(1u, (int)cb[1]);
+    rom_spiflash_chip_t *chip = *(rom_spiflash_chip_t *volatile *)G_ROM_FLASHCHIP_ADDR;
+    if (sector_num >= chip->chip_size / chip->sector_size) {
+        return 1;
+    }
+    if (SPI_write_enable(chip) != 0) {
+        return 1;
+    }
+    return SPI_sector_erase(chip, sector_num * chip->sector_size) != 0;
 }

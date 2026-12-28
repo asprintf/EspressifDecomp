@@ -487,3 +487,24 @@ void ROM_Direct_Boot_Cache_Init(void)
     REG_CLR_BIT(0x600C8004u, 2u);
     REG_CLR_BIT(0x600C8004u, 1u);
 }
+
+void ROM_Boot_Cache_Init(void)
+{
+    REG_SET_BIT(0x60096100u, 1u);
+    REG_SET_BIT(0x60096100u, 2u);
+    REG_CLR_BIT(0x60096100u, 2u);
+    Cache_MMU_Init();
+    Cache_Enable_ICache(0u);
+    Cache_UnMask_Dram0();
+}
+
+void ROM_Direct_Boot_MMU_Init(void)
+{
+    int enc = ets_efuse_cache_encryption_enabled() ? 0x400 : 0;
+    int pm0 = (int)MMU_Get_Page_Mode();
+    int pm1 = (int)MMU_Get_Page_Mode();
+    int pm2 = (int)MMU_Get_Page_Mode();
+    int page_bytes = 0x10000 >> pm2;
+    int map_bytes = 0x1000000 >> pm1;
+    Cache_MSPI_MMU_Set((uint32_t)enc, 0u, 0x42000000u, (uint32_t)(64 >> pm0), (uint32_t)(map_bytes / page_bytes), 0u);
+}

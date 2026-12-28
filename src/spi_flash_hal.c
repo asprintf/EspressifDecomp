@@ -213,3 +213,19 @@ int spi_flash_hal_device_config(spi_flash_host_inst_t *host)
     }
     return 0;
 }
+
+void spimem_flash_ll_get_buffer_data(volatile uint32_t *hw, void *buffer, uint32_t read_len)
+{
+    if ((((uintptr_t)buffer | read_len) & 3u) == 0u) {
+        memcpy(buffer, (const void *)(hw + 22), read_len);
+        return;
+    }
+    uint32_t words = (read_len + 3u) >> 2;
+    uint8_t *dst = (uint8_t *)buffer;
+    for (uint32_t i = 0; i != words; i++) {
+        uint32_t chunk = (read_len > 4u) ? 4u : read_len;
+        uint32_t val = hw[22 + i];
+        dst = (uint8_t *)memcpy(dst, &val, chunk) + chunk;
+        read_len -= chunk;
+    }
+}

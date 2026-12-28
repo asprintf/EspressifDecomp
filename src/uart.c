@@ -284,3 +284,54 @@ int UartSetBaudProc(const uart_cmd_info_t *dev, uint32_t *out_zero, uint32_t *ou
     *out_zero = 0u;
     return 0;
 }
+
+int uart_tx_one_char(uint8_t ch)
+{
+    uint32_t chan = ets_get_printf_channel();
+    int usb_en = usb_serial_device_print_is_enabled();
+    if (chan == 3u) {
+        if (usb_en != 0) {
+            int ret = usb_serial_device_tx_one_char(ch);
+            if (ch == '\n') {
+                usb_serial_device_tx_flush();
+            }
+            return ret;
+        }
+        return usb_en;
+    }
+    if (chan <= 1u) {
+        uart_serial_tx_one_char(chan, ch);
+    }
+    return 0;
+}
+
+int UartRxString(uint8_t *str, uint8_t max_len)
+{
+    uint8_t *start = str;
+    uint32_t bias = 1u - (uintptr_t)start;
+    while ((uint8_t)((uintptr_t)str + bias) < max_len) {
+        while (uart_rx_one_char(str) == 1) {
+        }
+        if (*str == '\n' || *str == '\r') {
+            break;
+        }
+        str++;
+    }
+    str[1] = 0u;
+    return 0;
+}
+
+int UartGetCmdLn(uint8_t *buf)
+{
+    uint32_t *state = (uint32_t *)(0x4084FEE4u + 44u);
+    if (*state != 2u) {
+        return 1;
+    }
+    uint8_t ch;
+    while (uart_rx_readbuff((uart_rcv_msg_buff_t *)0x4084FF00u, &ch) == 0) {
+        *buf++ = ch;
+    }
+    *buf = 0u;
+    *state = 0u;
+    return 0;
+}

@@ -643,6 +643,7 @@ addr	name	evidence
 0x40011D60	uart_hal_gpio_tx_config	wokwisym
 0x40011D92	uart_hal_gpio_rx_config	wokwisym
 0x40011DC4	tee_hal_config_master_mode	wokwisym
+0x4001218A	__clzsi2	verified
 0x40017CB6	abs	wokwisym+esp-idf-ld
 0x40017CC0	atoi	wokwisym+esp-idf-ld
 0x40017CC8	_atoi_r	wokwisym

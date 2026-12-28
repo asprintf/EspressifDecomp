@@ -29,6 +29,7 @@ typedef struct {
     void (*chip_erase_cb)(void);
     int (*write_enable_cb)(void);
     void (*wait_idle_cb)(void);
+    int (*erase_area_cb)(uint32_t start_addr, uint32_t area_len);
 } rom_spi_flash_cb_t;
 
 void esp_rom_spiflash_select_qio_pins(uint8_t wp_gpio_num, uint32_t spiconfig)
@@ -74,12 +75,13 @@ int SPI_chip_erase(void *flashchip)
     return 0;
 }
 
-void esp_rom_spiflash_read_statushigh(void *flashchip, uint32_t *status)
+int esp_rom_spiflash_read_statushigh(void *flashchip, uint32_t *status)
 {
     (void)flashchip;
     Wait_SPI_Idle(*(void *volatile *)G_ROM_FLASHCHIP_ADDR);
-    esp_rom_spiflash_read_user_cmd(status, 0x35u);
+    int ret = esp_rom_spiflash_read_user_cmd(status, 0x35u);
     *status <<= 8;
+    return ret;
 }
 
 int SPI_write_enable(void)
@@ -187,4 +189,105 @@ int esp_rom_spiflash_write_encrypted(uint32_t flash_addr, const uint32_t *data, 
         return cb->write_enc_cb(flash_addr, data, len);
     }
     return esp_rom_spiflash_write_encrypted_dest(0u, flash_addr, data, len, 0u);
+}
+
+int SPI_sector_erase(rom_spiflash_chip_t *flashchip, uint32_t sector_addr)
+{
+    if (sector_addr % flashchip->sector_size != 0u) {
+        return 1;
+    }
+    Wait_SPI_Idle(flashchip);
+    REG_WRITE(SPI0_BASE + 0x004u, sector_addr);
+    REG_WRITE(SPI0_CMD_REG, 0x01020000u);
+    while (REG_READ(SPI0_CMD_REG) != 0u) {
+        rom_spi_flash_cb_t *cb = *(rom_spi_flash_cb_t *volatile *)G_ROM_SPI_FLASH_CB_ADDR;
+        if (cb->chip_erase_cb) {
+            cb->chip_erase_cb();
+        }
+    }
+    Wait_SPI_Idle(flashchip);
+    return 0;
+}
+
+int SPI_block_erase(rom_spiflash_chip_t *flashchip, uint32_t block_addr)
+{
+    Wait_SPI_Idle(flashchip);
+    REG_WRITE(SPI0_BASE + 0x004u, block_addr);
+    REG_WRITE(SPI0_CMD_REG, 0x00820000u);
+    while (REG_READ(SPI0_CMD_REG) != 0u) {
+        rom_spi_flash_cb_t *cb = *(rom_spi_flash_cb_t *volatile *)G_ROM_SPI_FLASH_CB_ADDR;
+        if (cb->chip_erase_cb) {
+            cb->chip_erase_cb();
+        }
+    }
+    Wait_SPI_Idle(flashchip);
+    return 0;
+}
+
+int SPILock(rom_spiflash_chip_t *flashchip)
+{
+    uint32_t status = 0u;
+    if (esp_rom_spiflash_read_statushigh(flashchip, &status) != 0) {
+        return 1;
+    }
+    REG_SET_BIT(SPI0_CTRL_REG, (1u << 22));
+    if (SPI_write_enable() != 0) {
+        return 1;
+    }
+    return esp_rom_spiflash_write_status(flashchip, status) != 0;
+}
+
+void spi_flash_boot_attach(uint32_t ishspi, uint32_t legacy)
+{
+    (void)ishspi;
+    SelectSpiFunction();
+    SPI_init();
+    esp_rom_spiflash_config_readmode();
+    if (legacy != 0u) {
+        SPI_WakeUp();
+    }
+}
+
+int SPIEraseArea(uint32_t start_addr, uint32_t area_len)
+{
+    rom_spi_flash_cb_t *cb = *(rom_spi_flash_cb_t *volatile *)G_ROM_SPI_FLASH_CB_ADDR;
+    if (cb->erase_area_cb) {
+        return cb->erase_area_cb(start_addr, area_len);
+    }
+    return _SPIEraseArea(start_addr, area_len);
+}
+
+void esp_rom_spi_flash_send_resume(void)
+{
+    REG_CLR_BIT(SPI0_SUSP_CTRL_REG, (1u << 4));
+    REG_SET_BIT(SPI0_SUSP_CTRL_REG, 1u);
+    while (REG_READ(SPI0_SUSP_CTRL_REG) & 1u) {
+        rom_spi_flash_cb_t *cb = *(rom_spi_flash_cb_t *volatile *)G_ROM_SPI_FLASH_CB_ADDR;
+        if (cb->chip_erase_cb) {
+            cb->chip_erase_cb();
+        }
+    }
+}
+
+void esp_rom_spi_set_address_bit_len(uint8_t spi_num, uint8_t addr_bits)
+{
+    uint32_t base = (0x60002u + spi_num) << 12;
+    uint32_t addr_32 = (addr_bits == 32u) ? 2u : 0u;
+    REG_WRITE(base + 0x3Cu, (REG_READ(base + 0x3Cu) & ~2u) | addr_32);
+    REG_WRITE(base + 0x18u, (REG_READ(base + 0x18u) & ~(1u << 30)) | ((addr_bits > 0u) ? (1u << 30) : 0u));
+    REG_WRITE(base + 0x1Cu, (REG_READ(base + 0x1Cu) & ~0xFC000000u) | (((uint32_t)(addr_bits - 1u)) << 26));
+}
+
+int esp_rom_spiflash_config_clk(uint8_t freqdiv, uint8_t spi)
+{
+    Wait_SPI_Idle(*(void *volatile *)G_ROM_FLASHCHIP_ADDR);
+    uint32_t base = (0x60002u + spi) << 12;
+    if (freqdiv <= 1u) {
+        REG_WRITE(base + 0x14u, 0x80000000u);
+    } else {
+        uint32_t n = freqdiv - 1u;
+        uint32_t h = (freqdiv >> 1) - 1u;
+        REG_WRITE(base + 0x14u, (n << 16) | (h << 8) | n);
+    }
+    return 0;
 }

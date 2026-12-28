@@ -48,3 +48,77 @@ bool ets_loader_is_direct_boot_jump(const uint32_t *magic)
 {
     return magic[0] == 0xAEDB041Du && magic[1] == 0x5124FBE3u;
 }
+
+void ets_clk_assist_debug_clock_enable(void)
+{
+    REG_SET_BIT(0x600960FCu, 1u);
+    REG_SET_BIT(0x600960FCu, 2u);
+    REG_CLR_BIT(0x600960FCu, 2u);
+}
+
+int ets_common_command(const uint32_t *cmd)
+{
+    uint32_t local_cmd[2];
+    local_cmd[0] = cmd[0];
+    local_cmd[1] = cmd[1];
+    uint32_t autoload = Cache_Suspend_ICache();
+    int ret = SPI_Common_Command(local_cmd);
+    Cache_Enable_ICache(autoload);
+    return ret;
+}
+
+int ets_uart_download(uint32_t baud)
+{
+    if (ets_efuse_download_modes_disabled()) {
+        return 1;
+    }
+    if (ets_efuse_security_download_modes_enabled()) {
+        return UartSecureDwnLdProc((void *)0x40847A78u, 0x2000u) != 0;
+    }
+    return UartDwnLdProc((void *)0x40847A78u, 0x2000u, baud) != 0;
+}
+
+void esp_rom_newlib_init_common_mutexes(void **lock_common, void **lock_common_recursive)
+{
+    *(void *volatile *)0x4084FFBCu = *lock_common;
+    *(void *volatile *)0x4084FFB8u = *lock_common_recursive;
+}
+
+uint32_t multofup(uint32_t size, uint32_t align)
+{
+    return (size + align - 1u) / align;
+}
+
+void systimer_hal_on_apb_freq_update(void *hal, uint32_t apb_ticks_per_us)
+{
+    (void)hal;
+    (void)apb_ticks_per_us;
+}
+
+typedef struct {
+    void *dev;
+    void *us_to_ticks;
+    void *ticks_to_us;
+} systimer_hal_context_t;
+
+typedef struct {
+    void *us_to_ticks;
+    void *ticks_to_us;
+} systimer_tick_rate_ops_t;
+
+void systimer_hal_set_tick_rate_ops(systimer_hal_context_t *hal, const systimer_tick_rate_ops_t *ops)
+{
+    hal->us_to_ticks = ops->us_to_ticks;
+    hal->ticks_to_us = ops->ticks_to_us;
+}
+
+void fatal_handlers_attach(void)
+{
+}
+
+int pthread_setcancelstate(int state, int *oldstate)
+{
+    (void)state;
+    (void)oldstate;
+    return 0;
+}

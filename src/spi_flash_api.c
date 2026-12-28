@@ -16,8 +16,12 @@ typedef struct {
 
 typedef struct {
     void *host;
-    uint8_t pad[22];
-    uint16_t chip_id;
+    uint8_t pad[4];
+    const void *driver;
+    void *os_func;
+    uint32_t chip_id;
+    uint16_t pad2;
+    uint16_t chip_mfg;
 } esp_flash_t;
 
 typedef struct {
@@ -28,6 +32,12 @@ typedef struct {
 typedef struct {
     const spi_flash_host_driver_t *driver;
 } spi_flash_host_inst_t;
+
+typedef struct {
+    uint8_t pad[24];
+    int (*get_io_mode)(void *host, uint32_t *out_mode);
+    int (*set_io_mode)(void *host, uint32_t mode);
+} esp_flash_os_t;
 
 int spi_flash_chip_generic_probe(void)
 {
@@ -86,15 +96,15 @@ int spi_flash_common_write_status_8b_wrsr(esp_flash_t *chip, uint32_t status)
     return spi_flash_common_write_status(chip->host, 0x01u, 8u, status);
 }
 
-int spi_flash_common_write_status_16b_wrsr(esp_flash_t *chip, uint32_t status)
+int spi_flash_common_write_status_16b_wrsr(void *chip, uint32_t status)
 {
-    return spi_flash_common_write_status(chip->host, 0x01u, 16u, status);
+    return spi_flash_common_write_status(((esp_flash_t *)chip)->host, 0x01u, 16u, status);
 }
 
 uint32_t spi_flash_chip_generic_get_caps(const esp_flash_t *chip)
 {
     uint32_t caps = 4u;
-    if (chip->chip_id == 0xCDu) {
+    if (chip->chip_mfg == 0xCDu) {
         caps = 5u;
     }
     return caps;
@@ -104,4 +114,136 @@ void spi_flash_mmap_os_func_set(const void *funcs, void *arg)
 {
     *(const void *volatile *)G_ROM_MMAP_OS_FUNC_ADDR = funcs;
     *(void *volatile *)G_ROM_MMAP_OS_ARG_ADDR = arg;
+}
+
+int spi_flash_common_write_status_8b_wrsr2(esp_flash_t *chip, uint32_t status)
+{
+    return spi_flash_common_write_qe_sr(chip->host, 0x31u, 8u, status);
+}
+
+void spi_flash_disable_cache(uint32_t cpuid, uint32_t *saved_state)
+{
+    uint32_t state = Cache_Suspend_ICache();
+    *(volatile uint32_t *)G_ROM_FLASH_CACHE_EN_ADDR = 0u;
+    *saved_state = state;
+    (void)cpuid;
+}
+
+void spi_flash_restore_cache(uint32_t cpuid, uint32_t saved_state)
+{
+    Cache_Enable_ICache(saved_state);
+    *(volatile uint32_t *)G_ROM_FLASH_CACHE_EN_ADDR = 1u;
+    (void)cpuid;
+}
+
+int spi_flash_chip_gd_get_io_mode(esp_flash_t *chip, uint32_t *out_io_mode)
+{
+    uint32_t sr2;
+    int err = spi_flash_common_read_status_8b_rdsr2(chip, &sr2);
+    if (err == 0) {
+        *out_io_mode = (sr2 << 1) & 4u;
+    }
+    return err;
+}
+
+int spi_flash_chip_generic_get_io_mode(esp_flash_t *chip, uint32_t *out_io_mode)
+{
+    uint32_t sr2;
+    int err = spi_flash_common_read_status_8b_rdsr2(chip, &sr2);
+    if (err == 0) {
+        *out_io_mode = (sr2 << 1) & 4u;
+    }
+    return err;
+}
+
+int spi_flash_chip_generic_set_io_mode(esp_flash_t *chip)
+{
+    return spi_flash_common_set_io_mode(chip,
+                                        (void *)spi_flash_common_write_status_16b_wrsr,
+                                        (void *)spi_flash_common_read_status_16b_rdsr_rdsr2,
+                                        0x200u);
+}
+
+int spi_flash_chip_gd_probe(esp_flash_t *chip, uint32_t flash_id)
+{
+    (void)chip;
+    if ((flash_id >> 16) != 0xC8u) {
+        return 0x105;
+    }
+    if ((flash_id & 0xDF00u) != 0x4000u) {
+        return 0x105;
+    }
+    return 0;
+}
+
+int spi_flash_chip_generic_detect_size(esp_flash_t *chip, uint32_t *size)
+{
+    uint32_t id = chip->chip_id;
+    uint32_t low = id & 0xFFFFu;
+    if (low == 0u || low == 0xFFFFu) {
+        *size = 0u;
+        return 0x6005;
+    }
+    *size = 1u << id;
+    return 0;
+}
+
+int spi_flash_mmap_page_num_init(uint32_t page_num)
+{
+    uint32_t (*get_free)(void) = *(uint32_t (*volatile *)(void))G_ROM_MMAP_OS_FUNC_ADDR;
+    void *ptr = (void *)(uintptr_t)get_free();
+    *(void *volatile *)0x4084FF88u = ptr;
+    if (!ptr) {
+        return 0x101;
+    }
+    for (uint32_t i = 0; i < page_num; i++) {
+        ((uint8_t *)ptr)[i] = 0u;
+    }
+    *(volatile uint32_t *)0x4084FF84u = page_num;
+    return 0;
+}
+
+int spi_flash_common_read_status_16b_rdsr_rdsr2(void *chip, uint32_t *out_status)
+{
+    esp_flash_t *flash = (esp_flash_t *)chip;
+    uint32_t sr2;
+    int err = spi_flash_common_read_qe_sr(flash->host, 0x35u, &sr2);
+    if (err != 0) {
+        return err;
+    }
+    uint32_t sr1;
+    err = spi_flash_common_read_qe_sr(flash->host, 0x05u, &sr1);
+    if (err != 0) {
+        return err;
+    }
+    *out_status = ((sr2 << 8) & 0xFFFFu) | (sr1 & 0xFFu);
+    return 0;
+}
+
+int spi_flash_chip_generic_yield(esp_flash_t *chip)
+{
+    const esp_flash_os_t *os = (const esp_flash_os_t *)chip->driver;
+    if (!os->get_io_mode) {
+        return 0;
+    }
+    uint32_t status;
+    int err = os->get_io_mode(chip->os_func, &status);
+    if (err != 0) {
+        return 0;
+    }
+    if ((status & 1u) && os->set_io_mode) {
+        uint32_t dummy;
+        return os->set_io_mode(chip->os_func, (uint32_t)(uintptr_t)&dummy);
+    }
+    return 0;
+}
+
+int esp_flash_chip_driver_initialized(const esp_flash_t *chip)
+{
+    return *(const uint32_t *)&chip->pad[0] != 0u;
+}
+
+void memspi_host_set_max_read_len(uint8_t max_len)
+{
+    *(volatile uint8_t *)0x4084FF70u = max_len;
 }

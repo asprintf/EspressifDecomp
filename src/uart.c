@@ -168,3 +168,41 @@ void uart_rx_intr_handler(void *arg)
 {
     uart_serial_rx_isr_handler(arg);
 }
+
+void *GetUartDevice(void)
+{
+    return (void *)0x4084FEE4u;
+}
+
+void uartAttach(void *rx_fn)
+{
+    uart_serial_param_attach(rx_fn, 0u);
+}
+
+typedef struct {
+    uint32_t pad[2];
+    uint32_t baud_rate;
+} uart_dev_info_t;
+
+int UartConnectProc(const uart_dev_info_t *dev, uint32_t *out_zero, uint32_t *out_baud)
+{
+    *out_baud = dev->baud_rate;
+    *out_zero = 0u;
+    return 0;
+}
+
+int uart_tx_one_char2(uint8_t ch)
+{
+    uint8_t chan = *(volatile uint8_t *)G_UART_RX_CHAN_ADDR;
+    if (chan == 3u) {
+        int ret = usb_serial_device_tx_one_char(ch);
+        if (ch == '\n') {
+            usb_serial_device_tx_flush();
+        }
+        return ret;
+    }
+    if (chan <= 1u) {
+        uart_serial_tx_one_char(chan, ch);
+    }
+    return 0;
+}

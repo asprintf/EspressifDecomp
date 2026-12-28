@@ -48,6 +48,25 @@ int _esp_rom_spiflash_read(uint32_t src_addr, uint32_t *dest, int32_t len);
 int esp_rom_spiflash_write_encrypted_dest(uint32_t dest, uint32_t flash_addr, const uint32_t *data,
                                           uint32_t len, uint32_t flag);
 uint32_t MMU_Get_Page_Mode(void);
+uint32_t Cache_Suspend_ICache(void);
+void Cache_Enable_ICache(uint32_t autoload);
+void SelectSpiFunction(void);
+void SPI_init(void);
+void esp_rom_spiflash_config_readmode(void);
+void SPI_WakeUp(void);
+int esp_rom_spiflash_read_statushigh(void *flashchip, uint32_t *status);
+int esp_rom_spiflash_write_status(void *flashchip, uint32_t status_value);
+int _SPIEraseArea(uint32_t start_addr, uint32_t area_len);
+int spi_flash_common_read_qe_sr(void *host, uint8_t cmd, uint32_t *out_status);
+int spi_flash_common_write_qe_sr(void *host, uint8_t cmd, uint32_t bits, uint32_t status);
+int spi_flash_common_set_io_mode(void *chip, void *wrsr_fn, void *rdsr_fn, uint32_t qe_bit);
+int spi_flash_common_write_status_16b_wrsr(void *chip, uint32_t status);
+int spi_flash_common_read_status_16b_rdsr_rdsr2(void *chip, uint32_t *out_status);
+int SPI_Common_Command(void *cmd);
+int UartDwnLdProc(void *buf, uint32_t len, uint32_t baud);
+int UartSecureDwnLdProc(void *buf, uint32_t len);
+void uart_serial_param_attach(void *rx_fn, uint32_t buf_len);
+int uart_serial_tx_one_char(uint32_t uart_no, uint8_t ch);
 
 // AES functions defined in src/ets_aes.c
 void ets_aes_enable(void);

@@ -65,7 +65,11 @@ def compile_c(tc_bin: Path, prefix: str, out_dir: Path, c_files: list[str] | Non
     out_dir.mkdir(parents=True, exist_ok=True)
     if c_files is None:
         src_dir = ROOT / "src"
-        c_files = sorted(str(p.relative_to(ROOT)) for p in src_dir.rglob("*.c")) if src_dir.is_dir() else []
+        c_files = sorted(
+            str(p.relative_to(ROOT))
+            for ext in ("*.c", "*.S")
+            for p in src_dir.rglob(ext)
+        ) if src_dir.is_dir() else []
     objs: dict[str, Path] = {}
     for rel in c_files:
         src = ROOT / rel

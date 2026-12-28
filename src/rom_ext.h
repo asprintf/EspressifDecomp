@@ -100,7 +100,7 @@ void ets_aes_enable(void);
 void ets_aes_disable(void);
 
 // SPI flash functions defined in src/spiflash.c
-int SPI_write_enable(void);
+int SPI_write_enable(void *flashchip);
 int SPI_chip_erase(void *flashchip);
 
 // Misc ROM helpers not yet reconstructed
@@ -120,6 +120,11 @@ void abort(void);
 void __assert_func(const char *file, int line, const char *func, const char *failedexpr);
 int ets_printf(const char *fmt, ...);
 size_t tlsf_size(void);
+void *tlsf_create(void *mem);
+void *tlsf_add_pool(void *tlsf, void *mem, size_t bytes);
+int recv_packet(void *p, int len);
+int spi_flash_attach(uint32_t ishspi, int legacy);
+void ROM_Boot_Cache_Init(void);
 
 #ifdef __cplusplus
 }

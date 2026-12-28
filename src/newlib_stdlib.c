@@ -90,7 +90,7 @@ int rand_r(unsigned int *seed)
     return (int)(s & RAND_MAX);
 }
 
-static char *s_strtok_r(char *s, const char *delim, char **lasts, int skip_leading_delim)
+char *__strtok_r(char *s, const char *delim, char **lasts, int skip_leading_delim)
 {
     char *spanp;
     int c;
@@ -140,33 +140,10 @@ cont:
 
 char *strsep(char **source_ptr, const char *delim)
 {
-    return s_strtok_r(*source_ptr, delim, source_ptr, 0);
+    return __strtok_r(*source_ptr, delim, source_ptr, 0);
 }
 
 char *strtok_r(char *s, const char *delim, char **lasts)
 {
-    return s_strtok_r(s, delim, lasts, 1);
-}
-
-void swapfunc(char *a, char *b, int n, int swaptype)
-{
-    if (swaptype != 2) {
-        long i = (long)((unsigned int)n / sizeof(long));
-        long *pi = (long *)a;
-        long *pj = (long *)b;
-        do {
-            long t = *pi;
-            *pi++ = *pj;
-            *pj++ = t;
-        } while (--i > 0);
-    } else {
-        long i = (long)n;
-        char *pi = a;
-        char *pj = b;
-        do {
-            char t = *pi;
-            *pi++ = *pj;
-            *pj++ = t;
-        } while (--i > 0);
-    }
+    return __strtok_r(s, delim, lasts, 1);
 }

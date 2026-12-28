@@ -252,3 +252,10 @@ void wdt_hal_set_flashboot_en(wdt_hal_context_t *hal, int enable)
         regs[18] |= MWDT_CONF_UPDATE_EN;
     }
 }
+
+void disable_default_watchdog(void)
+{
+    volatile uint32_t *reg = (volatile uint32_t *)0x600B1C00u;
+    *reg &= ~(1u << 12);
+    wdt_hal_set_flashboot_en(0, 0);
+}

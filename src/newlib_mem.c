@@ -85,44 +85,6 @@ void *memrchr(const void *src_void, int c, size_t length)
     return NULL;
 }
 
-void *memset(void *m, int c, size_t n)
-{
-    char *s = (char *)m;
-    unsigned int d = (unsigned int)(c & 0xFF);
-
-    while (UNALIGNED_ONE(s)) {
-        if (n--) {
-            *s++ = (char)c;
-        } else {
-            return m;
-        }
-    }
-
-    if (n >= LBLOCKSIZE) {
-        unsigned long *aligned_addr = (unsigned long *)s;
-        unsigned long buffer = (d << 8) | d;
-        buffer |= (buffer << 16);
-
-        while (n >= LBLOCKSIZE * 4) {
-            *aligned_addr++ = buffer;
-            *aligned_addr++ = buffer;
-            *aligned_addr++ = buffer;
-            *aligned_addr++ = buffer;
-            n -= 4 * LBLOCKSIZE;
-        }
-        while (n >= LBLOCKSIZE) {
-            *aligned_addr++ = buffer;
-            n -= LBLOCKSIZE;
-        }
-        s = (char *)aligned_addr;
-    }
-
-    while (n--) {
-        *s++ = (char)c;
-    }
-    return m;
-}
-
 void *memmove(void *dst_void, const void *src_void, size_t length)
 {
     char *dst = (char *)dst_void;

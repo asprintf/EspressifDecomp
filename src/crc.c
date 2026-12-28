@@ -30,7 +30,8 @@ uint32_t crc32_be(uint32_t crc, const uint8_t *buf, uint32_t len)
 {
     crc = ~crc;
     for (uint32_t i = 0; i != len; i++) {
-        crc = crc32_be_table[(uint8_t)((crc >> 24) ^ buf[i])] ^ (crc << 8);
+        uint8_t b = buf[i];
+        crc = crc32_be_table[(uint8_t)(b ^ (crc >> 24))] ^ (crc << 8);
     }
     return ~crc;
 }
@@ -49,7 +50,7 @@ uint16_t crc16_be(uint16_t crc, const uint8_t *buf, uint32_t len)
     crc = (uint16_t)~crc;
     for (uint32_t i = 0; i != len; i++) {
         uint8_t b = buf[i];
-        crc = (uint16_t)((crc << 8) ^ crc16_be_table[(uint8_t)((crc >> 8) ^ b)]);
+        crc = (uint16_t)(crc16_be_table[(uint8_t)(b ^ (crc >> 8))] ^ (crc << 8));
     }
     return (uint16_t)~crc;
 }

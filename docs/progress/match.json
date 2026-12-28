@@ -1133,7 +1133,7 @@
       "name": "spi_flash_hal_check_status",
       "obj_insns": 9,
       "rom_insns": 9,
-      "score": 0.2222,
+      "score": 0.8889,
       "src": "src/spi_flash_hal.c",
       "status": "diff"
     },
@@ -1409,6 +1409,14 @@
       "src": "src/ets_misc.c",
       "status": "match"
     },
+    "0x40009AEC": {
+      "name": "disable_default_watchdog",
+      "obj_insns": 11,
+      "rom_insns": 11,
+      "score": 1.0,
+      "src": "src/wdt_hal.c",
+      "status": "match"
+    },
     "0x40009B3C": {
       "name": "default_walker",
       "obj_insns": 1,
@@ -1469,6 +1477,14 @@
       "name": "tlsf_get_pool",
       "obj_insns": 2,
       "rom_insns": 2,
+      "score": 1.0,
+      "src": "src/tlsf_api.c",
+      "status": "match"
+    },
+    "0x40009DF6": {
+      "name": "tlsf_create_with_pool",
+      "obj_insns": 13,
+      "rom_insns": 13,
       "score": 1.0,
       "src": "src/tlsf_api.c",
       "status": "match"
@@ -1643,11 +1659,11 @@
     },
     "0x4000B0C8": {
       "name": "multi_heap_realloc_impl",
-      "obj_insns": 52,
+      "obj_insns": 54,
       "rom_insns": 54,
-      "score": 0.8491,
+      "score": 1.0,
       "src": "src/tlsf_api.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000B15C": {
       "name": "multi_heap_aligned_alloc_impl_offs",
@@ -1937,6 +1953,14 @@
       "src": "src/uart.c",
       "status": "diff"
     },
+    "0x4000BBDC": {
+      "name": "RcvMsg",
+      "obj_insns": 4,
+      "rom_insns": 4,
+      "score": 1.0,
+      "src": "src/uart.c",
+      "status": "match"
+    },
     "0x4000BC3A": {
       "name": "GetUartDevice",
       "obj_insns": 3,
@@ -1949,6 +1973,22 @@
       "name": "UartConnectProc",
       "obj_insns": 5,
       "rom_insns": 5,
+      "score": 1.0,
+      "src": "src/uart.c",
+      "status": "match"
+    },
+    "0x4000C294": {
+      "name": "UartSpiAttachProc",
+      "obj_insns": 9,
+      "rom_insns": 9,
+      "score": 1.0,
+      "src": "src/uart.c",
+      "status": "match"
+    },
+    "0x4000C2DE": {
+      "name": "UartSetBaudProc",
+      "obj_insns": 11,
+      "rom_insns": 11,
       "score": 1.0,
       "src": "src/uart.c",
       "status": "match"
@@ -1973,9 +2013,9 @@
       "name": "esp_rom_spi_set_address_bit_len",
       "obj_insns": 29,
       "rom_insns": 29,
-      "score": 0.8276,
+      "score": 1.0,
       "src": "src/spiflash.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000C9DC": {
       "name": "esp_rom_spi_set_rd_cmd_bit_len",
@@ -2011,11 +2051,11 @@
     },
     "0x4000CDAE": {
       "name": "SPI_WakeUp",
-      "obj_insns": 20,
+      "obj_insns": 21,
       "rom_insns": 21,
-      "score": 0.9268,
+      "score": 1.0,
       "src": "src/spiflash.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000CDE4": {
       "name": "Wait_SPI_Idle",
@@ -2067,11 +2107,11 @@
     },
     "0x4000D172": {
       "name": "SPI_write_enable",
-      "obj_insns": 10,
+      "obj_insns": 9,
       "rom_insns": 9,
-      "score": 0.9474,
+      "score": 1.0,
       "src": "src/spiflash.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000D2AC": {
       "name": "esp_rom_spiflash_wait_idle",
@@ -2083,17 +2123,17 @@
     },
     "0x4000D2D0": {
       "name": "Enable_QMode",
-      "obj_insns": 28,
+      "obj_insns": 29,
       "rom_insns": 29,
-      "score": 0.9825,
+      "score": 1.0,
       "src": "src/spiflash.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000D320": {
       "name": "Disable_QMode",
-      "obj_insns": 27,
+      "obj_insns": 28,
       "rom_insns": 28,
-      "score": 0.8727,
+      "score": 0.8929,
       "src": "src/spiflash.c",
       "status": "diff"
     },
@@ -2131,9 +2171,9 @@
     },
     "0x4000D6FC": {
       "name": "SPILock",
-      "obj_insns": 22,
+      "obj_insns": 23,
       "rom_insns": 25,
-      "score": 0.6809,
+      "score": 0.6667,
       "src": "src/spiflash.c",
       "status": "diff"
     },
@@ -2147,9 +2187,9 @@
     },
     "0x4000D7EA": {
       "name": "spi_flash_attach",
-      "obj_insns": 4,
+      "obj_insns": 3,
       "rom_insns": 4,
-      "score": 0.5,
+      "score": 0.5714,
       "src": "src/spi_flash_api.c",
       "status": "diff"
     },
@@ -2163,9 +2203,9 @@
     },
     "0x4000D8A6": {
       "name": "esp_rom_spiflash_erase_chip",
-      "obj_insns": 11,
+      "obj_insns": 12,
       "rom_insns": 12,
-      "score": 0.6087,
+      "score": 0.6667,
       "src": "src/spiflash.c",
       "status": "diff"
     },
@@ -2377,6 +2417,22 @@
       "src": "src/memspi_host.c",
       "status": "diff"
     },
+    "0x4000E28A": {
+      "name": "spiflash_start_default",
+      "obj_insns": 16,
+      "rom_insns": 16,
+      "score": 1.0,
+      "src": "src/esp_flash_os.c",
+      "status": "match"
+    },
+    "0x4000E2AE": {
+      "name": "spiflash_end_default",
+      "obj_insns": 16,
+      "rom_insns": 16,
+      "score": 1.0,
+      "src": "src/esp_flash_os.c",
+      "status": "match"
+    },
     "0x4000E320": {
       "name": "check_chip_pointer_default",
       "obj_insns": 13,
@@ -2501,9 +2557,9 @@
       "name": "esp_flash_suspend_cmd_init",
       "obj_insns": 5,
       "rom_insns": 5,
-      "score": 0.8,
+      "score": 1.0,
       "src": "src/spi_flash_api.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000ED86": {
       "name": "spi_flash_chip_gd_probe",
@@ -2565,7 +2621,7 @@
       "name": "spi_flash_chip_generic_detect_size",
       "obj_insns": 15,
       "rom_insns": 15,
-      "score": 0.8,
+      "score": 0.8667,
       "src": "src/spi_flash_api.c",
       "status": "diff"
     },
@@ -2643,11 +2699,11 @@
     },
     "0x4000F316": {
       "name": "spi_flash_chip_generic_read_reg",
-      "obj_insns": 6,
+      "obj_insns": 7,
       "rom_insns": 7,
-      "score": 0.9231,
+      "score": 1.0,
       "src": "src/spi_flash_api.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000F328": {
       "name": "spi_flash_chip_generic_yield",
@@ -2885,6 +2941,14 @@
       "name": "Cache_Address_Through_Cache",
       "obj_insns": 12,
       "rom_insns": 12,
+      "score": 1.0,
+      "src": "src/cache.c",
+      "status": "match"
+    },
+    "0x40010146": {
+      "name": "ROM_Direct_Boot_Cache_Init",
+      "obj_insns": 10,
+      "rom_insns": 10,
       "score": 1.0,
       "src": "src/cache.c",
       "status": "match"
@@ -3857,6 +3921,14 @@
       "src": "src/uart_hal.c",
       "status": "match"
     },
+    "0x40011DC4": {
+      "name": "tee_hal_config_master_mode",
+      "obj_insns": 14,
+      "rom_insns": 14,
+      "score": 1.0,
+      "src": "src/tee_hal.c",
+      "status": "match"
+    },
     "0x40017CB6": {
       "name": "abs",
       "obj_insns": 4,
@@ -3907,11 +3979,11 @@
     },
     "0x40017CE8": {
       "name": "div",
-      "obj_insns": 20,
+      "obj_insns": 15,
       "rom_insns": 15,
-      "score": 0.1714,
-      "src": "src/newlib_misc.c",
-      "status": "diff"
+      "score": 1.0,
+      "src": "src/newlib_div.c",
+      "status": "match"
     },
     "0x40017D10": {
       "name": "explicit_bzero",
@@ -3919,6 +3991,54 @@
       "rom_insns": 1,
       "score": 1.0,
       "src": "src/newlib_misc.c",
+      "status": "match"
+    },
+    "0x40017E80": {
+      "name": "_fflush_r",
+      "obj_insns": 41,
+      "rom_insns": 62,
+      "score": 0.5243,
+      "src": "src/newlib_fflush.c",
+      "status": "diff"
+    },
+    "0x40017F22": {
+      "name": "fflush",
+      "obj_insns": 14,
+      "rom_insns": 14,
+      "score": 0.7143,
+      "src": "src/newlib_fflush.c",
+      "status": "diff"
+    },
+    "0x40017F48": {
+      "name": "_fprintf_r",
+      "obj_insns": 13,
+      "rom_insns": 13,
+      "score": 1.0,
+      "src": "src/newlib_printf.c",
+      "status": "match"
+    },
+    "0x40017F62": {
+      "name": "fprintf",
+      "obj_insns": 23,
+      "rom_insns": 23,
+      "score": 1.0,
+      "src": "src/newlib_printf.c",
+      "status": "match"
+    },
+    "0x40017F92": {
+      "name": "_fwalk",
+      "obj_insns": 40,
+      "rom_insns": 40,
+      "score": 1.0,
+      "src": "src/newlib_fwalk.c",
+      "status": "match"
+    },
+    "0x40017FF4": {
+      "name": "_fwalk_reent",
+      "obj_insns": 45,
+      "rom_insns": 45,
+      "score": 1.0,
+      "src": "src/newlib_fwalk.c",
       "status": "match"
     },
     "0x40018060": {
@@ -4035,11 +4155,11 @@
     },
     "0x4001819C": {
       "name": "ldiv",
-      "obj_insns": 20,
+      "obj_insns": 15,
       "rom_insns": 15,
-      "score": 0.1714,
-      "src": "src/newlib_misc.c",
-      "status": "diff"
+      "score": 1.0,
+      "src": "src/newlib_div.c",
+      "status": "match"
     },
     "0x400182E0": {
       "name": "memccpy",
@@ -4091,19 +4211,59 @@
     },
     "0x4001848E": {
       "name": "memset",
-      "obj_insns": 52,
+      "obj_insns": 55,
       "rom_insns": 55,
-      "score": 0.0187,
-      "src": "src/newlib_mem.c",
+      "score": 0.9273,
+      "src": "src/newlib_memset.S",
       "status": "diff"
+    },
+    "0x40018C92": {
+      "name": "_printf_r",
+      "obj_insns": 26,
+      "rom_insns": 26,
+      "score": 1.0,
+      "src": "src/newlib_printf.c",
+      "status": "match"
+    },
+    "0x40018CCA": {
+      "name": "printf",
+      "obj_insns": 29,
+      "rom_insns": 29,
+      "score": 1.0,
+      "src": "src/newlib_printf.c",
+      "status": "match"
     },
     "0x40018D0A": {
       "name": "swapfunc",
-      "obj_insns": 22,
+      "obj_insns": 23,
       "rom_insns": 23,
-      "score": 0.4889,
-      "src": "src/newlib_stdlib.c",
-      "status": "diff"
+      "score": 1.0,
+      "src": "src/newlib_qsort.c",
+      "status": "match"
+    },
+    "0x40018DA6": {
+      "name": "qsort",
+      "obj_insns": 256,
+      "rom_insns": 256,
+      "score": 1.0,
+      "src": "src/newlib_qsort.c",
+      "status": "match"
+    },
+    "0x4001904E": {
+      "name": "srand",
+      "obj_insns": 43,
+      "rom_insns": 43,
+      "score": 1.0,
+      "src": "src/newlib_rand.c",
+      "status": "match"
+    },
+    "0x400190C4": {
+      "name": "rand",
+      "obj_insns": 58,
+      "rom_insns": 58,
+      "score": 1.0,
+      "src": "src/newlib_rand.c",
+      "status": "match"
     },
     "0x4001916E": {
       "name": "rand_r",
@@ -4111,6 +4271,22 @@
       "rom_insns": 27,
       "score": 1.0,
       "src": "src/newlib_stdlib.c",
+      "status": "match"
+    },
+    "0x400191C2": {
+      "name": "setjmp",
+      "obj_insns": 16,
+      "rom_insns": 16,
+      "score": 1.0,
+      "src": "src/newlib_setjmp.S",
+      "status": "match"
+    },
+    "0x400191FA": {
+      "name": "longjmp",
+      "obj_insns": 17,
+      "rom_insns": 17,
+      "score": 1.0,
+      "src": "src/newlib_setjmp.S",
       "status": "match"
     },
     "0x40019236": {
@@ -4139,11 +4315,11 @@
     },
     "0x40019348": {
       "name": "strcmp",
-      "obj_insns": 29,
+      "obj_insns": 95,
       "rom_insns": 95,
-      "score": 0.0806,
-      "src": "src/newlib_str.c",
-      "status": "diff"
+      "score": 1.0,
+      "src": "src/newlib_strcmp.S",
+      "status": "match"
     },
     "0x40019466": {
       "name": "strcoll",
@@ -4173,17 +4349,17 @@
       "name": "strdup",
       "obj_insns": 8,
       "rom_insns": 8,
-      "score": 0.375,
-      "src": "src/newlib_str.c",
-      "status": "diff"
+      "score": 1.0,
+      "src": "src/newlib_dup.c",
+      "status": "match"
     },
     "0x40019500": {
       "name": "_strdup_r",
-      "obj_insns": 19,
+      "obj_insns": 24,
       "rom_insns": 24,
-      "score": 0.6512,
-      "src": "src/newlib_str.c",
-      "status": "diff"
+      "score": 1.0,
+      "src": "src/newlib_dup.c",
+      "status": "match"
     },
     "0x40019536": {
       "name": "strlcat",
@@ -4203,11 +4379,11 @@
     },
     "0x400195C8": {
       "name": "strlen",
-      "obj_insns": 36,
+      "obj_insns": 35,
       "rom_insns": 35,
-      "score": 0.7324,
-      "src": "src/newlib_riscv.c",
-      "status": "diff"
+      "score": 1.0,
+      "src": "src/newlib_strlen.c",
+      "status": "match"
     },
     "0x40019630": {
       "name": "strlwr",
@@ -4251,19 +4427,19 @@
     },
     "0x40019736": {
       "name": "strndup",
-      "obj_insns": 10,
+      "obj_insns": 12,
       "rom_insns": 12,
-      "score": 0.3636,
-      "src": "src/newlib_str.c",
-      "status": "diff"
+      "score": 1.0,
+      "src": "src/newlib_dup.c",
+      "status": "match"
     },
     "0x40019750": {
       "name": "_strndup_r",
-      "obj_insns": 22,
+      "obj_insns": 31,
       "rom_insns": 31,
-      "score": 0.566,
-      "src": "src/newlib_str.c",
-      "status": "diff"
+      "score": 1.0,
+      "src": "src/newlib_dup.c",
+      "status": "match"
     },
     "0x4001979E": {
       "name": "strnlen",
@@ -4285,9 +4461,9 @@
       "name": "strsep",
       "obj_insns": 4,
       "rom_insns": 4,
-      "score": 0.75,
+      "score": 1.0,
       "src": "src/newlib_stdlib.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x400197F0": {
       "name": "strspn",
@@ -4309,9 +4485,57 @@
       "name": "strtok_r",
       "obj_insns": 2,
       "rom_insns": 2,
-      "score": 0.5,
+      "score": 1.0,
       "src": "src/newlib_stdlib.c",
-      "status": "diff"
+      "status": "match"
+    },
+    "0x400199E8": {
+      "name": "_strtol_r",
+      "obj_insns": 1,
+      "rom_insns": 1,
+      "score": 1.0,
+      "src": "src/newlib_strtol.c",
+      "status": "match"
+    },
+    "0x400199EA": {
+      "name": "strtol_l",
+      "obj_insns": 15,
+      "rom_insns": 15,
+      "score": 1.0,
+      "src": "src/newlib_strtol.c",
+      "status": "match"
+    },
+    "0x40019A0A": {
+      "name": "strtol",
+      "obj_insns": 15,
+      "rom_insns": 15,
+      "score": 1.0,
+      "src": "src/newlib_strtol.c",
+      "status": "match"
+    },
+    "0x40019B46": {
+      "name": "_strtoul_r",
+      "obj_insns": 1,
+      "rom_insns": 1,
+      "score": 1.0,
+      "src": "src/newlib_strtol.c",
+      "status": "match"
+    },
+    "0x40019B48": {
+      "name": "strtoul_l",
+      "obj_insns": 15,
+      "rom_insns": 15,
+      "score": 1.0,
+      "src": "src/newlib_strtol.c",
+      "status": "match"
+    },
+    "0x40019B68": {
+      "name": "strtoul",
+      "obj_insns": 15,
+      "rom_insns": 15,
+      "score": 1.0,
+      "src": "src/newlib_strtol.c",
+      "status": "match"
     },
     "0x40019B88": {
       "name": "strupr",
@@ -4325,9 +4549,9 @@
       "name": "sbrk",
       "obj_insns": 8,
       "rom_insns": 8,
-      "score": 0.375,
-      "src": "src/newlib_str.c",
-      "status": "diff"
+      "score": 1.0,
+      "src": "src/newlib_dup.c",
+      "status": "match"
     },
     "0x40019BC8": {
       "name": "toascii",
@@ -4339,19 +4563,19 @@
     },
     "0x40019BCE": {
       "name": "tolower",
-      "obj_insns": 10,
+      "obj_insns": 9,
       "rom_insns": 9,
-      "score": 0.8421,
+      "score": 1.0,
       "src": "src/newlib_ctype.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x40019BEA": {
       "name": "toupper",
-      "obj_insns": 10,
+      "obj_insns": 9,
       "rom_insns": 9,
-      "score": 0.8421,
+      "score": 1.0,
       "src": "src/newlib_ctype.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x40019C98": {
       "name": "utoa",
@@ -4362,7 +4586,7 @@
       "status": "diff"
     }
   },
-  "matched": 374,
+  "matched": 421,
   "target": "esp32h2",
-  "total": 546
+  "total": 574
 }

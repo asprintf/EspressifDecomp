@@ -113,13 +113,14 @@ void uart_div_modify(uint32_t uart_no, uint32_t div)
 int uart_tx_one_char3(uint8_t ch)
 {
     int ret = usb_serial_device_print_is_enabled();
-    if (ret) {
+    if (ret != 0) {
         ret = usb_serial_device_tx_one_char(ch);
         if (ch == '\n') {
             usb_serial_device_tx_flush();
         }
+        return ret;
     }
-    return ret;
+    return 0;
 }
 
 void uart_tx_flush(uint32_t uart_no)
@@ -250,5 +251,36 @@ void uart_buff_switch(uint8_t uart_no)
 int SendMsg(const uint8_t *p, int len)
 {
     send_packet(p, len);
+    return 0;
+}
+
+int RcvMsg(uint8_t *p, int len)
+{
+    return recv_packet(p, len) == 0;
+}
+
+typedef struct {
+    uint32_t pad[2];
+    uint32_t param0;
+    uint32_t param1;
+} uart_cmd_info_t;
+
+int UartSpiAttachProc(const uart_cmd_info_t *dev, uint32_t *out_zero)
+{
+    spi_flash_attach(dev->param0, dev->param1 != 0u);
+    *out_zero = 0u;
+    return 0;
+}
+
+int UartSetBaudProc(const uart_cmd_info_t *dev, uint32_t *out_zero, uint32_t *out_baud)
+{
+    uint32_t flag = dev->param1 & 0xFFu;
+    uint32_t baud = dev->param0;
+    if (flag != 0u) {
+        *out_baud = baud;
+    } else {
+        *out_baud = 512000000u / baud;
+    }
+    *out_zero = 0u;
     return 0;
 }

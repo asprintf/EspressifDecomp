@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-/* CFLAGS: -O2 */
+/* CFLAGS: -Os */
 
 #include <stdint.h>
 #include "rom_ext.h"

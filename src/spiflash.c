@@ -57,7 +57,7 @@ void SPI_WakeUp(void)
     uint32_t val = REG_READ(SPI0_CTRL1_REG) & ~0x00000FFCu;
     REG_WRITE(SPI0_CTRL1_REG, val | 0x000007FCu);
     REG_CLR_BIT(SPI0_MISC_REG, 1u << 3);
-    REG_CLR_BIT(SPI0_CTRL_REG, 0x00007FFFu);
+    REG_CLR_BIT(SPI0_CTRL_REG, 0x00008000u);
     REG_WRITE(SPI0_CMD_REG, 1u << 20);
     while (REG_READ(SPI0_CMD_REG) != 0u) {
     }
@@ -86,13 +86,13 @@ int esp_rom_spiflash_read_statushigh(void *flashchip, uint32_t *status)
     return ret;
 }
 
-int SPI_write_enable(void)
+int SPI_write_enable(void *flashchip)
 {
     rom_spi_flash_cb_t *cb = *(rom_spi_flash_cb_t *volatile *)G_ROM_SPI_FLASH_CB_ADDR;
     if (cb->write_enable_cb) {
         return cb->write_enable_cb();
     }
-    return _SPI_write_enable(0);
+    return _SPI_write_enable(flashchip);
 }
 
 void esp_rom_spiflash_wait_idle(void)
@@ -117,7 +117,7 @@ int esp_rom_spiflash_unlock(void)
 int esp_rom_spiflash_erase_chip(void)
 {
     rom_spiflash_chip_t *chip = *(rom_spiflash_chip_t *volatile *)G_ROM_FLASHCHIP_ADDR;
-    if (SPI_write_enable() != 0) {
+    if (SPI_write_enable(chip) != 0) {
         return 1;
     }
     return SPI_chip_erase(chip) != 0;
@@ -232,7 +232,7 @@ int SPILock(rom_spiflash_chip_t *flashchip)
         return 1;
     }
     REG_SET_BIT(SPI0_CTRL_REG, (1u << 22));
-    if (SPI_write_enable() != 0) {
+    if (SPI_write_enable(flashchip) != 0) {
         return 1;
     }
     return esp_rom_spiflash_write_status(flashchip, status) != 0;
@@ -270,13 +270,12 @@ void esp_rom_spi_flash_send_resume(void)
     }
 }
 
-void esp_rom_spi_set_address_bit_len(uint8_t spi_num, uint8_t addr_bits)
+void esp_rom_spi_set_address_bit_len(uint8_t spi_num, int addr_bits)
 {
     uint32_t base = (0x60002u + spi_num) << 12;
-    uint32_t addr_32 = (addr_bits == 32u) ? 2u : 0u;
-    REG_WRITE(base + 0x3Cu, (REG_READ(base + 0x3Cu) & ~2u) | addr_32);
-    REG_WRITE(base + 0x18u, (REG_READ(base + 0x18u) & ~(1u << 30)) | ((addr_bits > 0u) ? (1u << 30) : 0u));
-    REG_WRITE(base + 0x1Cu, (REG_READ(base + 0x1Cu) & ~0xFC000000u) | (((uint32_t)(addr_bits - 1u)) << 26));
+    REG_WRITE(base + 0x3Cu, (REG_READ(base + 0x3Cu) & ~2u) | ((addr_bits == 32) ? 2u : 0u));
+    REG_WRITE(base + 0x18u, (REG_READ(base + 0x18u) & ~(1u << 30)) | ((addr_bits > 0) ? (1u << 30) : 0u));
+    REG_WRITE(base + 0x1Cu, (REG_READ(base + 0x1Cu) & ~0xFC000000u) | (((uint32_t)(addr_bits - 1)) << 26));
 }
 
 int esp_rom_spiflash_config_clk(uint8_t freqdiv, uint8_t spi)
@@ -482,7 +481,7 @@ int Enable_QMode(void *flashchip)
         return 0;
     }
     REG_SET_BIT(0x60003008u, 0x00400000u);
-    if (SPI_write_enable() != 0) {
+    if (SPI_write_enable(flashchip) != 0) {
         return 1;
     }
     uint32_t status;
@@ -500,7 +499,7 @@ int Disable_QMode(void *flashchip)
         return 0;
     }
     REG_SET_BIT(0x60003008u, 0x00400000u);
-    if (SPI_write_enable() != 0) {
+    if (SPI_write_enable(flashchip) != 0) {
         return 1;
     }
     uint32_t status;

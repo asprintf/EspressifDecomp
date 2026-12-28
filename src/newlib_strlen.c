@@ -1,0 +1,51 @@
+/*
+ * SPDX-FileCopyrightText: 2026 EspressifDecomp contributors
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+/* CFLAGS: -Os */
+
+#include <stddef.h>
+#include <stdint.h>
+
+#define DETECTNULL(X) (((((X) & 0x7f7f7f7fUL) + 0x7f7f7f7fUL) | (X) | 0x7f7f7f7fUL) != 0xffffffffUL)
+
+size_t strlen(const char *str)
+{
+    const char *start = str;
+
+    if (__builtin_expect((uintptr_t)str & (sizeof(long) - 1), 0)) {
+        do {
+            char ch = *str;
+            str++;
+            if (!ch) {
+                return (size_t)(str - start - 1);
+            }
+        } while ((uintptr_t)str & (sizeof(long) - 1));
+    }
+
+    unsigned long *ls = (unsigned long *)str;
+    unsigned long w;
+    do {
+        w = *ls++;
+    } while (!DETECTNULL(w));
+    asm volatile("" : "+r"(ls));
+
+    str = (const char *)ls;
+    size_t ret = (size_t)(str - start);
+    size_t sl = sizeof(long);
+
+    char c0 = str[0 - sl];
+    char c1 = str[1 - sl];
+    char c2 = str[2 - sl];
+    if (c0 == 0) {
+        return ret + 0 - sl;
+    }
+    if (c1 == 0) {
+        return ret + 1 - sl;
+    }
+    if (c2 == 0) {
+        return ret + 2 - sl;
+    }
+    return ret + 3 - sl;
+}

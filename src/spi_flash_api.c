@@ -16,17 +16,18 @@ typedef struct {
 
 typedef struct {
     void *host;
-    uint8_t pad[4];
     const void *driver;
     void *os_func;
-    uint32_t chip_id;
-    uint16_t pad2;
+    void *os_func_data;
+    uint32_t read_mode;
+    uint32_t size;
+    uint16_t chip_id_lo;
     uint16_t chip_mfg;
 } esp_flash_t;
 
 typedef struct {
     uint8_t pad[24];
-    int (*read_reg)(void *host, uint32_t reg, uint32_t *out_val);
+    int (*read_reg)(void *host, uint32_t *out_val);
 } spi_flash_host_driver_t;
 
 typedef struct {
@@ -60,9 +61,9 @@ const void *spi_flash_guard_get(void)
     return *(const void *volatile *)G_ROM_SPI_FLASH_GUARD_ADDR;
 }
 
-int spi_flash_attach(uint32_t ishspi)
+int spi_flash_attach(uint32_t ishspi, int legacy)
 {
-    return spi_flash_attach_impl(ishspi, 1u);
+    return spi_flash_attach_impl(ishspi, (uint32_t)legacy);
 }
 
 uint32_t spi_flash_cache_enabled(void)
@@ -77,8 +78,9 @@ void spi_flash_enable_cache(void)
 
 int spi_flash_chip_generic_read_reg(esp_flash_t *chip, uint32_t reg, uint32_t *out_val)
 {
+    (void)reg;
     spi_flash_host_inst_t *host = (spi_flash_host_inst_t *)chip->host;
-    return host->driver->read_reg(host, reg, out_val);
+    return host->driver->read_reg(host, out_val);
 }
 
 int spi_flash_common_read_status_8b_rdsr2(void *chip, uint32_t *out_status)
@@ -103,11 +105,7 @@ int spi_flash_common_write_status_16b_wrsr(void *chip, uint32_t status)
 
 uint32_t spi_flash_chip_generic_get_caps(const esp_flash_t *chip)
 {
-    uint32_t caps = 4u;
-    if (chip->chip_mfg == 0xCDu) {
-        caps = 5u;
-    }
-    return caps;
+    return (chip->chip_mfg == 0xCDu) | 4u;
 }
 
 void spi_flash_mmap_os_func_set(const void *funcs, void *arg)
@@ -178,7 +176,7 @@ int spi_flash_chip_gd_probe(esp_flash_t *chip, uint32_t flash_id)
 
 int spi_flash_chip_generic_detect_size(esp_flash_t *chip, uint32_t *size)
 {
-    uint32_t id = chip->chip_id;
+    uint32_t id = *(const uint32_t *)&chip->chip_id_lo;
     uint32_t low = id & 0xFFFFu;
     if (low == 0u || low == 0xFFFFu) {
         *size = 0u;
@@ -222,25 +220,25 @@ int spi_flash_common_read_status_16b_rdsr_rdsr2(void *chip, uint32_t *out_status
 
 int spi_flash_chip_generic_yield(esp_flash_t *chip)
 {
-    const esp_flash_os_t *os = (const esp_flash_os_t *)chip->driver;
+    const esp_flash_os_t *os = (const esp_flash_os_t *)chip->os_func;
     if (!os->get_io_mode) {
         return 0;
     }
     uint32_t status;
-    int err = os->get_io_mode(chip->os_func, &status);
+    int err = os->get_io_mode(chip->os_func_data, &status);
     if (err != 0) {
         return 0;
     }
     if ((status & 1u) && os->set_io_mode) {
         uint32_t dummy;
-        return os->set_io_mode(chip->os_func, (uint32_t)(uintptr_t)&dummy);
+        return os->set_io_mode(chip->os_func_data, (uint32_t)(uintptr_t)&dummy);
     }
     return 0;
 }
 
 int esp_flash_chip_driver_initialized(const esp_flash_t *chip)
 {
-    return *(const uint32_t *)&chip->pad[0] != 0u;
+    return chip->driver != 0;
 }
 
 void memspi_host_set_max_read_len(uint8_t max_len)

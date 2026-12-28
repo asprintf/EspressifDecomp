@@ -27,6 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build
 
 DEF = re.compile(r"^(?!extern\b)[A-Za-z_][^;{}()\n:]*?\b(\w+)\s*\([^;{}/]*\)\s*\{", re.M)
+ASM_DEF = re.compile(r"^\s*\.type\s+(\w+)\s*,\s*@function", re.M)
 INSN_RE = re.compile(r"^\s*([0-9a-f]+):\s+([0-9a-f]+)\s+(\S+)(?:\s+(.*?))?\s*$")
 RELOC_RE = re.compile(r"^\s*([0-9a-f]+):\s+(R_RISCV_\S+)\s+(\S+)")
 HEX_ADDR_RE = re.compile(r"\b([0-9a-f]{7,8})\s*(?:<[^>]+>)?")
@@ -148,7 +149,8 @@ def load_funcs() -> dict[int, int]:
 
 def c_functions(path: Path, name_addrs: dict[str, int]) -> list[tuple[str, int]]:
     text = path.read_text(errors="replace")
-    return [(m.group(1), name_addrs[m.group(1)]) for m in DEF.finditer(text) if m.group(1) in name_addrs]
+    pat = ASM_DEF if path.suffix == ".S" else DEF
+    return [(m.group(1), name_addrs[m.group(1)]) for m in pat.finditer(text) if m.group(1) in name_addrs]
 
 
 def parse_objdump_section(
@@ -165,6 +167,12 @@ def parse_objdump_section(
         capture_output=True,
         text=True,
     )
+    if res.returncode != 0 or not INSN_RE.search(res.stdout):
+        res = subprocess.run(
+            [str(objdump), "-dr", "-M", "no-aliases,numeric", f"--disassemble={func_name}", str(obj)],
+            capture_output=True,
+            text=True,
+        )
     if res.returncode != 0 or sec not in res.stdout:
         res = subprocess.run(
             [str(objdump), "-dr", "-M", "no-aliases,numeric", str(obj)],
@@ -230,9 +238,17 @@ def parse_objdump_section(
                 if nmnem == "jalr":
                     skip_next = True
                     rd = nops.split(",")[0].strip()
-                    tokens.append(("jal", f"{rd},sym:{_canon_save_restore(sym)}"))
+                    if sym == func_name:
+                        tokens.append(("jal", f"{rd},local#0"))
+                    else:
+                        tokens.append(("jal", f"{rd},sym:{_canon_save_restore(sym)}"))
                     continue
             if mnem in JUMP_MNEMS or "CALL" in _rtype:
+                if sym == func_name and mnem == "jal":
+                    rd = ops_nocomment.split(",")[0].strip()
+                    if rd.startswith("x"):
+                        tokens.append((mnem, f"{rd},local#0"))
+                        continue
                 if sym.startswith(".L"):
                     m_t = re.search(r"([0-9a-f]+)\s*(?:<[^>]+>)?$", ops_nocomment)
                     if m_t:
@@ -385,8 +401,9 @@ def parse_rom_slice(
             mnem = "jal"
             if not ops.startswith("x1,"):
                 ops = "x1," + ops
-        elif mnem == "c.j":
-            pass
+        elif mnem == "c.j" and ops.startswith("sym:"):
+            mnem = "jal"
+            ops = "x0," + ops
         tokens.append((mnem, ops.replace(" ", "")))
     return tokens
 

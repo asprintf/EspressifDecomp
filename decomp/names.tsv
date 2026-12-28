@@ -560,6 +560,8 @@ addr	name	evidence
 0x40010E92	spi_slave_download	wokwisym
 0x40011084	_isatty_r	wokwisym+esp-idf-ld
 0x400110AA	esp_rom_newlib_init_common_mutexes	wokwisym+esp-idf-ld
+0x40011124	__retarget_lock_acquire_recursive	verified
+0x40011176	__retarget_lock_release_recursive	verified
 0x4001118C	pthread_setcancelstate	wokwisym
 0x40011190	abort	wokwisym
 0x400111A4	_malloc_r	wokwisym
@@ -592,6 +594,7 @@ addr	name	evidence
 0x4001141E	calloc	wokwisym
 0x40011442	_printf_float	wokwisym
 0x40011458	_scanf_float	wokwisym
+0x4001146E	__sinit	verified
 0x40011484	_cleanup_r	wokwisym
 0x4001149A	intr_handler_set	wokwisym+esp-idf-ld
 0x400114AE	_global_interrupt_handler	wokwisym
@@ -648,6 +651,7 @@ addr	name	evidence
 0x40017CE0	bzero	wokwisym+esp-idf-ld
 0x40017CE8	div	wokwisym+esp-idf-ld
 0x40017D10	explicit_bzero	wokwisym
+0x40017D14	__sflush_r	verified
 0x40017E80	_fflush_r	wokwisym+esp-idf-ld
 0x40017F22	fflush	wokwisym+esp-idf-ld
 0x40017F48	_fprintf_r	wokwisym+esp-idf-ld
@@ -715,6 +719,7 @@ addr	name	evidence
 0x400197E8	strsep	wokwisym+esp-idf-ld
 0x400197F0	strspn	wokwisym+esp-idf-ld
 0x40019812	strstr	wokwisym+esp-idf-ld
+0x40019848	__strtok_r	verified
 0x400198A4	strtok_r	wokwisym+esp-idf-ld
 0x400198A8	_strtol_l.isra.0	wokwisym
 0x400199E8	_strtol_r	wokwisym

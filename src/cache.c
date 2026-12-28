@@ -110,10 +110,11 @@ void Cache_Enable_ICache_Autoload(void)
 uint32_t Cache_Suspend_ICache_Autoload(void)
 {
     uint32_t enabled = REG_READ(CACHE_L1_AUTOLOAD_CTRL_REG) & 1u;
-    if (enabled) {
-        REG_CLR_BIT(CACHE_L1_AUTOLOAD_CTRL_REG, 1u);
-        while (!(REG_READ(CACHE_L1_AUTOLOAD_CTRL_REG) & 2u)) {
-        }
+    if (!enabled) {
+        return 0u;
+    }
+    REG_CLR_BIT(CACHE_L1_AUTOLOAD_CTRL_REG, 1u);
+    while (!(REG_READ(CACHE_L1_AUTOLOAD_CTRL_REG) & 2u)) {
     }
     return enabled;
 }
@@ -228,7 +229,8 @@ void Cache_Lock_ICache_Items(uint32_t addr, uint32_t items)
 {
     REG_WRITE(CACHE_L1_SYNC_ADDR_REG, addr);
     REG_WRITE(CACHE_L1_SYNC_MAP_REG, 63u);
-    REG_WRITE(CACHE_L1_SYNC_SIZE_REG, (items & 0xFFFFu) | (REG_READ(CACHE_L1_SYNC_SIZE_REG) & 0xFFFF0000u));
+    uint32_t reg = REG_READ(CACHE_L1_SYNC_SIZE_REG) & 0xFFFF0000u;
+    REG_WRITE(CACHE_L1_SYNC_SIZE_REG, reg | (items & 0xFFFFu));
     REG_SET_BIT(CACHE_L1_SYNC_CTRL_REG, 1u);
     while (!(REG_READ(CACHE_L1_SYNC_CTRL_REG) & 4u)) {
     }
@@ -238,7 +240,8 @@ void Cache_Unlock_ICache_Items(uint32_t addr, uint32_t items)
 {
     REG_WRITE(CACHE_L1_SYNC_ADDR_REG, addr);
     REG_WRITE(CACHE_L1_SYNC_MAP_REG, 63u);
-    REG_WRITE(CACHE_L1_SYNC_SIZE_REG, (items & 0xFFFFu) | (REG_READ(CACHE_L1_SYNC_SIZE_REG) & 0xFFFF0000u));
+    uint32_t reg = REG_READ(CACHE_L1_SYNC_SIZE_REG) & 0xFFFF0000u;
+    REG_WRITE(CACHE_L1_SYNC_SIZE_REG, reg | (items & 0xFFFFu));
     REG_SET_BIT(CACHE_L1_SYNC_CTRL_REG, 2u);
     while (!(REG_READ(CACHE_L1_SYNC_CTRL_REG) & 4u)) {
     }
@@ -476,4 +479,11 @@ void Cache_Travel_Tag_Memory(cache_mode_t *mode, uint32_t tag_addr, void (*cb)(c
     desc.tag_offset = line_size * line + off;
     cb(&desc);
     Cache_Enable_ICache(autoload);
+}
+
+void ROM_Direct_Boot_Cache_Init(void)
+{
+    ROM_Boot_Cache_Init();
+    REG_CLR_BIT(0x600C8004u, 2u);
+    REG_CLR_BIT(0x600C8004u, 1u);
 }

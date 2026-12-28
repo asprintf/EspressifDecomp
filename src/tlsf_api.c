@@ -145,7 +145,8 @@ void tlsf_walk_pool(void *pool, tlsf_walker_t walker, void *user)
     while (block && (block->size & ~(size_t)3u) != 0u) {
         void *ptr = (uint8_t *)block + 8u;
         walker(ptr, block->size & ~(size_t)3u, !(block->size & 1u), user);
-        block = (block_header_t *)((uint8_t *)ptr + (block->size & ~(size_t)3u) - 4u);
+        uint32_t next_off = block->size & ~(size_t)3u;
+        block = (block_header_t *)((uint8_t *)ptr + next_off - 4u);
     }
 }
 
@@ -307,7 +308,7 @@ block_header_t *multi_heap_get_next_block(const heap_t *heap, const block_header
         __assert_func("multi_heap.c", 133, "multi_heap_get_next_block", "heap != NULL");
     }
     assert_valid_block(heap, block);
-    block_header_t *next = (block_header_t *)((uint8_t *)block + 4u + (block->size & ~3u));
+    block_header_t *next = (block_header_t *)((uint8_t *)block + (block->size & ~3u) + 4u);
     if ((next->size & ~3u) == 0u) {
         return NULL;
     }
@@ -357,12 +358,12 @@ void *multi_heap_realloc_impl(heap_t *heap, void *p, size_t size)
     }
     assert_valid_block(heap, (const block_header_t *)((const uint8_t *)p - 8u));
     multi_heap_internal_lock(heap);
-    const heap_impl_table_t *tbl = *(const heap_impl_table_t *volatile *)G_HEAP_IMPL_TABLE_ADDR;
-    size_t old_size = tbl->get_allocated_size(p);
-    void *result = tbl->realloc(heap->heap_data, p, size);
+    const heap_impl_table_t *const volatile *tbl_p = (const heap_impl_table_t *const volatile *)G_HEAP_IMPL_TABLE_ADDR;
+    size_t old_size = (*tbl_p)->get_allocated_size(p);
+    void *result = (*tbl_p)->realloc(heap->heap_data, p, size);
     if (result) {
         heap->free_bytes += old_size;
-        heap->free_bytes -= tbl->get_allocated_size(result);
+        heap->free_bytes -= (*tbl_p)->get_allocated_size(result);
         if (heap->free_bytes < heap->minimum_free_bytes) {
             heap->minimum_free_bytes = heap->free_bytes;
         }
@@ -436,4 +437,11 @@ void multi_heap_get_info_impl(heap_t *heap, multi_heap_info_t *info)
         info->largest_free_block &= -(int32_t)step;
     }
     multi_heap_internal_unlock(heap);
+}
+
+void *tlsf_create_with_pool(void *mem, size_t bytes)
+{
+    void *tlsf = tlsf_create(mem);
+    tlsf_add_pool(tlsf, (uint8_t *)mem + tlsf_size(), bytes - tlsf_size());
+    return tlsf;
 }

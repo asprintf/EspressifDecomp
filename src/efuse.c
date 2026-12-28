@@ -79,7 +79,7 @@ bool ets_efuse_force_send_resume(void)
 bool ets_efuse_security_download_modes_enabled(void)
 {
     if ((EFUSE.rd_repeat_data3 >> 5) & 1u) {
-        return !(EFUSE.rd_repeat_data3 & 1u);
+        return (EFUSE.rd_repeat_data3 & 1u) ^ 1u;
     }
     return false;
 }
@@ -96,7 +96,7 @@ bool ets_efuse_secure_boot_aggressive_revoke_enabled(void)
 
 bool ets_efuse_secure_boot_fast_wake_enabled(void)
 {
-    return !((EFUSE.rd_repeat_data3 >> 25) & 1u);
+    return ((EFUSE.rd_repeat_data3 >> 25) & 1u) ^ 1u;
 }
 
 bool ets_efuse_cache_encryption_enabled(void)

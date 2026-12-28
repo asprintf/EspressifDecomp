@@ -154,32 +154,6 @@ char *strstr(const char *hs, const char *ne)
     return NULL;
 }
 
-#define UNALIGNED_STR(X, Y) (((long)(X) & (sizeof(long) - 1)) | ((long)(Y) & (sizeof(long) - 1)))
-#define DETECTNULL(X)       (((X) - 0x01010101u) & ~(X) & 0x80808080u)
-
-int strcmp(const char *s1, const char *s2)
-{
-    if (!UNALIGNED_STR(s1, s2)) {
-        unsigned long *a1 = (unsigned long *)s1;
-        unsigned long *a2 = (unsigned long *)s2;
-        while (*a1 == *a2) {
-            if (DETECTNULL(*a1)) {
-                return 0;
-            }
-            a1++;
-            a2++;
-        }
-        s1 = (char *)a1;
-        s2 = (char *)a2;
-    }
-
-    while (*s1 != '\0' && *s1 == *s2) {
-        s1++;
-        s2++;
-    }
-    return (*(const unsigned char *)s1) - (*(const unsigned char *)s2);
-}
-
 size_t strlcpy(char *dst, const char *src, size_t siz)
 {
     char *d = dst;
@@ -245,47 +219,4 @@ int strncasecmp(const char *s1, const char *s2, size_t n)
         }
     }
     return d;
-}
-
-char *_strdup_r(struct _reent *reent_ptr, const char *str)
-{
-    size_t len = strlen(str) + 1;
-    char *copy = (char *)_malloc_r(reent_ptr, len);
-    if (copy) {
-        memcpy(copy, str, len);
-    }
-    return copy;
-}
-
-char *strdup(const char *str)
-{
-    return _strdup_r(__getreent(), str);
-}
-
-char *_strndup_r(struct _reent *reent_ptr, const char *str, size_t n)
-{
-    const char *ptr = str;
-    size_t len;
-    char *copy;
-
-    while (n-- > 0 && *ptr) {
-        ptr++;
-    }
-    len = (size_t)(ptr - str);
-    copy = (char *)_malloc_r(reent_ptr, len + 1);
-    if (copy) {
-        memcpy(copy, str, len);
-        copy[len] = '\0';
-    }
-    return copy;
-}
-
-char *strndup(const char *str, size_t n)
-{
-    return _strndup_r(__getreent(), str, n);
-}
-
-void *sbrk(ptrdiff_t incr)
-{
-    return _sbrk_r(__getreent(), incr);
 }

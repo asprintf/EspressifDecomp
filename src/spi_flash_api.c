@@ -247,3 +247,19 @@ void memspi_host_set_max_read_len(uint8_t max_len)
 {
     *(volatile uint8_t *)0x4084FF70u = max_len;
 }
+
+int esp_flash_read_chip_id(esp_flash_t *chip, uint32_t *out_id)
+{
+    return read_id_core(chip, out_id, 1);
+}
+
+typedef struct {
+    uint8_t pad[108];
+    int (*suspend_cmd_conf)(esp_flash_t *chip);
+} esp_flash_chip_drv_t;
+
+int esp_flash_suspend_cmd_init(esp_flash_t *chip)
+{
+    const esp_flash_chip_drv_t *drv = (const esp_flash_chip_drv_t *)chip->driver;
+    return drv->suspend_cmd_conf(chip);
+}

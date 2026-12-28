@@ -93,3 +93,28 @@ void spi_flash_hal_suspend(spi_flash_host_inst_t *host)
 {
     host->spi[39] |= 2u;
 }
+
+void spi_flash_hal_erase_block(spi_flash_host_inst_t *host, uint32_t start_address)
+{
+    volatile uint32_t *spi = host->spi;
+    spi[7] = (spi[7] & ~0xFC000000u) | 0x5C000000u;
+    spi[6] |= 0x40000000u;
+    spi[1] = start_address & 0x00FFFFFFu;
+    spi[0] = 0x00820000u;
+    if (!(host->flags & 1u)) {
+        host->driver->sus_res_cb(1u);
+    }
+}
+
+void spi_flash_hal_erase_sector(spi_flash_host_inst_t *host, uint32_t start_address)
+{
+    volatile uint32_t *spi = host->spi;
+    spi[7] = (spi[7] & ~0xFC000000u) | 0x5C000000u;
+    spi[6] |= 0x40000000u;
+    spi[1] = start_address & 0x00FFFFFFu;
+    spi[2] = 0u;
+    spi[0] = 0x01020000u;
+    if (!(host->flags & 1u)) {
+        host->driver->sus_res_cb(1u);
+    }
+}

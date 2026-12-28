@@ -1041,6 +1041,22 @@
       "src": "src/spi_flash_hal.c",
       "status": "diff"
     },
+    "0x40008FA8": {
+      "name": "spi_flash_hal_erase_sector",
+      "obj_insns": 29,
+      "rom_insns": 29,
+      "score": 0.4483,
+      "src": "src/spi_flash_hal.c",
+      "status": "diff"
+    },
+    "0x40008FF2": {
+      "name": "spi_flash_hal_erase_block",
+      "obj_insns": 28,
+      "rom_insns": 28,
+      "score": 0.4286,
+      "src": "src/spi_flash_hal.c",
+      "status": "diff"
+    },
     "0x40009098": {
       "name": "spi_flash_hal_set_write_protect",
       "obj_insns": 14,
@@ -1105,12 +1121,228 @@
       "src": "src/ets_misc.c",
       "status": "match"
     },
+    "0x4000941E": {
+      "name": "systimer_hal_get_time",
+      "obj_insns": 5,
+      "rom_insns": 5,
+      "score": 1.0,
+      "src": "src/ets_misc.c",
+      "status": "match"
+    },
+    "0x40009590": {
+      "name": "systimer_hal_enable_alarm_int",
+      "obj_insns": 7,
+      "rom_insns": 7,
+      "score": 1.0,
+      "src": "src/ets_misc.c",
+      "status": "match"
+    },
     "0x400095A0": {
       "name": "systimer_hal_on_apb_freq_update",
       "obj_insns": 1,
       "rom_insns": 1,
       "score": 1.0,
       "src": "src/ets_misc.c",
+      "status": "match"
+    },
+    "0x40009ADC": {
+      "name": "wdt_hal_is_enabled",
+      "obj_insns": 8,
+      "rom_insns": 8,
+      "score": 1.0,
+      "src": "src/ets_misc.c",
+      "status": "match"
+    },
+    "0x40009B3C": {
+      "name": "default_walker",
+      "obj_insns": 1,
+      "rom_insns": 1,
+      "score": 1.0,
+      "src": "src/tlsf_api.c",
+      "status": "match"
+    },
+    "0x40009B3E": {
+      "name": "tlsf_walk_pool",
+      "obj_insns": 23,
+      "rom_insns": 23,
+      "score": 0.8696,
+      "src": "src/tlsf_api.c",
+      "status": "diff"
+    },
+    "0x40009B7C": {
+      "name": "tlsf_block_size",
+      "obj_insns": 6,
+      "rom_insns": 6,
+      "score": 1.0,
+      "src": "src/tlsf_api.c",
+      "status": "match"
+    },
+    "0x40009BAA": {
+      "name": "tlsf_block_size_min",
+      "obj_insns": 2,
+      "rom_insns": 2,
+      "score": 1.0,
+      "src": "src/tlsf_api.c",
+      "status": "match"
+    },
+    "0x40009BAE": {
+      "name": "tlsf_block_size_max",
+      "obj_insns": 2,
+      "rom_insns": 2,
+      "score": 1.0,
+      "src": "src/tlsf_api.c",
+      "status": "match"
+    },
+    "0x40009BB4": {
+      "name": "tlsf_pool_overhead",
+      "obj_insns": 2,
+      "rom_insns": 2,
+      "score": 1.0,
+      "src": "src/tlsf_api.c",
+      "status": "match"
+    },
+    "0x40009BB8": {
+      "name": "tlsf_create",
+      "obj_insns": 22,
+      "rom_insns": 22,
+      "score": 1.0,
+      "src": "src/tlsf_api.c",
+      "status": "match"
+    },
+    "0x40009BF6": {
+      "name": "tlsf_get_pool",
+      "obj_insns": 2,
+      "rom_insns": 2,
+      "score": 1.0,
+      "src": "src/tlsf_api.c",
+      "status": "match"
+    },
+    "0x4000A6E8": {
+      "name": "tlsf_memalign",
+      "obj_insns": 4,
+      "rom_insns": 4,
+      "score": 1.0,
+      "src": "src/tlsf_api.c",
+      "status": "match"
+    },
+    "0x4000AE10": {
+      "name": "tlsf_alloc_overhead",
+      "obj_insns": 2,
+      "rom_insns": 2,
+      "score": 1.0,
+      "src": "src/tlsf_api.c",
+      "status": "match"
+    },
+    "0x4000AE14": {
+      "name": "tlsf_poison_fill_pfunc_set",
+      "obj_insns": 3,
+      "rom_insns": 3,
+      "score": 1.0,
+      "src": "src/tlsf_api.c",
+      "status": "match"
+    },
+    "0x4000AE1E": {
+      "name": "tlsf_poison_check_pfunc_set",
+      "obj_insns": 3,
+      "rom_insns": 3,
+      "score": 1.0,
+      "src": "src/tlsf_api.c",
+      "status": "match"
+    },
+    "0x4000AE28": {
+      "name": "tlsf_size",
+      "obj_insns": 2,
+      "rom_insns": 2,
+      "score": 1.0,
+      "src": "src/tlsf_api.c",
+      "status": "match"
+    },
+    "0x4000AE2E": {
+      "name": "tlsf_align_size",
+      "obj_insns": 2,
+      "rom_insns": 2,
+      "score": 1.0,
+      "src": "src/tlsf_api.c",
+      "status": "match"
+    },
+    "0x4000AEC2": {
+      "name": "multi_heap_get_block_address_impl",
+      "obj_insns": 2,
+      "rom_insns": 2,
+      "score": 1.0,
+      "src": "src/tlsf_api.c",
+      "status": "match"
+    },
+    "0x4000AEC6": {
+      "name": "multi_heap_get_allocated_size_impl",
+      "obj_insns": 7,
+      "rom_insns": 7,
+      "score": 1.0,
+      "src": "src/tlsf_api.c",
+      "status": "match"
+    },
+    "0x4000AF50": {
+      "name": "multi_heap_set_lock",
+      "obj_insns": 2,
+      "rom_insns": 2,
+      "score": 1.0,
+      "src": "src/tlsf_api.c",
+      "status": "match"
+    },
+    "0x4000AF54": {
+      "name": "multi_heap_os_funcs_init",
+      "obj_insns": 3,
+      "rom_insns": 3,
+      "score": 1.0,
+      "src": "src/tlsf_api.c",
+      "status": "match"
+    },
+    "0x4000AF5E": {
+      "name": "multi_heap_internal_lock",
+      "obj_insns": 10,
+      "rom_insns": 10,
+      "score": 1.0,
+      "src": "src/tlsf_api.c",
+      "status": "match"
+    },
+    "0x4000AF7A": {
+      "name": "multi_heap_internal_unlock",
+      "obj_insns": 10,
+      "rom_insns": 10,
+      "score": 1.0,
+      "src": "src/tlsf_api.c",
+      "status": "match"
+    },
+    "0x4000B010": {
+      "name": "multi_heap_is_free",
+      "obj_insns": 3,
+      "rom_insns": 3,
+      "score": 1.0,
+      "src": "src/tlsf_api.c",
+      "status": "match"
+    },
+    "0x4000B1D2": {
+      "name": "multi_heap_aligned_alloc_impl",
+      "obj_insns": 4,
+      "rom_insns": 4,
+      "score": 1.0,
+      "src": "src/tlsf_api.c",
+      "status": "match"
+    },
+    "0x4000B2A0": {
+      "name": "multi_heap_free_size_impl",
+      "obj_insns": 5,
+      "rom_insns": 5,
+      "score": 1.0,
+      "src": "src/tlsf_api.c",
+      "status": "match"
+    },
+    "0x4000B2AA": {
+      "name": "multi_heap_minimum_free_size_impl",
+      "obj_insns": 5,
+      "rom_insns": 5,
+      "score": 1.0,
+      "src": "src/tlsf_api.c",
       "status": "match"
     },
     "0x4000B3B4": {
@@ -1320,6 +1552,30 @@
       "score": 1.0,
       "src": "src/uart.c",
       "status": "match"
+    },
+    "0x4000B9CA": {
+      "name": "SendMsg",
+      "obj_insns": 4,
+      "rom_insns": 4,
+      "score": 1.0,
+      "src": "src/uart.c",
+      "status": "match"
+    },
+    "0x4000B9D8": {
+      "name": "uart_rx_readbuff",
+      "obj_insns": 28,
+      "rom_insns": 27,
+      "score": 0.8,
+      "src": "src/uart.c",
+      "status": "diff"
+    },
+    "0x4000BA24": {
+      "name": "uart_buff_switch",
+      "obj_insns": 21,
+      "rom_insns": 22,
+      "score": 0.6977,
+      "src": "src/uart.c",
+      "status": "diff"
     },
     "0x4000BC3A": {
       "name": "GetUartDevice",
@@ -1592,6 +1848,22 @@
       "score": 1.0,
       "src": "src/spi_flash_api.c",
       "status": "match"
+    },
+    "0x4000E436": {
+      "name": "esp_flash_read_chip_id",
+      "obj_insns": 4,
+      "rom_insns": 4,
+      "score": 1.0,
+      "src": "src/spi_flash_api.c",
+      "status": "match"
+    },
+    "0x4000ED78": {
+      "name": "esp_flash_suspend_cmd_init",
+      "obj_insns": 5,
+      "rom_insns": 5,
+      "score": 0.8,
+      "src": "src/spi_flash_api.c",
+      "status": "diff"
     },
     "0x4000ED86": {
       "name": "spi_flash_chip_gd_probe",
@@ -2472,9 +2744,73 @@
       "score": 1.0,
       "src": "src/uart_hal.c",
       "status": "match"
+    },
+    "0x40017CB6": {
+      "name": "abs",
+      "obj_insns": 4,
+      "rom_insns": 4,
+      "score": 1.0,
+      "src": "src/newlib_misc.c",
+      "status": "match"
+    },
+    "0x40017CC0": {
+      "name": "atoi",
+      "obj_insns": 3,
+      "rom_insns": 3,
+      "score": 1.0,
+      "src": "src/newlib_misc.c",
+      "status": "match"
+    },
+    "0x40017CD0": {
+      "name": "atol",
+      "obj_insns": 3,
+      "rom_insns": 3,
+      "score": 1.0,
+      "src": "src/newlib_misc.c",
+      "status": "match"
+    },
+    "0x40017CE0": {
+      "name": "bzero",
+      "obj_insns": 3,
+      "rom_insns": 3,
+      "score": 1.0,
+      "src": "src/newlib_misc.c",
+      "status": "match"
+    },
+    "0x40018084": {
+      "name": "isascii",
+      "obj_insns": 2,
+      "rom_insns": 2,
+      "score": 1.0,
+      "src": "src/newlib_misc.c",
+      "status": "match"
+    },
+    "0x40018192": {
+      "name": "labs",
+      "obj_insns": 4,
+      "rom_insns": 4,
+      "score": 1.0,
+      "src": "src/newlib_misc.c",
+      "status": "match"
+    },
+    "0x40019466": {
+      "name": "strcoll",
+      "obj_insns": 1,
+      "rom_insns": 1,
+      "score": 1.0,
+      "src": "src/newlib_misc.c",
+      "status": "match"
+    },
+    "0x40019BC8": {
+      "name": "toascii",
+      "obj_insns": 2,
+      "rom_insns": 2,
+      "score": 1.0,
+      "src": "src/newlib_misc.c",
+      "status": "match"
     }
   },
-  "matched": 226,
+  "matched": 262,
   "target": "esp32h2",
-  "total": 310
+  "total": 352
 }

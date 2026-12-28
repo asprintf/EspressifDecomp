@@ -96,20 +96,43 @@ void systimer_hal_on_apb_freq_update(void *hal, uint32_t apb_ticks_per_us)
 }
 
 typedef struct {
-    void *dev;
-    void *us_to_ticks;
-    void *ticks_to_us;
+    volatile uint32_t *dev;
+    uint64_t (*us_to_ticks)(uint64_t ticks);
+    uint64_t (*ticks_to_us)(uint64_t us);
 } systimer_hal_context_t;
 
 typedef struct {
-    void *us_to_ticks;
-    void *ticks_to_us;
+    uint64_t (*us_to_ticks)(uint64_t ticks);
+    uint64_t (*ticks_to_us)(uint64_t us);
 } systimer_tick_rate_ops_t;
 
 void systimer_hal_set_tick_rate_ops(systimer_hal_context_t *hal, const systimer_tick_rate_ops_t *ops)
 {
     hal->us_to_ticks = ops->us_to_ticks;
     hal->ticks_to_us = ops->ticks_to_us;
+}
+
+uint64_t systimer_hal_get_time(systimer_hal_context_t *hal, uint32_t counter_id)
+{
+    return hal->us_to_ticks(systimer_hal_get_counter_value(hal, counter_id));
+}
+
+void systimer_hal_enable_alarm_int(systimer_hal_context_t *hal, uint32_t alarm_id)
+{
+    hal->dev[25] |= (1u << alarm_id);
+}
+
+typedef struct {
+    uint32_t inst;
+    volatile uint32_t *regs;
+} wdt_hal_context_t;
+
+bool wdt_hal_is_enabled(const wdt_hal_context_t *hal)
+{
+    if (hal->inst == 0u) {
+        return (hal->regs[0] >> 31) != 0u;
+    }
+    return (hal->regs[18] >> 31) != 0u;
 }
 
 void fatal_handlers_attach(void)

@@ -206,3 +206,49 @@ int uart_tx_one_char2(uint8_t ch)
     }
     return 0;
 }
+
+typedef struct {
+    uint8_t *buf;
+    uint8_t *write_pos;
+    uint8_t *read_pos;
+} uart_rcv_msg_buff_t;
+
+int uart_rx_readbuff(uart_rcv_msg_buff_t *p_rcv_buff, uint8_t *p_data)
+{
+    uint8_t chan = *(volatile uint8_t *)G_UART_RX_CHAN_ADDR;
+    if (chan == 3u) {
+        return usb_serial_device_rx_one_char(p_data);
+    }
+    if (p_rcv_buff->write_pos == p_rcv_buff->read_pos) {
+        return 1;
+    }
+    *p_data = *p_rcv_buff->read_pos;
+    uint8_t *next = p_rcv_buff->read_pos + 1;
+    p_rcv_buff->read_pos = next;
+    if (next == p_rcv_buff->buf + 0x800u) {
+        p_rcv_buff->read_pos = p_rcv_buff->buf;
+    }
+    return 0;
+}
+
+void uart_buff_switch(uint8_t uart_no)
+{
+    if (uart_no > 1u) {
+        uart_serial_rx_intr_disable(0u);
+    }
+    uint8_t ch;
+    while (uart_rx_readbuff((uart_rcv_msg_buff_t *)0x4084FF00u, &ch) == 0) {
+    }
+    uint8_t *dev = (uint8_t *)0x4084FEE4u;
+    *(uint32_t *)(dev + 44) = 0u;
+    dev[24] = uart_no;
+    if (uart_no <= 1u) {
+        uart_serial_rx_intr_enable(uart_no);
+    }
+}
+
+int SendMsg(const uint8_t *p, int len)
+{
+    send_packet(p, len);
+    return 0;
+}

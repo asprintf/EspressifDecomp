@@ -67,6 +67,13 @@ int UartDwnLdProc(void *buf, uint32_t len, uint32_t baud);
 int UartSecureDwnLdProc(void *buf, uint32_t len);
 void uart_serial_param_attach(void *rx_fn, uint32_t buf_len);
 int uart_serial_tx_one_char(uint32_t uart_no, uint8_t ch);
+void uart_serial_rx_intr_disable(uint32_t uart_no);
+void uart_serial_rx_intr_enable(uint32_t uart_no);
+void *tlsf_memalign_offs(void *tlsf, size_t align, size_t bytes, size_t offset);
+void *multi_heap_aligned_alloc_impl_offs(void *heap, size_t alignment, size_t size, size_t offset);
+void send_packet(const uint8_t *p, int len);
+int read_id_core(void *chip, uint32_t *out_id, int is_chip_id);
+uint64_t systimer_hal_get_counter_value(void *hal, uint32_t counter_id);
 
 // AES functions defined in src/ets_aes.c
 void ets_aes_enable(void);

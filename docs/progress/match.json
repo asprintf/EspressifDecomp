@@ -187,9 +187,9 @@
     },
     "0x4000207A": {
       "name": "hmac_start",
-      "obj_insns": 23,
+      "obj_insns": 28,
       "rom_insns": 26,
-      "score": 0.6531,
+      "score": 0.8148,
       "src": "src/ets_hmac.c",
       "status": "diff"
     },
@@ -405,9 +405,9 @@
       "name": "ets_mgf1_sha256",
       "obj_insns": 41,
       "rom_insns": 41,
-      "score": 0.9512,
+      "score": 1.0,
       "src": "src/ets_rsa_pss.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x40002EA8": {
       "name": "ets_emsa_pss_verify",
@@ -901,6 +901,14 @@
       "name": "tdefl_compress_mem_to_mem",
       "obj_insns": 2,
       "rom_insns": 2,
+      "score": 1.0,
+      "src": "src/third_party/miniz.c",
+      "status": "match"
+    },
+    "0x40008544": {
+      "name": "tdefl_write_image_to_png_file_in_memory_ex",
+      "obj_insns": 3,
+      "rom_insns": 3,
       "score": 1.0,
       "src": "src/third_party/miniz.c",
       "status": "match"
@@ -3509,17 +3517,17 @@
       "name": "Cache_Lock_ICache_Items",
       "obj_insns": 19,
       "rom_insns": 19,
-      "score": 0.8421,
+      "score": 1.0,
       "src": "src/cache.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x400102B6": {
       "name": "Cache_Unlock_ICache_Items",
       "obj_insns": 19,
       "rom_insns": 19,
-      "score": 0.8421,
+      "score": 1.0,
       "src": "src/cache.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x400102F2": {
       "name": "Cache_Freeze_ICache_Enable",
@@ -3881,6 +3889,14 @@
       "src": "src/spi_slave_rom.c",
       "status": "match"
     },
+    "0x40011084": {
+      "name": "_isatty_r",
+      "obj_insns": 15,
+      "rom_insns": 15,
+      "score": 0.7333,
+      "src": "src/newlib_isatty.c",
+      "status": "diff"
+    },
     "0x400110AA": {
       "name": "esp_rom_newlib_init_common_mutexes",
       "obj_insns": 6,
@@ -4142,6 +4158,14 @@
       "obj_insns": 7,
       "rom_insns": 7,
       "score": 0.5714,
+      "src": "src/esprv_intc.c",
+      "status": "diff"
+    },
+    "0x400114AE": {
+      "name": "_global_interrupt_handler",
+      "obj_insns": 11,
+      "rom_insns": 11,
+      "score": 0.7273,
       "src": "src/esprv_intc.c",
       "status": "diff"
     },
@@ -5162,7 +5186,7 @@
       "status": "diff"
     }
   },
-  "matched": 440,
+  "matched": 444,
   "target": "esp32h2",
-  "total": 646
+  "total": 649
 }

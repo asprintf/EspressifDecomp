@@ -228,8 +228,7 @@ void Cache_Lock_ICache_Items(uint32_t addr, uint32_t items)
 {
     REG_WRITE(CACHE_L1_SYNC_ADDR_REG, addr);
     REG_WRITE(CACHE_L1_SYNC_MAP_REG, 63u);
-    uint32_t reg = REG_READ(CACHE_L1_SYNC_SIZE_REG) & 0xFFFF0000u;
-    REG_WRITE(CACHE_L1_SYNC_SIZE_REG, reg | (items & 0xFFFFu));
+    REG_WRITE(CACHE_L1_SYNC_SIZE_REG, (REG_READ(CACHE_L1_SYNC_SIZE_REG) & ~0xFFFFu) | (items & 0xFFFFu));
     REG_SET_BIT(CACHE_L1_SYNC_CTRL_REG, 1u);
     while (!(REG_READ(CACHE_L1_SYNC_CTRL_REG) & 4u)) {
     }
@@ -239,8 +238,7 @@ void Cache_Unlock_ICache_Items(uint32_t addr, uint32_t items)
 {
     REG_WRITE(CACHE_L1_SYNC_ADDR_REG, addr);
     REG_WRITE(CACHE_L1_SYNC_MAP_REG, 63u);
-    uint32_t reg = REG_READ(CACHE_L1_SYNC_SIZE_REG) & 0xFFFF0000u;
-    REG_WRITE(CACHE_L1_SYNC_SIZE_REG, reg | (items & 0xFFFFu));
+    REG_WRITE(CACHE_L1_SYNC_SIZE_REG, (REG_READ(CACHE_L1_SYNC_SIZE_REG) & ~0xFFFFu) | (items & 0xFFFFu));
     REG_SET_BIT(CACHE_L1_SYNC_CTRL_REG, 2u);
     while (!(REG_READ(CACHE_L1_SYNC_CTRL_REG) & 4u)) {
     }

@@ -59,3 +59,11 @@ void esprv_intc_int_set_threshold(int threshold)
 {
     REG_WRITE(INTC_INT_THRESH_REG, (uint32_t)threshold);
 }
+
+void _global_interrupt_handler(int mcause)
+{
+    intr_handler_item_t *entry = &((intr_handler_item_t *)G_INTR_HANDLER_TBL)[mcause];
+    if (entry->handler != 0) {
+        entry->handler(entry->arg);
+    }
+}

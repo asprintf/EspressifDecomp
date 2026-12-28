@@ -23,12 +23,12 @@ void ets_mgf1_sha256(const uint8_t *mgf_seed, uint32_t seed_len, uint32_t mask_l
         ets_sha_update(ctx, &counter, 4u, 0);
         ets_sha_finish(ctx, digest);
         uint32_t chunk = mask_len - out_len;
-        uint8_t *dst = mask + out_len;
-        if (chunk > 32u) {
+        uint8_t *dst = out_len + mask;
+        if (32u < chunk) {
             chunk = 32u;
         }
-        memcpy(dst, digest, chunk);
         out_len += 32u;
+        memcpy(dst, digest, chunk);
         ((uint8_t *)&counter)[3]++;
     }
     ets_sha_disable();

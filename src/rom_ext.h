@@ -51,9 +51,9 @@ int esp_rom_spiflash_write_encrypted_dest(uint32_t dest, uint32_t flash_addr, co
 uint32_t MMU_Get_Page_Mode(void);
 uint32_t Cache_Suspend_ICache(void);
 void Cache_Enable_ICache(uint32_t autoload);
-void SelectSpiFunction(void);
+void SelectSpiFunction(int spi_num);
 void SPI_init(void);
-void esp_rom_spiflash_config_readmode(void);
+int esp_rom_spiflash_config_readmode(uint32_t mode, int disable_qmode);
 void SPI_WakeUp(void);
 int esp_rom_spiflash_read_statushigh(void *flashchip, uint32_t *status);
 int esp_rom_spiflash_write_status(void *flashchip, uint32_t status_value);
@@ -137,6 +137,20 @@ int esp_rom_spiflash_config_param(uint32_t device_id, uint32_t chip_size, uint32
                                   uint32_t page_size, uint32_t status_mask);
 void tlsf_walk_pool(void *pool, void (*walker)(void *ptr, size_t size, int used, void *user), void *user);
 void lldesc_setup(void *desc, uint32_t len, void *buf, int is_rx);
+void ets_write_char(char c);
+int ets_vprintf(void (*putc)(char), const char *fmt, void *ap);
+void spi_cache_mode_switch(uint32_t mode);
+int UartConnCheck(uint32_t ch);
+bool ets_efuse_usb_download_mode_disabled(uint32_t mode);
+bool ets_spi_download_disabled(void);
+bool spi_slave_rom_check_conn(void);
+void ets_hmac_enable(void);
+int ets_hmac_calculate_downstream(uint32_t key_block, uint32_t purpose);
+void ets_efuse_clear_program_registers(void);
+bool ets_efuse_program(uint32_t block);
+bool ets_efuse_secure_boot_enabled(void);
+bool ets_efuse_secure_boot_aggressive_revoke_enabled(void);
+uint32_t ets_efuse_get_key_purpose(uint32_t block);
 
 #ifdef __cplusplus
 }

@@ -105,3 +105,38 @@ int spi_slave_rom_txdma_load(volatile uint32_t *spi, void *buf, uint32_t len)
     spi[12] |= 0x10000000u;
     return 0;
 }
+
+typedef struct lldesc_s {
+    volatile uint32_t size : 12;
+    volatile uint32_t length : 12;
+    volatile uint32_t offset : 5;
+    volatile uint32_t sosf : 1;
+    volatile uint32_t eof : 1;
+    volatile uint32_t owner : 1;
+    uint32_t buf;
+    struct lldesc_s *empty;
+} lldesc_t;
+
+void lldesc_setup(void *desc_ptr, uint32_t len, void *buf_ptr, int is_rx)
+{
+    lldesc_t *dmadesc = (lldesc_t *)desc_ptr;
+    uint8_t *buf = (uint8_t *)buf_ptr;
+    lldesc_t *prev = dmadesc;
+    while (len != 0u) {
+        uint32_t chunk = (len > 4092u) ? 4092u : len;
+        uint32_t size = is_rx ? ((chunk + 3u) & 0xFFCu) : (chunk & 0xFFFu);
+        dmadesc->size = size;
+        dmadesc->length = size;
+        dmadesc->buf = (uint32_t)(uintptr_t)buf;
+        dmadesc->eof = 0;
+        dmadesc->sosf = 0;
+        dmadesc->owner = 1;
+        prev = dmadesc;
+        dmadesc->empty = dmadesc + 1;
+        dmadesc++;
+        len -= chunk;
+        buf += chunk;
+    }
+    prev->empty = 0;
+    prev->eof = 1;
+}

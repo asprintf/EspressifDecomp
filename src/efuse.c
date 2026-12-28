@@ -7,6 +7,7 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+#include <string.h>
 #include "rom_ext.h"
 #include "rom_regs.h"
 
@@ -253,4 +254,39 @@ uint8_t *ets_efuse_get_mac(uint8_t *mac)
     mac[7] = (uint8_t)(r1 >> 16);
     mac[6] = (uint8_t)(r1 >> 24);
     return mac;
+}
+
+int ets_jtag_enable_temporarily(const uint8_t *hmac_key, uint32_t key_block)
+{
+    ets_hmac_enable();
+    int ret = ets_hmac_calculate_downstream(key_block, 6u);
+    if (ret != 0) {
+        return ret;
+    }
+    REG_SET_BIT(0x6008D0F8u, 1u);
+    for (int i = 28; i >= 0; i -= 4) {
+        uint32_t word;
+        memcpy(&word, hmac_key + i, 4u);
+        REG_WRITE(0x6008D0FCu, __builtin_bswap32(word));
+    }
+    return 0;
+}
+
+int ets_secure_boot_revoke_public_key_digest(int index)
+{
+    ets_efuse_clear_program_registers();
+    switch (index) {
+    case 0:
+        REG_SET_BIT(0x600B0808u, 0x00200000u);
+        break;
+    case 1:
+        REG_SET_BIT(0x600B0808u, 0x00400000u);
+        break;
+    case 2:
+        REG_SET_BIT(0x600B0808u, 0x00800000u);
+        break;
+    default:
+        return index;
+    }
+    return ets_efuse_program(0u);
 }

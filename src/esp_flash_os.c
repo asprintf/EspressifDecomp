@@ -79,3 +79,96 @@ int flash_end_flush_cache(flash_chip_t *chip, int err, int force_flush, uint32_t
     }
     return (*os_p)->end(chip) ? err : err;
 }
+
+typedef struct {
+    void *host;
+    const struct flash_chip_drv *chip_drv;
+    const void *os_func;
+    void *os_func_data;
+    uint32_t read_mode;
+    uint32_t size;
+    uint32_t chip_id;
+} detect_chip_t;
+
+struct flash_chip_drv {
+    const char *name;
+    const void *timeout;
+    int (*probe)(detect_chip_t *chip, uint32_t flash_id);
+};
+
+int detect_spi_flash_chip(detect_chip_t *chip, const struct flash_chip_drv *const *drivers)
+{
+    const flash_os_func_t *const volatile *os_p = (const flash_os_func_t *const volatile *)0x4084FFE4u;
+    uint32_t chip_id = chip->chip_id;
+    int err = 0;
+
+    while (err == 0) {
+        const struct flash_chip_drv *drv = *drivers;
+        if (!drv) {
+            return chip->chip_drv ? 0 : 0x105;
+        }
+        if (chip->chip_drv) {
+            return 0;
+        }
+        chip->chip_drv = drv;
+        err = (*os_p)->start(chip);
+        if (err != 0) {
+            return err;
+        }
+        if (drv->probe(chip, chip_id) != 0) {
+            chip->chip_drv = 0;
+        }
+        err = (*os_p)->end(chip);
+        drivers++;
+    }
+    return err;
+}
+
+typedef struct {
+    uint8_t pad[8];
+    int (*read_id)(void *host, uint32_t *out_id);
+} read_id_host_drv_t;
+
+typedef struct {
+    const read_id_host_drv_t *driver;
+} read_id_host_t;
+
+typedef struct {
+    uint8_t pad[96];
+    int (*read_id)(void *chip, uint32_t *out_id);
+} read_id_chip_drv_t;
+
+typedef struct {
+    read_id_host_t *host;
+    const read_id_chip_drv_t *chip_drv;
+} read_id_chip_t;
+
+int read_id_core(void *chip_ptr, uint32_t *out_id, int is_chip_id)
+{
+    read_id_chip_t *chip = (read_id_chip_t *)chip_ptr;
+    int verify = is_chip_id;
+    const flash_os_func_t *const volatile *os_p = (const flash_os_func_t *const volatile *)0x4084FFE4u;
+    int err = (*os_p)->start(chip);
+    if (err != 0) {
+        return err;
+    }
+    int (*fn)(void *, uint32_t *);
+    void *arg;
+    if (chip->chip_drv && chip->chip_drv->read_id) {
+        arg = chip;
+        fn = chip->chip_drv->read_id;
+    } else {
+        arg = chip->host;
+        fn = chip->host->driver->read_id;
+    }
+    err = fn(arg, out_id);
+    if (verify && err == 0) {
+        uint32_t id2;
+        err = fn(arg, &id2);
+        if (err == 0 && *out_id != id2) {
+            err = 0x6003;
+        }
+    }
+    int end_err = (*os_p)->end(chip);
+    return end_err ? end_err : err;
+}

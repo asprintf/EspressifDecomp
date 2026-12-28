@@ -5,6 +5,7 @@
  */
 /* CFLAGS: -Os -msave-restore */
 
+#include <stdarg.h>
 #include <stdint.h>
 #include "rom_ext.h"
 #include "rom_regs.h"
@@ -75,4 +76,24 @@ void ets_set_printf_channel(uint8_t ch)
 uint32_t ets_get_printf_channel(void)
 {
     return *(const uint8_t *)G_PRINTF_CHANNEL_ADDR;
+}
+
+int ets_printf(const char *fmt, ...)
+{
+    if (*(const uint32_t *)G_PUTC1_ADDR == 0u && *(const uint32_t *)G_PUTC2_ADDR == 0u) {
+        return 0;
+    }
+    va_list ap;
+    va_start(ap, fmt);
+    void (*lock)(void) = *(void (*volatile *)(void))G_LOCK_FN_ADDR;
+    if (lock) {
+        lock();
+    }
+    int ret = ets_vprintf(ets_write_char, fmt, ap);
+    void (*unlock)(void) = *(void (*volatile *)(void))G_UNLOCK_FN_ADDR;
+    if (unlock) {
+        unlock();
+    }
+    va_end(ap);
+    return ret;
 }

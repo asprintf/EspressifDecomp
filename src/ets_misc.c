@@ -8,6 +8,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <string.h>
+#include "ets_intr.h"
 #include "rom_ext.h"
 #include "rom_regs.h"
 
@@ -116,6 +117,42 @@ void systimer_hal_set_tick_rate_ops(systimer_hal_context_t *hal, const systimer_
 uint64_t systimer_hal_get_time(systimer_hal_context_t *hal, uint32_t counter_id)
 {
     return hal->us_to_ticks(systimer_hal_get_counter_value(hal, counter_id));
+}
+
+void print_hash(const char *label, const uint8_t *hash)
+{
+    ets_printf("%s: ", label);
+    for (int i = 0; i < 32; i++) {
+        ets_printf("%02x", hash[i]);
+    }
+    ets_printf("\n");
+}
+
+int detect_uart_usb_spi_sdio_boot_mode(void)
+{
+    int mode = 0;
+    ets_isr_unmask(32u);
+    for (;;) {
+        mode = UartConnCheck(0u);
+        if (mode != 0) {
+            break;
+        }
+        if (ets_efuse_usb_download_mode_disabled(3u)) {
+            mode = UartConnCheck(3u);
+            if (mode != 0) {
+                break;
+            }
+        }
+        if (ets_spi_download_disabled()) {
+            continue;
+        }
+        mode = spi_slave_rom_check_conn();
+        if (mode != 0) {
+            break;
+        }
+    }
+    ets_isr_mask(32u);
+    return mode;
 }
 
 void systimer_hal_enable_alarm_int(systimer_hal_context_t *hal, uint32_t alarm_id)

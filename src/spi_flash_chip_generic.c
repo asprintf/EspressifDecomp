@@ -161,17 +161,14 @@ int spi_flash_chip_generic_erase_chip(esp_flash_chip_t *chip)
     int err = chip->chip_drv->set_chip_write_protect(chip, false);
     if (err == ESP_OK) {
         err = chip->chip_drv->wait_idle(chip, chip->chip_drv->timeout->idle_timeout);
-        if (err != ESP_OK) {
-            return err;
-        }
-    } else if (err != ESP_ERR_NOT_SUPPORTED) {
-        return err;
     }
-    chip->host->driver->erase_chip(chip->host);
-    chip->busy |= 1u;
-    err = chip->chip_drv->wait_idle(chip, chip->chip_drv->timeout->chip_erase_timeout);
-    if (err == ESP_ERR_NOT_SUPPORTED) {
-        err = chip->chip_drv->set_chip_write_protect(chip, true);
+    if (err == ESP_OK || err == ESP_ERR_NOT_SUPPORTED) {
+        chip->host->driver->erase_chip(chip->host);
+        chip->busy |= 1u;
+        err = chip->chip_drv->wait_idle(chip, chip->chip_drv->timeout->chip_erase_timeout);
+        if (err == ESP_ERR_NOT_SUPPORTED) {
+            err = chip->chip_drv->set_chip_write_protect(chip, true);
+        }
     }
     return err;
 }
@@ -181,17 +178,14 @@ int spi_flash_chip_generic_erase_sector(esp_flash_chip_t *chip, uint32_t start_a
     int err = chip->chip_drv->set_chip_write_protect(chip, false);
     if (err == ESP_OK) {
         err = chip->chip_drv->wait_idle(chip, chip->chip_drv->timeout->idle_timeout);
-        if (err != ESP_OK) {
-            return err;
-        }
-    } else if (err != ESP_ERR_NOT_SUPPORTED) {
-        return err;
     }
-    chip->host->driver->erase_sector(chip->host, start_address);
-    chip->busy |= 1u;
-    err = chip->chip_drv->wait_idle(chip, chip->chip_drv->timeout->sector_erase_timeout);
-    if (err == ESP_ERR_NOT_SUPPORTED) {
-        err = chip->chip_drv->set_chip_write_protect(chip, true);
+    if (err == ESP_OK || err == ESP_ERR_NOT_SUPPORTED) {
+        chip->host->driver->erase_sector(chip->host, start_address);
+        chip->busy |= 1u;
+        err = chip->chip_drv->wait_idle(chip, chip->chip_drv->timeout->sector_erase_timeout);
+        if (err == ESP_ERR_NOT_SUPPORTED) {
+            err = chip->chip_drv->set_chip_write_protect(chip, true);
+        }
     }
     return err;
 }
@@ -201,17 +195,14 @@ int spi_flash_chip_generic_erase_block(esp_flash_chip_t *chip, uint32_t start_ad
     int err = chip->chip_drv->set_chip_write_protect(chip, false);
     if (err == ESP_OK) {
         err = chip->chip_drv->wait_idle(chip, chip->chip_drv->timeout->idle_timeout);
-        if (err != ESP_OK) {
-            return err;
-        }
-    } else if (err != ESP_ERR_NOT_SUPPORTED) {
-        return err;
     }
-    chip->host->driver->erase_block(chip->host, start_address);
-    chip->busy |= 1u;
-    err = chip->chip_drv->wait_idle(chip, chip->chip_drv->timeout->block_erase_timeout);
-    if (err == ESP_ERR_NOT_SUPPORTED) {
-        err = chip->chip_drv->set_chip_write_protect(chip, true);
+    if (err == ESP_OK || err == ESP_ERR_NOT_SUPPORTED) {
+        chip->host->driver->erase_block(chip->host, start_address);
+        chip->busy |= 1u;
+        err = chip->chip_drv->wait_idle(chip, chip->chip_drv->timeout->block_erase_timeout);
+        if (err == ESP_ERR_NOT_SUPPORTED) {
+            err = chip->chip_drv->set_chip_write_protect(chip, true);
+        }
     }
     return err;
 }

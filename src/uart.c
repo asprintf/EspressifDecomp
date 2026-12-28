@@ -335,3 +335,110 @@ int UartGetCmdLn(uint8_t *buf)
     *state = 0u;
     return 0;
 }
+
+typedef struct {
+    uint8_t *buf;
+    uint8_t *write_pos;
+    uint8_t *read_pos;
+    uint8_t pad[4];
+    uint32_t state;
+} uart_isr_rcv_t;
+
+void uart_serial_rx_isr_handler(void *arg)
+{
+    uart_isr_rcv_t *rcv = (uart_isr_rcv_t *)arg;
+    uint32_t uart_no = *(const uint8_t *)0x4084FEFCu;
+    if (uart_hal_get_intsts_mask(uart_no, 1u) != 1u) {
+        return;
+    }
+    while (uart_hal_get_rxfifo_count(uart_no) != 0u) {
+        uint8_t c = uart_hal_read_fifo(uart_no);
+        *rcv->write_pos = c;
+        if (c == '\r') {
+            rcv->state = 2u;
+        }
+        rcv->write_pos++;
+        if (rcv->write_pos == rcv->buf + 0x800u) {
+            rcv->write_pos = rcv->buf;
+        }
+    }
+    uart_hal_clr_intsts_mask(uart_no, 1u);
+}
+
+typedef struct {
+    uint32_t baud_rate;
+    uint32_t data_bits;
+    uint32_t exist_parity;
+    uint32_t parity;
+    uint32_t stop_bits;
+    uint32_t flow_ctrl;
+    uint8_t buff_uart_no;
+    uint8_t pad[3];
+    uint32_t rcv_buff_buf;
+    uint32_t rcv_buff_write;
+    uint32_t rcv_buff_read;
+    uint8_t rxfifo_full_thrhd;
+    uint8_t pad2[3];
+    uint32_t rcv_state;
+    uint32_t tx_wait;
+    uint32_t rcv_tmp;
+} uart_device_t;
+
+void uart_serial_config(uint32_t uart_no)
+{
+    uart_device_t *dev = (uart_device_t *)0x4084FEE4u;
+    uart_div_modify(uart_no, 512000000u / dev->baud_rate);
+    uart_hal_set_parity(uart_no, dev->parity);
+    uart_hal_set_stop_bits_num(uart_no, dev->stop_bits);
+    uart_hal_set_data_bits_num(uart_no, dev->data_bits);
+    uart_hal_txfifo_rst(uart_no);
+    uart_hal_rxfifo_rst(uart_no);
+    uart_hal_set_rx_stop_err(uart_no);
+    uart_hal_set_rxfifo_trigger(uart_no, dev->rxfifo_full_thrhd);
+}
+
+void uart_serial_param_attach(void *rx_fn, uint32_t buf_len)
+{
+    (void)buf_len;
+    uint32_t buf_addr = (uint32_t)(uintptr_t)rx_fn;
+    uart_device_t *dev = (uart_device_t *)0x4084FEE4u;
+    dev->baud_rate = 115200u;
+    dev->data_bits = 3u;
+    dev->rcv_buff_buf = buf_addr;
+    dev->rcv_buff_write = buf_addr;
+    dev->rcv_buff_read = buf_addr;
+    dev->flow_ctrl = 0u;
+    dev->exist_parity = 0u;
+    dev->parity = 0u;
+    dev->stop_bits = 1u;
+    dev->rcv_state = 0u;
+    dev->rxfifo_full_thrhd = 1u;
+    dev->tx_wait = 0u;
+    dev->rcv_tmp = 0u;
+    dev->buff_uart_no = 0u;
+    ets_isr_mask(32u);
+    if (buf_addr != 0u) {
+        ets_isr_attach(5, uart_serial_rx_isr_handler, &dev->rcv_buff_buf);
+    }
+}
+
+void send_packet(const uint8_t *p, int len)
+{
+    const uint8_t *end = p + len;
+    uart_tx_one_char2(0xC0u);
+    while (p != end) {
+        uint8_t c = *p;
+        if (c == 0xC0u) {
+            uart_tx_one_char2(0xDBu);
+            uart_tx_one_char2(0xDCu);
+        } else if (c == 0xDBu) {
+            uart_tx_one_char2(0xDBu);
+            uart_tx_one_char2(0xDDu);
+        } else {
+            uart_tx_one_char2(c);
+        }
+        p++;
+    }
+    uart_tx_one_char2(0xC0u);
+    uart_tx_send_queued_data(*(const uint8_t *)0x4084FEFCu);
+}

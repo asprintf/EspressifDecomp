@@ -8,6 +8,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <string.h>
+#include "gpio.h"
 #include "rom_ext.h"
 #include "rom_regs.h"
 
@@ -241,9 +242,9 @@ int SPILock(void *flashchip)
 void spi_flash_boot_attach(uint32_t ishspi, uint32_t legacy)
 {
     (void)ishspi;
-    SelectSpiFunction();
+    SelectSpiFunction(0);
     SPI_init();
-    esp_rom_spiflash_config_readmode();
+    esp_rom_spiflash_config_readmode(0u, 0);
     if (legacy != 0u) {
         SPI_WakeUp();
     }
@@ -565,4 +566,136 @@ int _esp_rom_spiflash_erase_sector(uint32_t sector_num)
         return 1;
     }
     return SPI_sector_erase(chip, sector_num * chip->sector_size) != 0;
+}
+
+static const uint32_t s_spi_read_mode_bits[6] = {
+    0x00100000u, 0x01000000u, 0x00004000u, 0x00002000u, 0x00000000u, 0x00000000u,
+};
+
+int SPIMasterReadModeCnfig(uint32_t mode)
+{
+    void *chip = *(void *volatile *)G_ROM_FLASHCHIP_ADDR;
+    Wait_SPI_Idle(chip);
+    REG_CLR_BIT(0x60003008u, 0x01906100u);
+    REG_CLR_BIT(0x60002008u, 0x01906100u);
+    uint32_t bits = 0u;
+    if (mode <= 5u) {
+        bits = s_spi_read_mode_bits[mode];
+    }
+    REG_SET_BIT(0x60003008u, bits);
+    REG_SET_BIT(0x60002008u, bits);
+    spi_cache_mode_switch(bits);
+    return 0;
+}
+
+int esp_rom_spiflash_read_status(void *flashchip, uint32_t *status)
+{
+    uint32_t s = 1u;
+    const uint8_t *chip_bytes = *(const uint8_t *const volatile *)G_ROM_FLASHCHIP_ADDR;
+    if (chip_bytes[25] == 0u) {
+        REG_WRITE(0x60003018u, REG_READ(0x60003018u) & 0xDFFFFFFFu);
+        while ((s & 1u) != 0u) {
+            REG_WRITE(0x6000302Cu, REG_READ(0x6000302Cu) & 0xFFFF0000u);
+            REG_WRITE(SPI0_CMD_REG, 0x08000000u);
+            while (REG_READ(SPI0_CMD_REG) != 0u) {
+            }
+            s = ((const rom_spiflash_chip_t *)flashchip)->status_mask & REG_READ(0x6000302Cu);
+        }
+    } else {
+        do {
+            esp_rom_spiflash_read_user_cmd(&s, 5u);
+        } while ((s & 1u) != 0u);
+    }
+    *status = s;
+    return 0;
+}
+
+int esp_rom_spiflash_config_readmode(uint32_t mode, int disable_qmode)
+{
+    REG_CLR_BIT(0x60003008u, 0x01906100u);
+    REG_CLR_BIT(0x60002008u, 0x01906100u);
+    uint32_t bits = 0u;
+    if (mode <= 5u) {
+        bits = s_spi_read_mode_bits[mode];
+        if (mode <= 1u) {
+            Enable_QMode(*(void *volatile *)G_ROM_FLASHCHIP_ADDR);
+        } else if (disable_qmode != 0) {
+            Disable_QMode(*(void *volatile *)G_ROM_FLASHCHIP_ADDR);
+        }
+    } else if (disable_qmode != 0) {
+        Disable_QMode(*(void *volatile *)G_ROM_FLASHCHIP_ADDR);
+    }
+    REG_SET_BIT(0x60003008u, bits);
+    REG_SET_BIT(0x60002008u, bits);
+    spi_cache_mode_switch(bits);
+    return 0;
+}
+
+void SelectSpiFunction(int spi_num)
+{
+    if (spi_num != 0) {
+        return;
+    }
+    gpio_output_disable(18u);
+    gpio_pad_select_gpio(18u);
+    gpio_output_disable(17u);
+    gpio_pad_select_gpio(17u);
+    gpio_pad_pullup(19u);
+    REG_CLR_BIT(0x60090050u, 0x7000u);
+    gpio_pad_unhold(19u);
+    gpio_pad_pullup(16u);
+    REG_CLR_BIT(0x60090044u, 0x7000u);
+    gpio_pad_unhold(16u);
+    gpio_pad_input_enable(16u);
+    gpio_pad_pullup(20u);
+    REG_CLR_BIT(0x60090054u, 0x7000u);
+    gpio_pad_unhold(20u);
+    gpio_pad_input_enable(20u);
+    gpio_pad_pullup(18u);
+    gpio_pad_unhold(18u);
+    gpio_pad_pullup(17u);
+    gpio_pad_unhold(17u);
+    gpio_pad_pullup(15u);
+    REG_CLR_BIT(0x60090040u, 0x7000u);
+    gpio_pad_unhold(15u);
+}
+
+void spi_cache_mode_switch(uint32_t mode_bits)
+{
+    REG_WRITE(0x6000202Cu, REG_READ(0x6000202Cu) & 0xFF00FFFFu);
+    const uint8_t *chip_bytes = *(const uint8_t *const volatile *)G_ROM_FLASHCHIP_ADDR;
+    uint32_t dummy_len;
+    uint32_t mode_len = 0u;
+    if ((mode_bits & 0x01002000u) == 0x01002000u) {
+        REG_CLR_BIT(0x60002018u, 0x08000000u);
+        REG_SET_BIT(0x60002018u, 0x70000000u);
+        REG_WRITE(0x60002020u, (REG_READ(0x60002020u) & 0xFFFF0000u) | 0xEBu);
+        mode_len = 8u;
+        dummy_len = (uint32_t)chip_bytes[24] + 4u;
+    } else if ((mode_bits & 0x2000u) != 0u) {
+        REG_CLR_BIT(0x60002018u, 0x08000000u);
+        REG_SET_BIT(0x60002018u, 0x70000000u);
+        REG_WRITE(0x6000201Cu, (REG_READ(0x6000201Cu) & 0x03FFFFFFu) | 0x5C000000u);
+        if ((mode_bits & 0x00100000u) != 0u) {
+            REG_WRITE(0x60002020u, (REG_READ(0x60002020u) & 0xFFFF0000u) | 0x6Bu);
+            dummy_len = (uint32_t)chip_bytes[24] + 8u;
+        } else if ((mode_bits & 0x00800000u) != 0u) {
+            REG_WRITE(0x60002020u, (REG_READ(0x60002020u) & 0xFFFF0000u) | 0xBBu);
+            mode_len = 4u;
+            dummy_len = (uint32_t)chip_bytes[24] + 2u;
+        } else if ((mode_bits & 0x4000u) != 0u) {
+            REG_WRITE(0x60002020u, (REG_READ(0x60002020u) & 0xFFFF0000u) | 0x3Bu);
+            dummy_len = (uint32_t)chip_bytes[24] + 8u;
+        } else {
+            REG_WRITE(0x60002020u, (REG_READ(0x60002020u) & 0xFFFF0000u) | 0x0Bu);
+            dummy_len = (uint32_t)chip_bytes[24] + 8u;
+        }
+    } else {
+        REG_CLR_BIT(0x60002018u, 0x08000000u);
+        REG_SET_BIT(0x60002018u, 0x50000000u);
+        REG_WRITE(0x60002020u, (REG_READ(0x60002020u) & 0xFFFF0000u) | 0x03u);
+        dummy_len = chip_bytes[24];
+    }
+    esp_rom_spi_set_rd_cmd_bit_len(0u, 24u, (uint8_t)mode_len);
+    (void)dummy_len;
 }

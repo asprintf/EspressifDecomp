@@ -6,7 +6,9 @@
 /* CFLAGS: -Os -msave-restore */
 
 #include <stdint.h>
+#include <string.h>
 #include "rom_ext.h"
+#include "rom_regs.h"
 
 typedef struct {
     uint16_t cmd;
@@ -105,5 +107,50 @@ int FlashDwnLdStopReqMsgProc(const uart_dwnld_pkt_t *pkt, uint32_t *err, uart_dw
     if ((pkt->p0 & 0xFFu) == 0u) {
         *err = 0xC7u;
     }
+    return 0;
+}
+
+int GetSecurityInfoProc(const void *pkt, uint32_t *err, void *out_buf)
+{
+    (void)pkt;
+    (void)err;
+    uint32_t info[5];
+    memset(&info[1], 0, 16u);
+    info[0] = ets_efuse_secure_boot_enabled() ? 1u : 0u;
+    if (ets_efuse_secure_boot_aggressive_revoke_enabled()) {
+        info[0] |= 2u;
+    }
+    if (ets_efuse_security_download_modes_enabled()) {
+        info[0] |= 4u;
+    }
+    uint32_t d1 = REG_READ(0x600B0834u);
+    if (d1 & 0x200000u) {
+        info[0] |= 8u;
+    }
+    if (d1 & 0x400000u) {
+        info[0] |= 0x10u;
+    }
+    if (d1 & 0x800000u) {
+        info[0] |= 0x20u;
+    }
+    uint32_t d0 = REG_READ(0x600B0830u);
+    uint32_t crypt_cnt = (d0 >> 16) & 7u;
+    if (crypt_cnt == 1u || crypt_cnt == 2u || crypt_cnt == 4u || crypt_cnt == 7u) {
+        info[0] |= 0x40u;
+    }
+    if (d0 & 0x80000u) {
+        info[0] |= 0x80u;
+    }
+    if (d0 & 0x2000u) {
+        info[0] |= 0x400u;
+    }
+    uint8_t *bytes = (uint8_t *)info;
+    bytes[4] = (uint8_t)((d1 >> 18) & 7u);
+    for (uint32_t i = 0; i < 7u; i++) {
+        bytes[5 + i] = (uint8_t)ets_efuse_get_key_purpose(4u + i);
+    }
+    info[3] = 16u;
+    info[4] = 0u;
+    memcpy(out_buf, info, sizeof(info));
     return 0;
 }

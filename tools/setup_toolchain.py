@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Download and extract riscv32-esp-elf GCC 11.2.0 (esp-2022r1) into toolchain/.
+"""Download and extract riscv32-esp-elf GCC 8.4.0 (esp-2021r2-patch5) into toolchain/.
 
-Matches the ESP32-H2 ROM build era (2022-11-01).
+Exact compiler verified against ESP32-H2 ROM (29 raw libgcc.a matches, 24 raw
+newlib libc.a matches, and exact MD5Transform match).
 usage: tools/setup_toolchain.py [--url URL] [--dest DIR]
 """
 import argparse
@@ -12,7 +13,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_URL = "https://github.com/espressif/crosstool-NG/releases/download/esp-2022r1/riscv32-esp-elf-gcc11_2_0-esp-2022r1-linux-amd64.tar.xz"
+DEFAULT_URL = "https://github.com/espressif/crosstool-NG/releases/download/esp-2021r2-patch5/riscv32-esp-elf-gcc8_4_0-esp-2021r2-patch5-linux-amd64.tar.gz"
 DEFAULT_DEST = ROOT / "toolchain/riscv32-esp-elf"
 
 
@@ -30,7 +31,7 @@ def main(argv=None) -> int:
 
     dest.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=dest.parent) as td:
-        tarball = Path(td) / "toolchain.tar.xz"
+        tarball = Path(td) / "toolchain.tar.gz"
         print(f"setup_toolchain: downloading {args.url}")
         subprocess.check_call(["curl", "-fSL", "-o", str(tarball), args.url])
         print(f"setup_toolchain: extracting to {dest}")

@@ -1,0 +1,663 @@
+{
+  "bin/../lib/gcc/riscv32-esp-elf/8.4.0/rv32imc/ilp32/libgcc.a": {
+    "raw_exact": [
+      {
+        "obj": "__gcc_bcmp.o",
+        "addr": "0x40013562",
+        "size": 38
+      },
+      {
+        "obj": "_ashldi3.o",
+        "addr": "0x40011E22",
+        "size": 42
+      },
+      {
+        "obj": "_ashrdi3.o",
+        "addr": "0x40011E4C",
+        "size": 44
+      },
+      {
+        "obj": "_bswapdi2.o",
+        "addr": "0x40013462",
+        "size": 82
+      },
+      {
+        "obj": "_bswapsi2.o",
+        "addr": "0x4001343E",
+        "size": 36
+      },
+      {
+        "obj": "_cmpdi2.o",
+        "addr": "0x40011E78",
+        "size": 28
+      },
+      {
+        "obj": "_lshrdi3.o",
+        "addr": "0x40011DF8",
+        "size": 42
+      },
+      {
+        "obj": "_negdi2.o",
+        "addr": "0x40011DE6",
+        "size": 18
+      },
+      {
+        "obj": "_paritysi2.o",
+        "addr": "0x40012336",
+        "size": 36
+      },
+      {
+        "obj": "_popcountdi2.o",
+        "addr": "0x400122D8",
+        "size": 94
+      },
+      {
+        "obj": "_popcountsi2.o",
+        "addr": "0x40012296",
+        "size": 66
+      },
+      {
+        "obj": "_ucmpdi2.o",
+        "addr": "0x40011E94",
+        "size": 28
+      },
+      {
+        "obj": "eqdf2.o",
+        "addr": "0x40015296",
+        "size": 106
+      },
+      {
+        "obj": "eqsf2.o",
+        "addr": "0x400169BE",
+        "size": 86
+      },
+      {
+        "obj": "fixdfsi.o",
+        "addr": "0x40015EF6",
+        "size": 100
+      },
+      {
+        "obj": "fixsfsi.o",
+        "addr": "0x400170A8",
+        "size": 96
+      },
+      {
+        "obj": "fixunsdfsi.o",
+        "addr": "0x40015F5A",
+        "size": 92
+      },
+      {
+        "obj": "fixunssfsi.o",
+        "addr": "0x40017108",
+        "size": 84
+      },
+      {
+        "obj": "gedf2.o",
+        "addr": "0x40015300",
+        "size": 164
+      },
+      {
+        "obj": "gesf2.o",
+        "addr": "0x40016A14",
+        "size": 120
+      },
+      {
+        "obj": "ledf2.o",
+        "addr": "0x400153A4",
+        "size": 164
+      },
+      {
+        "obj": "lesf2.o",
+        "addr": "0x40016A8C",
+        "size": 120
+      },
+      {
+        "obj": "multi3.o",
+        "addr": "0x40017BEA",
+        "size": 78
+      },
+      {
+        "obj": "negsf2.o",
+        "addr": "0x40016D34",
+        "size": 24
+      },
+      {
+        "obj": "save-restore.o",
+        "addr": "0x40017B72",
+        "size": 96
+      },
+      {
+        "obj": "truncdfsf2.o",
+        "addr": "0x400177FC",
+        "size": 304
+      },
+      {
+        "obj": "trunctfdf2.o",
+        "addr": "0x4001792C",
+        "size": 582
+      },
+      {
+        "obj": "unorddf2.o",
+        "addr": "0x40015EBE",
+        "size": 56
+      },
+      {
+        "obj": "unordsf2.o",
+        "addr": "0x40017074",
+        "size": 52
+      }
+    ],
+    "token_exact": [],
+    "near": []
+  },
+  "riscv32-esp-elf/lib/rv32imc/ilp32/libc.a": {
+    "raw_exact": [
+      {
+        "obj": "lib_a-div.o",
+        "addr": "0x40017CE8",
+        "size": 40
+      },
+      {
+        "obj": "lib_a-fwalk.o",
+        "addr": "0x40017F92",
+        "size": 206
+      },
+      {
+        "obj": "lib_a-ldiv.o",
+        "addr": "0x40017CE8",
+        "size": 40
+      },
+      {
+        "obj": "lib_a-memccpy.o",
+        "addr": "0x400182E0",
+        "size": 32
+      },
+      {
+        "obj": "lib_a-memchr.o",
+        "addr": "0x40018300",
+        "size": 26
+      },
+      {
+        "obj": "lib_a-memcmp.o",
+        "addr": "0x4001831A",
+        "size": 72
+      },
+      {
+        "obj": "lib_a-memcpy.o",
+        "addr": "0x40018362",
+        "size": 190
+      },
+      {
+        "obj": "lib_a-memmove-stub.o",
+        "addr": "0x40018420",
+        "size": 74
+      },
+      {
+        "obj": "lib_a-memrchr.o",
+        "addr": "0x4001846A",
+        "size": 36
+      },
+      {
+        "obj": "lib_a-rand_r.o",
+        "addr": "0x4001916E",
+        "size": 84
+      },
+      {
+        "obj": "lib_a-setjmp.o",
+        "addr": "0x400191C2",
+        "size": 116
+      },
+      {
+        "obj": "lib_a-strcat.o",
+        "addr": "0x4001930E",
+        "size": 32
+      },
+      {
+        "obj": "lib_a-strchr.o",
+        "addr": "0x4001932E",
+        "size": 26
+      },
+      {
+        "obj": "lib_a-strcmp.o",
+        "addr": "0x40019348",
+        "size": 286
+      },
+      {
+        "obj": "lib_a-strcpy.o",
+        "addr": "0x4001946A",
+        "size": 98
+      },
+      {
+        "obj": "lib_a-strcspn.o",
+        "addr": "0x400194CC",
+        "size": 34
+      },
+      {
+        "obj": "lib_a-strlcpy.o",
+        "addr": "0x4001958A",
+        "size": 62
+      },
+      {
+        "obj": "lib_a-strlen.o",
+        "addr": "0x400195C8",
+        "size": 104
+      },
+      {
+        "obj": "lib_a-strncat.o",
+        "addr": "0x400196B8",
+        "size": 46
+      },
+      {
+        "obj": "lib_a-strncmp.o",
+        "addr": "0x400196E6",
+        "size": 44
+      },
+      {
+        "obj": "lib_a-strncpy.o",
+        "addr": "0x40019712",
+        "size": 36
+      },
+      {
+        "obj": "lib_a-strnlen.o",
+        "addr": "0x4001979E",
+        "size": 24
+      },
+      {
+        "obj": "lib_a-strspn.o",
+        "addr": "0x400197F0",
+        "size": 34
+      },
+      {
+        "obj": "lib_a-strstr.o",
+        "addr": "0x40019812",
+        "size": 54
+      }
+    ],
+    "token_exact": [
+      {
+        "obj": "lib_a-abs.o",
+        "sym": "abs",
+        "addr": "0x40017CB6",
+        "size": 10
+      },
+      {
+        "obj": "lib_a-atoi.o",
+        "sym": "atoi",
+        "addr": "0x40017CC0",
+        "size": 8
+      },
+      {
+        "obj": "lib_a-atoi.o",
+        "sym": "_atoi_r",
+        "addr": "0x40017CC8",
+        "size": 8
+      },
+      {
+        "obj": "lib_a-atol.o",
+        "sym": "atol",
+        "addr": "0x40017CD0",
+        "size": 8
+      },
+      {
+        "obj": "lib_a-atol.o",
+        "sym": "_atol_r",
+        "addr": "0x40017CD8",
+        "size": 8
+      },
+      {
+        "obj": "lib_a-bzero.o",
+        "sym": "bzero",
+        "addr": "0x40017CE0",
+        "size": 8
+      },
+      {
+        "obj": "lib_a-explicit_bzero.o",
+        "sym": "explicit_bzero",
+        "addr": "0x40017D10",
+        "size": 4
+      },
+      {
+        "obj": "lib_a-isascii.o",
+        "sym": "isascii",
+        "addr": "0x40018084",
+        "size": 6
+      },
+      {
+        "obj": "lib_a-labs.o",
+        "sym": "labs",
+        "addr": "0x40018192",
+        "size": 10
+      },
+      {
+        "obj": "lib_a-setjmp.o",
+        "sym": "longjmp",
+        "addr": "0x400191FA",
+        "size": 60
+      },
+      {
+        "obj": "lib_a-setjmp.o",
+        "sym": "setjmp",
+        "addr": "0x400191C2",
+        "size": 56
+      },
+      {
+        "obj": "lib_a-strcoll.o",
+        "sym": "strcoll",
+        "addr": "0x40019466",
+        "size": 4
+      },
+      {
+        "obj": "lib_a-toascii.o",
+        "sym": "toascii",
+        "addr": "0x40019BC8",
+        "size": 6
+      }
+    ],
+    "near": [
+      {
+        "obj": "lib_a-fprintf.o",
+        "sym": "fprintf",
+        "addr": "0x40017F62",
+        "size": 48,
+        "score": 0.913
+      },
+      {
+        "obj": "lib_a-fprintf.o",
+        "sym": "_fprintf_r",
+        "addr": "0x40017F48",
+        "size": 26,
+        "score": 0.9231
+      },
+      {
+        "obj": "lib_a-fwalk.o",
+        "sym": "_fwalk",
+        "addr": "0x40017F92",
+        "size": 98,
+        "score": 0.9
+      },
+      {
+        "obj": "lib_a-fwalk.o",
+        "sym": "_fwalk_reent",
+        "addr": "0x40017FF4",
+        "size": 108,
+        "score": 0.9111
+      },
+      {
+        "obj": "lib_a-rand_r.o",
+        "sym": "rand_r",
+        "addr": "0x4001916E",
+        "size": 84,
+        "score": 0.9259
+      },
+      {
+        "obj": "lib_a-strdup_r.o",
+        "sym": "_strdup_r",
+        "addr": "0x40019500",
+        "size": 54,
+        "score": 0.9167
+      },
+      {
+        "obj": "lib_a-strndup_r.o",
+        "sym": "_strndup_r",
+        "addr": "0x40019750",
+        "size": 78,
+        "score": 0.9032
+      },
+      {
+        "obj": "lib_a-strrchr.o",
+        "sym": "strrchr",
+        "addr": "0x400197B6",
+        "size": 50,
+        "score": 0.9091
+      }
+    ]
+  },
+  "riscv32-esp-elf/lib/rv32imc/ilp32/libc_nano.a": {
+    "raw_exact": [
+      {
+        "obj": "lib_a-div.o",
+        "addr": "0x40017CE8",
+        "size": 40
+      },
+      {
+        "obj": "lib_a-fwalk.o",
+        "addr": "0x40017F92",
+        "size": 206
+      },
+      {
+        "obj": "lib_a-ldiv.o",
+        "addr": "0x40017CE8",
+        "size": 40
+      },
+      {
+        "obj": "lib_a-memccpy.o",
+        "addr": "0x400182E0",
+        "size": 32
+      },
+      {
+        "obj": "lib_a-memchr.o",
+        "addr": "0x40018300",
+        "size": 26
+      },
+      {
+        "obj": "lib_a-memcmp.o",
+        "addr": "0x4001831A",
+        "size": 72
+      },
+      {
+        "obj": "lib_a-memcpy.o",
+        "addr": "0x40018362",
+        "size": 190
+      },
+      {
+        "obj": "lib_a-memmove-stub.o",
+        "addr": "0x40018420",
+        "size": 74
+      },
+      {
+        "obj": "lib_a-memrchr.o",
+        "addr": "0x4001846A",
+        "size": 36
+      },
+      {
+        "obj": "lib_a-rand_r.o",
+        "addr": "0x4001916E",
+        "size": 84
+      },
+      {
+        "obj": "lib_a-setjmp.o",
+        "addr": "0x400191C2",
+        "size": 116
+      },
+      {
+        "obj": "lib_a-strcat.o",
+        "addr": "0x4001930E",
+        "size": 32
+      },
+      {
+        "obj": "lib_a-strchr.o",
+        "addr": "0x4001932E",
+        "size": 26
+      },
+      {
+        "obj": "lib_a-strcmp.o",
+        "addr": "0x40019348",
+        "size": 286
+      },
+      {
+        "obj": "lib_a-strcpy.o",
+        "addr": "0x4001946A",
+        "size": 98
+      },
+      {
+        "obj": "lib_a-strcspn.o",
+        "addr": "0x400194CC",
+        "size": 34
+      },
+      {
+        "obj": "lib_a-strlcpy.o",
+        "addr": "0x4001958A",
+        "size": 62
+      },
+      {
+        "obj": "lib_a-strlen.o",
+        "addr": "0x400195C8",
+        "size": 104
+      },
+      {
+        "obj": "lib_a-strncat.o",
+        "addr": "0x400196B8",
+        "size": 46
+      },
+      {
+        "obj": "lib_a-strncmp.o",
+        "addr": "0x400196E6",
+        "size": 44
+      },
+      {
+        "obj": "lib_a-strncpy.o",
+        "addr": "0x40019712",
+        "size": 36
+      },
+      {
+        "obj": "lib_a-strnlen.o",
+        "addr": "0x4001979E",
+        "size": 24
+      },
+      {
+        "obj": "lib_a-strspn.o",
+        "addr": "0x400197F0",
+        "size": 34
+      },
+      {
+        "obj": "lib_a-strstr.o",
+        "addr": "0x40019812",
+        "size": 54
+      }
+    ],
+    "token_exact": [
+      {
+        "obj": "lib_a-abs.o",
+        "sym": "abs",
+        "addr": "0x40017CB6",
+        "size": 10
+      },
+      {
+        "obj": "lib_a-atoi.o",
+        "sym": "atoi",
+        "addr": "0x40017CC0",
+        "size": 8
+      },
+      {
+        "obj": "lib_a-atoi.o",
+        "sym": "_atoi_r",
+        "addr": "0x40017CC8",
+        "size": 8
+      },
+      {
+        "obj": "lib_a-atol.o",
+        "sym": "atol",
+        "addr": "0x40017CD0",
+        "size": 8
+      },
+      {
+        "obj": "lib_a-atol.o",
+        "sym": "_atol_r",
+        "addr": "0x40017CD8",
+        "size": 8
+      },
+      {
+        "obj": "lib_a-bzero.o",
+        "sym": "bzero",
+        "addr": "0x40017CE0",
+        "size": 8
+      },
+      {
+        "obj": "lib_a-explicit_bzero.o",
+        "sym": "explicit_bzero",
+        "addr": "0x40017D10",
+        "size": 4
+      },
+      {
+        "obj": "lib_a-isascii.o",
+        "sym": "isascii",
+        "addr": "0x40018084",
+        "size": 6
+      },
+      {
+        "obj": "lib_a-labs.o",
+        "sym": "labs",
+        "addr": "0x40018192",
+        "size": 10
+      },
+      {
+        "obj": "lib_a-setjmp.o",
+        "sym": "longjmp",
+        "addr": "0x400191FA",
+        "size": 60
+      },
+      {
+        "obj": "lib_a-setjmp.o",
+        "sym": "setjmp",
+        "addr": "0x400191C2",
+        "size": 56
+      },
+      {
+        "obj": "lib_a-strcoll.o",
+        "sym": "strcoll",
+        "addr": "0x40019466",
+        "size": 4
+      },
+      {
+        "obj": "lib_a-toascii.o",
+        "sym": "toascii",
+        "addr": "0x40019BC8",
+        "size": 6
+      }
+    ],
+    "near": [
+      {
+        "obj": "lib_a-fwalk.o",
+        "sym": "_fwalk",
+        "addr": "0x40017F92",
+        "size": 98,
+        "score": 0.9
+      },
+      {
+        "obj": "lib_a-fwalk.o",
+        "sym": "_fwalk_reent",
+        "addr": "0x40017FF4",
+        "size": 108,
+        "score": 0.9111
+      },
+      {
+        "obj": "lib_a-rand_r.o",
+        "sym": "rand_r",
+        "addr": "0x4001916E",
+        "size": 84,
+        "score": 0.9259
+      },
+      {
+        "obj": "lib_a-strdup_r.o",
+        "sym": "_strdup_r",
+        "addr": "0x40019500",
+        "size": 54,
+        "score": 0.9167
+      },
+      {
+        "obj": "lib_a-strndup_r.o",
+        "sym": "_strndup_r",
+        "addr": "0x40019750",
+        "size": 78,
+        "score": 0.9032
+      },
+      {
+        "obj": "lib_a-strrchr.o",
+        "sym": "strrchr",
+        "addr": "0x400197B6",
+        "size": 50,
+        "score": 0.9091
+      }
+    ]
+  }
+}

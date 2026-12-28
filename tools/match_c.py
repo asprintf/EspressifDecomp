@@ -38,6 +38,58 @@ BRANCH_MNEMS = {
 JUMP_MNEMS = {"j", "jal", "c.j", "c.jal", "tail", "call"}
 
 
+SAVE_RESTORE_SYMS = {
+    0x40017B72: "__riscv_save_12",
+    0x40017B76: "__riscv_save_11",
+    0x40017B7A: "__riscv_save_10",
+    0x40017B7E: "__riscv_save_9",
+    0x40017B82: "__riscv_save_8",
+    0x40017B86: "__riscv_save_7",
+    0x40017B88: "__riscv_save_6",
+    0x40017B8C: "__riscv_save_5",
+    0x40017B90: "__riscv_save_4",
+    0x40017B94: "__riscv_save_3",
+    0x40017B9A: "__riscv_save_2",
+    0x40017B9E: "__riscv_save_1",
+    0x40017BA2: "__riscv_save_0",
+    0x40017BA6: "__riscv_restore_12",
+    0x40017BAA: "__riscv_restore_11",
+    0x40017BAE: "__riscv_restore_10",
+    0x40017BB2: "__riscv_restore_9",
+    0x40017BB6: "__riscv_restore_8",
+    0x40017BB8: "__riscv_restore_7",
+    0x40017BBC: "__riscv_restore_6",
+    0x40017BBE: "__riscv_restore_5",
+    0x40017BC0: "__riscv_restore_4",
+    0x40017BC2: "__riscv_restore_3",
+    0x40017BC6: "__riscv_restore_2",
+    0x40017BCA: "__riscv_restore_1",
+    0x40017BCE: "__riscv_restore_0",
+}
+
+
+def load_save_restore_syms(tc_bin: Path, prefix: str, cfg: dict) -> dict[int, str]:
+    """Read exact __riscv_save_*/__riscv_restore_* offsets inside save-restore.o."""
+    sr_base = 0x40017B72
+    libgcc = build.find_libgcc(tc_bin, prefix, cfg)
+    if not libgcc:
+        return {}
+    ar = tc_bin / f"{prefix}ar"
+    nm = tc_bin / f"{prefix}nm"
+    out: dict[int, str] = {}
+    with tempfile.TemporaryDirectory() as td:
+        res = subprocess.run([str(ar), "x", str(libgcc), "save-restore.o"], cwd=td, capture_output=True)
+        obj = Path(td) / "save-restore.o"
+        if res.returncode != 0 or not obj.is_file():
+            return {}
+        nres = subprocess.run([str(nm), "-n", str(obj)], capture_output=True, text=True)
+        for line in nres.stdout.splitlines():
+            parts = line.split()
+            if len(parts) == 3 and parts[1] in ("T", "t") and parts[2].startswith("__riscv_"):
+                out[sr_base + int(parts[0], 16)] = parts[2]
+    return out
+
+
 def load_names() -> dict[str, int]:
     p = ROOT / "decomp/names.tsv"
     if not p.is_file():
@@ -92,6 +144,8 @@ def parse_objdump_section(tc_bin: Path, prefix: str, obj: Path, func_name: str) 
             continue
         rm = RELOC_RE.match(line)
         if rm:
+            if rm.group(2) == "R_RISCV_RELAX":
+                continue
             relocs[int(rm.group(1), 16)] = (rm.group(2), rm.group(3))
             continue
         im = INSN_RE.match(line)
@@ -102,31 +156,64 @@ def parse_objdump_section(tc_bin: Path, prefix: str, obj: Path, func_name: str) 
             insns.append((off, mnem, ops))
     if not insns:
         return []
+    # Map every instruction byte offset to its relaxed token index so local
+    # branch targets match even when unrelaxed auipc+jalr pairs shift byte offsets.
+    off_to_idx: dict[int, int] = {}
+    tidx = 0
+    skip_next = False
+    for idx, (off, mnem, _ops) in enumerate(insns):
+        if skip_next:
+            skip_next = False
+            continue
+        off_to_idx[off] = tidx
+        tidx += 1
+        if off in relocs and relocs[off][0].startswith("R_RISCV_CALL") and mnem == "auipc" and idx + 1 < len(insns):
+            if insns[idx + 1][1] == "jalr":
+                skip_next = True
+
     base = insns[0][0]
     tokens: list[tuple[str, str]] = []
-    for off, mnem, ops in insns:
+    skip_next = False
+    for idx, (off, mnem, ops) in enumerate(insns):
+        if skip_next:
+            skip_next = False
+            continue
+        ops_nocomment = re.sub(r"\s*#.*$", "", ops).strip()
         if off in relocs:
             _rtype, sym = relocs[off]
             sym = sym.split("+")[0]
+            # Collapse linker-relaxable auipc+jalr call/tail pairs (R_RISCV_CALL*)
+            if _rtype.startswith("R_RISCV_CALL") and mnem == "auipc" and idx + 1 < len(insns):
+                _noff, nmnem, nops = insns[idx + 1]
+                if nmnem == "jalr":
+                    skip_next = True
+                    rd = nops.split(",")[0].strip()
+                    tokens.append(("jal", f"{rd},sym:{sym}"))
+                    continue
             if mnem in JUMP_MNEMS or "CALL" in _rtype:
+                if sym.startswith(".L"):
+                    m_t = re.search(r"([0-9a-f]+)\s*(?:<[^>]+>)?$", ops_nocomment)
+                    if m_t:
+                        t = int(m_t.group(1), 16)
+                        tokens.append((mnem, f"local#{off_to_idx.get(t, t - base)}"))
+                        continue
                 tokens.append((mnem, f"sym:{sym}"))
                 continue
             if mnem in BRANCH_MNEMS or "BRANCH" in _rtype:
-                m_t = re.search(r"([0-9a-f]+)\s*(?:<[^>]+>)?$", ops)
+                m_t = re.search(r"([0-9a-f]+)\s*(?:<[^>]+>)?$", ops_nocomment)
                 if m_t:
                     t = int(m_t.group(1), 16)
-                    ops = ops[: m_t.start()] + f"local+{t - base}"
-                tokens.append((mnem, re.sub(r"\s*#.*$", "", ops).replace(" ", "")))
+                    ops_nocomment = ops_nocomment[: m_t.start()] + f"local#{off_to_idx.get(t, t - base)}"
+                tokens.append((mnem, ops_nocomment.replace(" ", "")))
                 continue
-            ops = re.sub(r"-?0x[0-9a-f]+|-?\d+", f"sym:{sym}", ops, count=1)
+            ops_nocomment = re.sub(r"-?0x[0-9a-f]+|-?\d+", f"sym:{sym}", ops_nocomment, count=1)
         elif mnem in BRANCH_MNEMS or mnem in JUMP_MNEMS:
-            def _norm_target(m):
-                t = int(m.group(1), 16)
-                return f"local+{t - base}" if base <= t <= insns[-1][0] + 4 else f"0x{t:08x}"
-            ops = re.sub(r"\b([0-9a-f]+)\s*(?:<[^>]+>)?$", _norm_target, ops)
-        else:
-            ops = re.sub(r"\s*#.*$", "", ops)
-        tokens.append((mnem, ops.replace(" ", "")))
+            m_t = re.search(r"([0-9a-f]+)\s*(?:<[^>]+>)?$", ops_nocomment)
+            if m_t:
+                t = int(m_t.group(1), 16)
+                rep = f"local#{off_to_idx.get(t, t - base)}" if base <= t <= insns[-1][0] + 4 else f"0x{t:08x}"
+                ops_nocomment = ops_nocomment[: m_t.start()] + rep
+        tokens.append((mnem, ops_nocomment.replace(" ", "")))
     return tokens
 
 
@@ -154,32 +241,37 @@ def parse_rom_slice(
             capture_output=True,
             text=True,
         )
-    tokens: list[tuple[str, str]] = []
+    insns: list[tuple[int, str, str]] = []
     end = addr + size
     for line in res.stdout.splitlines():
         im = INSN_RE.match(line)
         if not im:
             continue
-        pc = int(im.group(1), 16)
-        mnem = im.group(3)
-        ops = (im.group(4) or "").strip()
+        insns.append((int(im.group(1), 16), im.group(3), (im.group(4) or "").strip()))
+    off_to_idx = {off: i for i, (off, _m, _o) in enumerate(insns)}
+    tokens: list[tuple[str, str]] = []
+    for _pc, mnem, ops in insns:
         if mnem in BRANCH_MNEMS or mnem in JUMP_MNEMS:
             def _norm_rom_target(m):
                 t = int(m.group(1), 16)
                 if addr <= t < end:
-                    return f"local+{t - addr}"
+                    return f"local#{off_to_idx.get(t, t - addr)}"
                 if t in addr_names:
                     return f"sym:{addr_names[t]}"
+                if t in SAVE_RESTORE_SYMS:
+                    return f"sym:{SAVE_RESTORE_SYMS[t]}"
                 return f"0x{t:08x}"
             ops = re.sub(r"\b([0-9a-f]+)$", _norm_rom_target, ops)
-            if not any(o.startswith("local+") or o.startswith("sym:") for o in (ops,)):
+            if not any(o.startswith("local#") or o.startswith("sym:") for o in (ops,)):
                 m2 = re.search(r"0x([0-9a-f]+)$", ops)
                 if m2:
                     t = int(m2.group(1), 16)
                     if addr <= t < end:
-                        ops = ops[: m2.start()] + f"local+{t - addr}"
+                        ops = ops[: m2.start()] + f"local#{off_to_idx.get(t, t - addr)}"
                     elif t in addr_names:
                         ops = ops[: m2.start()] + f"sym:{addr_names[t]}"
+                    elif t in SAVE_RESTORE_SYMS:
+                        ops = ops[: m2.start()] + f"sym:{SAVE_RESTORE_SYMS[t]}"
         else:
             ops = re.sub(r"\s*#.*$", "", ops)
         tokens.append((mnem, ops.replace(" ", "")))
@@ -217,6 +309,7 @@ def main(argv=None) -> int:
     rom_data = Path(args.rom).read_bytes()[:rom_size]
     name_addrs = load_names()
     addr_names = {a: n for n, a in name_addrs.items()}
+    addr_names.update(load_save_restore_syms(tc, prefix, cfg))
     func_sizes = load_funcs()
     wanted = set(args.names)
 

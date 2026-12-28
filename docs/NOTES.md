@@ -16,4 +16,13 @@
 
 ## Compiler Fingerprinting
 - ROM build date: `20221101`
-- Target Espressif toolchain: `riscv32-esp-elf-gcc` (11.2.0 / 12.2.0 era — verify via `make match` and `make match-lib`).
+- Embedded path: `crosstool-NG/.build/riscv32-esp-elf/src/newlib/newlib/libc/stdlib/rand.c`
+- **Proven exact compiler:** `riscv32-esp-elf-gcc (crosstool-NG esp-2021r2-patch5) 8.4.0`
+  - Confirmed via `rand` codegen (`lui 0x80000; xori -1; and` vs GCC 11's `slli 1; srli 1`), 29 exact raw `libgcc.a` matches, 24 exact raw `libc.a` matches, and **4/4 exact MD5 matches (2,660 / 2,660 bytes)** under `-Os -msave-restore`.
+- Confirmed `-msave-restore` usage via calls into `save-restore.o` (`0x40017B72..0x40017BD2`).
+
+## Third-Party Components Inventory
+- **`libgcc.a`** (29 exact raw `.text` matches — recorded in `target.json` `libgcc_spans`, full list in `docs/progress/lib_matches.json`)
+- **`newlib` (`libc.a` / `libc_nano.a`)** — **24 exact raw `.text` objects + 13 token-exact syms** (`docs/progress/lib_matches.json`), including `memcpy` (190B), `fwalk` (206B), `strcmp` (286B), `setjmp`+`longjmp` (116B), `strlen` (104B), `strcpy` (98B), `rand_r` (84B), `memmove-stub` (74B), `memcmp` (72B), `strlcpy` (62B), `strstr` (54B), `strncat` (46B), `strncmp` (44B), `div`/`ldiv` (40B), `memrchr` (36B), `strncpy` (36B), `strcspn` (34B), `strspn` (34B), `memccpy` (32B), `strcat` (32B), `memchr` (26B), `strchr` (26B), `strnlen` (24B)
+- **`MD5`** (`src/third_party/md5.c`, Colin Plumb 1993 via `esp-idf/components/esp_rom/linux/esp_rom_md5.c`) — **4/4 exact matches (2,660 / 2,660 bytes)**: `MD5Init`, `MD5Update`, `MD5Final`, `MD5Transform`
+- **`miniz`** (`0x400056E6..0x40008554`, 21 functions + `mz_bitmasks`, ~11.9 KB): `tdefl_*`, `tinfl_*`, `mz_adler32`, `mz_free` (build macros in `esp-idf/components/esp_rom/include/miniz.h`)

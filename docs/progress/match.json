@@ -1,5 +1,5 @@
 {
-  "compiler": "riscv32-esp-elf-gcc (crosstool-NG esp-2022r1) 11.2.0",
+  "compiler": "riscv32-esp-elf-gcc (crosstool-NG esp-2021r2-patch5) 8.4.0",
   "functions": {
     "0x40000CDE": {
       "name": "ets_aes_disable",
@@ -13,7 +13,7 @@
       "name": "ets_delay_us",
       "obj_insns": 8,
       "rom_insns": 8,
-      "score": 0.875,
+      "score": 0.375,
       "src": "src/ets_sys.c",
       "status": "diff"
     },
@@ -40,9 +40,209 @@
       "score": 1.0,
       "src": "src/ets_ds.c",
       "status": "match"
+    },
+    "0x40004C40": {
+      "name": "MD5Transform",
+      "obj_insns": 806,
+      "rom_insns": 806,
+      "score": 1.0,
+      "src": "src/third_party/md5.c",
+      "status": "match"
+    },
+    "0x40005548": {
+      "name": "MD5Init",
+      "obj_insns": 15,
+      "rom_insns": 15,
+      "score": 1.0,
+      "src": "src/third_party/md5.c",
+      "status": "match"
+    },
+    "0x4000557A": {
+      "name": "MD5Update",
+      "obj_insns": 58,
+      "rom_insns": 58,
+      "score": 1.0,
+      "src": "src/third_party/md5.c",
+      "status": "match"
+    },
+    "0x40005626": {
+      "name": "MD5Final",
+      "obj_insns": 44,
+      "rom_insns": 44,
+      "score": 1.0,
+      "src": "src/third_party/md5.c",
+      "status": "match"
+    },
+    "0x400056E6": {
+      "name": "tdefl_compress_lz_codes",
+      "obj_insns": 305,
+      "rom_insns": 221,
+      "score": 0.308,
+      "src": "src/third_party/miniz/miniz_tdef.c",
+      "status": "diff"
+    },
+    "0x40005998": {
+      "name": "tdefl_flush_output_buffer",
+      "obj_insns": 42,
+      "rom_insns": 42,
+      "score": 0.9048,
+      "src": "src/third_party/miniz/miniz_tdef.c",
+      "status": "diff"
+    },
+    "0x40005F1C": {
+      "name": "tdefl_start_static_block",
+      "obj_insns": 82,
+      "rom_insns": 82,
+      "score": 0.8902,
+      "src": "src/third_party/miniz/miniz_tdef.c",
+      "status": "diff"
+    },
+    "0x40005FFA": {
+      "name": "tdefl_start_dynamic_block",
+      "obj_insns": 542,
+      "rom_insns": 507,
+      "score": 0.7131,
+      "src": "src/third_party/miniz/miniz_tdef.c",
+      "status": "diff"
+    },
+    "0x4000656E": {
+      "name": "tdefl_flush_block",
+      "obj_insns": 487,
+      "rom_insns": 471,
+      "score": 0.309,
+      "src": "src/third_party/miniz/miniz_tdef.c",
+      "status": "diff"
+    },
+    "0x40006A36": {
+      "name": "mz_adler32",
+      "obj_insns": 63,
+      "rom_insns": 63,
+      "score": 1.0,
+      "src": "src/third_party/miniz/miniz.c",
+      "status": "match"
+    },
+    "0x40006AEA": {
+      "name": "mz_free",
+      "obj_insns": 1,
+      "rom_insns": 1,
+      "score": 1.0,
+      "src": "src/third_party/miniz/miniz.c",
+      "status": "match"
+    },
+    "0x40006AEC": {
+      "name": "tinfl_decompress",
+      "obj_insns": 1379,
+      "rom_insns": 1413,
+      "score": 0.2693,
+      "src": "src/third_party/miniz/miniz_tinfl.c",
+      "status": "diff"
+    },
+    "0x40007B60": {
+      "name": "tinfl_decompress_mem_to_heap",
+      "obj_insns": 45,
+      "rom_insns": 45,
+      "score": 0.9556,
+      "src": "src/third_party/miniz/miniz_tinfl.c",
+      "status": "diff"
+    },
+    "0x40007BDA": {
+      "name": "tinfl_decompress_mem_to_mem",
+      "obj_insns": 34,
+      "rom_insns": 34,
+      "score": 0.9412,
+      "src": "src/third_party/miniz/miniz_tinfl.c",
+      "status": "diff"
+    },
+    "0x40007C36": {
+      "name": "tinfl_decompress_mem_to_callback",
+      "obj_insns": 2,
+      "rom_insns": 2,
+      "score": 1.0,
+      "src": "src/third_party/miniz/miniz_tinfl.c",
+      "status": "match"
+    },
+    "0x40007C3A": {
+      "name": "tdefl_compress",
+      "obj_insns": 717,
+      "rom_insns": 689,
+      "score": 0.4708,
+      "src": "src/third_party/miniz/miniz_tdef.c",
+      "status": "diff"
+    },
+    "0x4000840E": {
+      "name": "tdefl_compress_buffer",
+      "obj_insns": 20,
+      "rom_insns": 10,
+      "score": 0.5333,
+      "src": "src/third_party/miniz/miniz_tdef.c",
+      "status": "diff"
+    },
+    "0x40008428": {
+      "name": "tdefl_init",
+      "obj_insns": 92,
+      "rom_insns": 83,
+      "score": 0.7086,
+      "src": "src/third_party/miniz/miniz_tdef.c",
+      "status": "diff"
+    },
+    "0x40008526": {
+      "name": "tdefl_get_prev_return_status",
+      "obj_insns": 2,
+      "rom_insns": 2,
+      "score": 1.0,
+      "src": "src/third_party/miniz/miniz_tdef.c",
+      "status": "match"
+    },
+    "0x4000852A": {
+      "name": "tdefl_get_adler32",
+      "obj_insns": 2,
+      "rom_insns": 2,
+      "score": 1.0,
+      "src": "src/third_party/miniz/miniz_tdef.c",
+      "status": "match"
+    },
+    "0x4000852E": {
+      "name": "tdefl_compress_mem_to_output",
+      "obj_insns": 2,
+      "rom_insns": 2,
+      "score": 1.0,
+      "src": "src/third_party/miniz/miniz_tdef.c",
+      "status": "match"
+    },
+    "0x40008532": {
+      "name": "tdefl_compress_mem_to_heap",
+      "obj_insns": 12,
+      "rom_insns": 6,
+      "score": 0.3333,
+      "src": "src/third_party/miniz/miniz_tdef.c",
+      "status": "diff"
+    },
+    "0x40008540": {
+      "name": "tdefl_compress_mem_to_mem",
+      "obj_insns": 9,
+      "rom_insns": 2,
+      "score": 0.1818,
+      "src": "src/third_party/miniz/miniz_tdef.c",
+      "status": "diff"
+    },
+    "0x40008544": {
+      "name": "tdefl_write_image_to_png_file_in_memory_ex",
+      "obj_insns": 3,
+      "rom_insns": 3,
+      "score": 1.0,
+      "src": "src/third_party/miniz/miniz_tdef.c",
+      "status": "match"
+    },
+    "0x4000854C": {
+      "name": "tdefl_write_image_to_png_file_in_memory",
+      "obj_insns": 3,
+      "rom_insns": 3,
+      "score": 1.0,
+      "src": "src/third_party/miniz/miniz_tdef.c",
+      "status": "match"
     }
   },
-  "matched": 4,
+  "matched": 16,
   "target": "esp32h2",
-  "total": 5
+  "total": 31
 }

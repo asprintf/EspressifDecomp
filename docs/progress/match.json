@@ -169,6 +169,14 @@
       "src": "src/ets_ds.c",
       "status": "match"
     },
+    "0x40001076": {
+      "name": "ets_ds_start_sign",
+      "obj_insns": 65,
+      "rom_insns": 63,
+      "score": 0.4062,
+      "src": "src/ets_ds.c",
+      "status": "diff"
+    },
     "0x40001132": {
       "name": "ets_ds_finish_sign",
       "obj_insns": 35,
@@ -1232,6 +1240,14 @@
       "score": 1.0,
       "src": "src/spi_flash_hal.c",
       "status": "match"
+    },
+    "0x40008F16": {
+      "name": "spi_flash_hal_read",
+      "obj_insns": 42,
+      "rom_insns": 43,
+      "score": 0.5647,
+      "src": "src/spi_flash_hal.c",
+      "status": "diff"
     },
     "0x40008F84": {
       "name": "spi_flash_hal_erase_chip",
@@ -3393,6 +3409,14 @@
       "src": "src/spi_flash_mmap.c",
       "status": "diff"
     },
+    "0x4000FCAE": {
+      "name": "spi_flash_mmap_dump",
+      "obj_insns": 31,
+      "rom_insns": 45,
+      "score": 0.3947,
+      "src": "src/spi_flash_mmap.c",
+      "status": "diff"
+    },
     "0x4000FD40": {
       "name": "spi_flash_mmap_get_free_pages",
       "obj_insns": 38,
@@ -5220,5 +5244,5 @@
   },
   "matched": 462,
   "target": "esp32h2",
-  "total": 653
+  "total": 656
 }

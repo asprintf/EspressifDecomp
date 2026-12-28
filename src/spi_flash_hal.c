@@ -229,3 +229,20 @@ void spimem_flash_ll_get_buffer_data(volatile uint32_t *hw, void *buffer, uint32
         read_len -= chunk;
     }
 }
+
+int spi_flash_hal_read(spi_flash_host_inst_t *host, void *buffer, uint32_t address, uint32_t read_len)
+{
+    volatile uint32_t *spi = host->spi;
+    if ((spi[6] & 0x40000000u) != 0u) {
+        (void)spi[7];
+    }
+    spi[1] = address;
+    uint32_t bitlen = read_len * 8u;
+    spi[6] = (spi[6] & 0xEFFFFFFFu) | ((bitlen != 0u) << 28);
+    uint32_t dlen = (bitlen != 0u) ? ((bitlen - 1u) & 0x3FFu) : 0u;
+    spi[10] = (spi[10] & ~0x3FFu) | dlen;
+    spi[0] |= (1u << 18);
+    host->driver->sus_res_cb(0u);
+    spimem_flash_ll_get_buffer_data(spi, buffer, read_len);
+    return 0;
+}

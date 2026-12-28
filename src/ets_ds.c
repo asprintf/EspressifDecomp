@@ -6,6 +6,7 @@
 /* CFLAGS: -Os -msave-restore */
 
 #include <stdint.h>
+#include <string.h>
 #include "rom_regs.h"
 
 uint32_t ds_wait_idle(void)
@@ -70,4 +71,57 @@ cleanup:
     REG_WRITE(0x6008CE08u, 1u);
     ds_wait_idle();
     return ret;
+}
+
+typedef struct {
+    void *dst;
+    uint32_t len;
+} ets_ds_mem_block_t;
+
+typedef struct {
+    uint32_t rsa_length;
+    uint32_t iv[4];
+    uint8_t c[384 + 384 + 384 + 48];
+} ets_ds_start_data_t;
+
+static const ets_ds_mem_block_t s_ds_blocks[4] = {
+    { (void *)0x6008C000u, 384u },
+    { (void *)0x6008C200u, 384u },
+    { (void *)0x6008C400u, 384u },
+    { (void *)0x6008C600u, 48u },
+};
+
+int ets_ds_start_sign(const void *message, const ets_ds_start_data_t *data)
+{
+    int ret = 1;
+    if (!data || !message) {
+        return ret;
+    }
+    uint32_t rsa_len = data->rsa_length;
+    if (rsa_len > 95u) {
+        return ret;
+    }
+    REG_WRITE(0x6008CE00u, 1u);
+    if (ds_wait_idle() == 0u || REG_READ(0x6008CE10u) != 0u) {
+        REG_WRITE(0x6008CE08u, 1u);
+        ds_wait_idle();
+        return 2;
+    }
+    ets_ds_mem_block_t blocks[4];
+    memcpy(blocks, s_ds_blocks, sizeof(blocks));
+    const uint8_t *src = data->c;
+    for (uint32_t i = 0; i < 4u; i++) {
+        memcpy(blocks[i].dst, src, blocks[i].len);
+        src += blocks[i].len;
+    }
+    REG_WRITE(0x6008C630u, data->iv[0]);
+    REG_WRITE(0x6008C634u, data->iv[1]);
+    REG_WRITE(0x6008C638u, data->iv[2]);
+    REG_WRITE(0x6008C63Cu, data->iv[3]);
+    uint32_t nbytes = (rsa_len + 1u) * 4u;
+    for (uint32_t i = 0u; i != nbytes; i += 4u) {
+        REG_WRITE(0x6008C800u + i, *(const uint32_t *)((const uint8_t *)message + i));
+    }
+    REG_WRITE(0x6008CE04u, 1u);
+    return 0;
 }

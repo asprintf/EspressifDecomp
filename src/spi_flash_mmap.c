@@ -226,3 +226,22 @@ void spi_flash_munmap(uint32_t handle)
     void (*mmap_free)(void *) = *(void (**volatile)(void *))G_MMAP_FREE_CB_ADDR;
     mmap_free(it);
 }
+
+void spi_flash_mmap_dump(void)
+{
+    spi_flash_mmap_init();
+    mmap_entry_t *entry = *(mmap_entry_t *volatile *)0x4084FF7Cu;
+    while (entry != NULL) {
+        ets_printf("handle=%d page=%d count=%d\n", entry->handle, entry->page, entry->count);
+        entry = entry->next;
+    }
+    uint32_t i = 0u;
+    while (i < *(volatile uint32_t *)G_MMU_PAGE_NUM_ADDR) {
+        uint8_t *ref_cnt = *(uint8_t *volatile *)G_MMAP_REF_COUNT_ADDR;
+        if (ref_cnt[i] != 0u) {
+            uint32_t paddr = read_mmu_entry(i) ^ 0x200u;
+            ets_printf("page %d: refcnt=%d paddr=%d\n", i, ref_cnt[i], paddr);
+        }
+        i++;
+    }
+}

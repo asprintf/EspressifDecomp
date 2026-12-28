@@ -53,3 +53,34 @@ int ets_hmac_invalidate_downstream(uint32_t key_purpose)
         return 1;
     }
 }
+
+void hmac_write_block(const uint32_t *block)
+{
+    volatile uint32_t *hmac = (volatile uint32_t *)0x6008D000u;
+    for (uint32_t i = 0; i < 16u; i++) {
+        hmac[32u + i] = block[i];
+    }
+    hmac[20] = 1u;
+    hmac_wait_idle();
+}
+
+int hmac_start(uint32_t key_block, uint32_t key_purpose)
+{
+    if (key_purpose - 4u > 5u) {
+        return 1;
+    }
+    volatile uint32_t *hmac = (volatile uint32_t *)0x6008D000u;
+    hmac_wait_idle();
+    hmac[16] = 1u;
+    hmac_wait_idle();
+    hmac[17] = key_block;
+    hmac[18] = key_purpose - 4u;
+    hmac[19] = 1u;
+    hmac_wait_idle();
+    if (hmac[26] != 0u) {
+        hmac[23] = 2u;
+        return 1;
+    }
+    hmac_wait_idle();
+    return 0;
+}

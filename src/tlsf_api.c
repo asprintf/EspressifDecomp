@@ -307,7 +307,7 @@ block_header_t *multi_heap_get_next_block(const heap_t *heap, const block_header
         __assert_func("multi_heap.c", 133, "multi_heap_get_next_block", "heap != NULL");
     }
     assert_valid_block(heap, block);
-    block_header_t *next = (block_header_t *)((uint8_t *)block + (block->size & ~3u) + 4u);
+    block_header_t *next = (block_header_t *)((uint8_t *)block + 4u + (block->size & ~3u));
     if ((next->size & ~3u) == 0u) {
         return NULL;
     }

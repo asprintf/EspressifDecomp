@@ -239,14 +239,14 @@ void wdt_hal_feed(wdt_hal_context_t *hal)
     }
 }
 
-void wdt_hal_set_flashboot_en(wdt_hal_context_t *hal, bool enable)
+void wdt_hal_set_flashboot_en(wdt_hal_context_t *hal, int enable)
 {
     uint32_t inst = hal->inst;
     volatile uint32_t *regs = hal->regs;
     uint32_t val = (uint32_t)enable & 1u;
 
     if (inst == 0u) {
-        regs[0] = (regs[0] & ~(1u << 12)) | (val << 12);
+        regs[0] = (val << 12) | (regs[0] & ~(1u << 12));
     } else {
         regs[18] = (regs[18] & ~(1u << 14)) | (val << 14);
         regs[18] |= MWDT_CONF_UPDATE_EN;

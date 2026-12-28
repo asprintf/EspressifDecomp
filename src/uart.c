@@ -148,7 +148,7 @@ void uart_tx_wait_idle(uint32_t uart_no)
 
 uint8_t uart_rx_one_char_block(void)
 {
-    uint8_t ch = *(volatile uint8_t *)G_UART_RX_CHAN_ADDR;
+    uint32_t ch = *(const uint8_t *)G_UART_RX_CHAN_ADDR;
     if (ch == 3u) {
         return usb_serial_device_rx_one_char_block();
     }
@@ -157,7 +157,7 @@ uint8_t uart_rx_one_char_block(void)
 
 int uart_rx_one_char(uint8_t *p_rx_char)
 {
-    uint8_t ch = *(volatile uint8_t *)G_UART_RX_CHAN_ADDR;
+    uint32_t ch = *(const uint8_t *)G_UART_RX_CHAN_ADDR;
     if (ch == 3u) {
         return usb_serial_device_rx_one_char(p_rx_char);
     }
@@ -193,7 +193,7 @@ int UartConnectProc(const uart_dev_info_t *dev, uint32_t *out_zero, uint32_t *ou
 
 int uart_tx_one_char2(uint8_t ch)
 {
-    uint8_t chan = *(volatile uint8_t *)G_UART_RX_CHAN_ADDR;
+    uint32_t chan = *(const uint8_t *)G_UART_RX_CHAN_ADDR;
     if (chan == 3u) {
         int ret = usb_serial_device_tx_one_char(ch);
         if (ch == '\n') {
@@ -215,7 +215,7 @@ typedef struct {
 
 int uart_rx_readbuff(uart_rcv_msg_buff_t *p_rcv_buff, uint8_t *p_data)
 {
-    uint8_t chan = *(volatile uint8_t *)G_UART_RX_CHAN_ADDR;
+    uint32_t chan = *(const uint8_t *)G_UART_RX_CHAN_ADDR;
     if (chan == 3u) {
         return usb_serial_device_rx_one_char(p_data);
     }

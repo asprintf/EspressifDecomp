@@ -72,7 +72,7 @@ void ets_set_printf_channel(uint8_t ch)
     *(volatile uint8_t *)G_PRINTF_CHANNEL_ADDR = ch;
 }
 
-uint8_t ets_get_printf_channel(void)
+uint32_t ets_get_printf_channel(void)
 {
-    return *(volatile uint8_t *)G_PRINTF_CHANNEL_ADDR;
+    return *(const uint8_t *)G_PRINTF_CHANNEL_ADDR;
 }

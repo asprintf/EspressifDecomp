@@ -7,6 +7,7 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+#include <string.h>
 #include "rom_ext.h"
 #include "rom_regs.h"
 
@@ -15,9 +16,9 @@ void ets_set_user_start(uint32_t start)
     REG_WRITE(G_USER_START_ADDR, start);
 }
 
-uint8_t ets_get_secure_boot_version(void)
+uint32_t ets_get_secure_boot_version(void)
 {
-    return *(volatile uint8_t *)G_SECURE_BOOT_VER_ADDR;
+    return *(const uint8_t *)G_SECURE_BOOT_VER_ADDR;
 }
 
 uint32_t ets_clk_get_xtal_freq(void)
@@ -144,4 +145,30 @@ int pthread_setcancelstate(int state, int *oldstate)
     (void)state;
     (void)oldstate;
     return 0;
+}
+
+void copy_to_hardware(volatile uint32_t *dst, const void *src, uint32_t words)
+{
+    if (((uintptr_t)src & 3u) == 0u) {
+        memcpy((void *)dst, src, words << 2);
+        return;
+    }
+    const uint8_t *p = (const uint8_t *)src;
+    for (uint32_t i = 0; i < words; i++) {
+        uint32_t word;
+        memcpy(&word, p + (i << 2), 4u);
+        dst[i] = word;
+    }
+}
+
+bool digest_matches(const void *a, const void *b)
+{
+    if (!a) {
+        return false;
+    }
+    uint8_t buf_a[32];
+    uint8_t buf_b[32];
+    memcpy(buf_a, a, 32u);
+    memcpy(buf_b, b, 32u);
+    return memcmp(buf_a, buf_b, 32u) == 0;
 }

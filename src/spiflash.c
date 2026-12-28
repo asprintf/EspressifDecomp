@@ -92,8 +92,7 @@ int SPI_write_enable(void)
     if (cb->write_enable_cb) {
         return cb->write_enable_cb();
     }
-    _SPI_write_enable();
-    return 0;
+    return _SPI_write_enable(0);
 }
 
 void esp_rom_spiflash_wait_idle(void)
@@ -453,4 +452,58 @@ void spi_common_set_dummy_output(uint32_t spi_num)
         spi_set_dummy_output(0u, 1u, 1u);
         spi_set_dummy_output(1u, 1u, 1u);
     }
+}
+
+int _SPI_write_enable(void *flashchip)
+{
+    uint32_t status = 0u;
+    volatile uint32_t *spi = (volatile uint32_t *)0x60003000u;
+    Wait_SPI_Idle(flashchip);
+    while ((status & 2u) == 0u) {
+        spi[0] = 0x40000000u;
+        rom_spi_flash_cb_t *cb = *(rom_spi_flash_cb_t *volatile *)G_ROM_SPI_FLASH_CB_ADDR;
+        while (spi[0] != 0u) {
+            if (cb->chip_erase_cb) {
+                cb->chip_erase_cb();
+            }
+        }
+        esp_rom_spiflash_read_status(flashchip, &status);
+    }
+    return 0;
+}
+
+int Enable_QMode(void *flashchip)
+{
+    uint32_t status_hi;
+    if (esp_rom_spiflash_read_statushigh(flashchip, &status_hi) != 0) {
+        return 1;
+    }
+    if ((status_hi & 0x200u) != 0u) {
+        return 0;
+    }
+    REG_SET_BIT(0x60003008u, 0x00400000u);
+    if (SPI_write_enable() != 0) {
+        return 1;
+    }
+    uint32_t status;
+    esp_rom_spiflash_read_status(flashchip, &status);
+    return esp_rom_spiflash_write_status(flashchip, status | 0x200u) != 0;
+}
+
+int Disable_QMode(void *flashchip)
+{
+    uint32_t status_hi;
+    if (esp_rom_spiflash_read_statushigh(flashchip, &status_hi) != 0) {
+        return 1;
+    }
+    if ((status_hi & 0x200u) == 0u) {
+        return 0;
+    }
+    REG_SET_BIT(0x60003008u, 0x00400000u);
+    if (SPI_write_enable() != 0) {
+        return 1;
+    }
+    uint32_t status;
+    esp_rom_spiflash_read_status(flashchip, &status);
+    return esp_rom_spiflash_write_status(flashchip, status & 0xFFu) != 0;
 }

@@ -299,3 +299,8 @@ char *strndup(const char *str, size_t n)
 {
     return _strndup_r(__getreent(), str, n);
 }
+
+void *sbrk(ptrdiff_t incr)
+{
+    return _sbrk_r(__getreent(), incr);
+}

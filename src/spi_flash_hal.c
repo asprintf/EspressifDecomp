@@ -67,26 +67,24 @@ bool spi_flash_hal_host_idle(spi_flash_host_inst_t *host)
 uint32_t spi_flash_hal_check_status(spi_flash_host_inst_t *host)
 {
     uint32_t idle = (host->spi[0] & 0xFu) == 0u;
-    uint32_t sus = (host->spi[41] & 1u) << 1;
-    return idle | sus;
+    uint32_t sus = (host->spi[41] & 1u);
+    return idle | (sus << 1);
 }
 
 void spi_flash_hal_setup_auto_resume_mode(void)
 {
-    REG_SET_BIT(SPI0_SUSP_CTRL_REG, (1u << 4));
-    uint32_t val = REG_READ(SPI0_SUSP_CTRL_REG) & ~(1u << 25);
-    val |= (10u << 24);
-    REG_WRITE(SPI0_SUSP_CTRL_REG, val);
-    REG_SET_BIT(SPI0_SUSP_CTRL_REG, (1u << 23));
+    volatile uint32_t *spi0 = (volatile uint32_t *)SPI0_BASE;
+    spi0[39] |= (1u << 4);
+    spi0[39] = (spi0[39] & 0x01FFFFFFu) | (10u << 24);
+    spi0[39] |= (1u << 23);
 }
 
 void spi_flash_hal_disable_auto_resume_mode(void)
 {
-    REG_CLR_BIT(SPI0_SUSP_CTRL_REG, (1u << 4));
-    uint32_t val = REG_READ(SPI0_SUSP_CTRL_REG) & ~(1u << 25);
-    val |= (10u << 24);
-    REG_WRITE(SPI0_SUSP_CTRL_REG, val);
-    REG_CLR_BIT(SPI0_SUSP_CTRL_REG, (1u << 23));
+    volatile uint32_t *spi0 = (volatile uint32_t *)SPI0_BASE;
+    spi0[39] &= ~(1u << 4);
+    spi0[39] = (spi0[39] & 0x01FFFFFFu) | (10u << 24);
+    spi0[39] &= ~(1u << 23);
 }
 
 void spi_flash_hal_resume(spi_flash_host_inst_t *host)

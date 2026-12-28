@@ -38,7 +38,8 @@ void uart_serial_rx_isr_handler(void *arg);
 uint32_t ets_efuse_usb_print_is_disabled(void);
 uint32_t ets_efuse_key_block_unused(uint32_t key_block);
 int Wait_SPI_Idle(void *flashchip);
-void _SPI_write_enable(void);
+int _SPI_write_enable(void *flashchip);
+int esp_rom_spiflash_write_status(void *flashchip, uint32_t status);
 int esp_rom_spiflash_read_user_cmd(uint32_t *status, uint8_t cmd);
 int _esp_rom_spiflash_unlock(void);
 int _esp_rom_spiflash_erase_block(uint32_t block_num);
@@ -90,6 +91,7 @@ extern const char _ctype_[];
 struct _reent;
 struct _reent *__getreent(void);
 void *_malloc_r(struct _reent *r, size_t n);
+void *_sbrk_r(struct _reent *r, ptrdiff_t incr);
 uint64_t systimer_hal_get_counter_value(void *hal, uint32_t counter_id);
 
 // AES functions defined in src/ets_aes.c

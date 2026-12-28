@@ -15,9 +15,9 @@
 #define ESP_ERR_INVALID_ARG         0x102
 #define ESP_ERR_INVALID_SIZE        0x104
 #define ESP_ERR_NOT_SUPPORTED       0x106
-#define ESP_ERR_FLASH_BASE          0x60000u
-#define ESP_ERR_FLASH_NOT_INIT      0x60003u
-#define ESP_ERR_FLASH_UNSUPPORTED_CHIP 0x60005u
+#define ESP_ERR_FLASH_BASE          0x6000u
+#define ESP_ERR_FLASH_NOT_INIT      0x6003u
+#define ESP_ERR_FLASH_UNSUPPORTED_CHIP 0x6005u
 
 #define G_ESP_FLASH_API_FUNCS_ADDR  0x4084FFE4u
 #define G_ESP_FLASH_DEFAULT_CHIP    0x4084FFE8u
@@ -449,4 +449,17 @@ int esp_flash_set_io_mode(esp_flash_t *chip, bool enable)
     }
     err = chip->chip_drv->set_io_mode(chip);
     return api->end(chip, err);
+}
+
+int check_chip_pointer_default(esp_flash_t **inout_chip)
+{
+    esp_flash_t *chip = *inout_chip;
+    if (chip == NULL) {
+        chip = *(esp_flash_t *volatile *)G_ESP_FLASH_DEFAULT_CHIP;
+    }
+    *inout_chip = chip;
+    if (chip == NULL || chip->chip_drv == NULL) {
+        return (int)ESP_ERR_FLASH_NOT_INIT;
+    }
+    return ESP_OK;
 }

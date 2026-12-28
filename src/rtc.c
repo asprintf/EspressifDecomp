@@ -79,3 +79,12 @@ void software_reset_cpu(void)
 {
     REG_SET_BIT(LP_SYS_CPU_RESET_REG, 1u << 28);
 }
+
+bool analog_super_wdt_reset_happened(uint32_t cpu_no)
+{
+    if (cpu_no == 1u && (REG_READ(LP_WDT_SWD_CONFIG_REG) & 1u)) {
+        REG_SET_BIT(LP_WDT_SWD_CONFIG_REG, 1u << 19);
+        return true;
+    }
+    return false;
+}

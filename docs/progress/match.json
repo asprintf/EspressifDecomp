@@ -569,13 +569,21 @@
       "src": "src/ets_misc.c",
       "status": "match"
     },
+    "0x4000407C": {
+      "name": "ets_run",
+      "obj_insns": 48,
+      "rom_insns": 52,
+      "score": 0.4,
+      "src": "src/ets_misc.c",
+      "status": "diff"
+    },
     "0x40004124": {
       "name": "print_hash",
       "obj_insns": 19,
       "rom_insns": 19,
-      "score": 0.9474,
+      "score": 1.0,
       "src": "src/ets_misc.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x40004212": {
       "name": "ets_common_command",
@@ -1849,6 +1857,14 @@
       "src": "src/uart.c",
       "status": "match"
     },
+    "0x4000B45A": {
+      "name": "uart_serial_init",
+      "obj_insns": 84,
+      "rom_insns": 83,
+      "score": 0.5389,
+      "src": "src/uart.c",
+      "status": "diff"
+    },
     "0x4000B532": {
       "name": "uart_serial_config",
       "obj_insns": 27,
@@ -1870,6 +1886,14 @@
       "obj_insns": 30,
       "rom_insns": 31,
       "score": 0.1967,
+      "src": "src/uart.c",
+      "status": "diff"
+    },
+    "0x4000B61C": {
+      "name": "uart_serial_baudrate_detect",
+      "obj_insns": 38,
+      "rom_insns": 44,
+      "score": 0.3415,
       "src": "src/uart.c",
       "status": "diff"
     },
@@ -2113,6 +2137,22 @@
       "src": "src/uart.c",
       "status": "match"
     },
+    "0x4000BE84": {
+      "name": "UartConnCheck",
+      "obj_insns": 48,
+      "rom_insns": 74,
+      "score": 0.3934,
+      "src": "src/uart.c",
+      "status": "diff"
+    },
+    "0x4000BF58": {
+      "name": "FlashDwnLdStartMsgProc",
+      "obj_insns": 39,
+      "rom_insns": 40,
+      "score": 0.6076,
+      "src": "src/uart_dwnld.c",
+      "status": "diff"
+    },
     "0x4000C092": {
       "name": "FlashDwnLdStopReqMsgProc",
       "obj_insns": 22,
@@ -2134,6 +2174,14 @@
       "obj_insns": 22,
       "rom_insns": 22,
       "score": 0.6818,
+      "src": "src/uart_dwnld.c",
+      "status": "diff"
+    },
+    "0x4000C130": {
+      "name": "MemPacketSendReqMsgProc",
+      "obj_insns": 48,
+      "rom_insns": 48,
+      "score": 0.9375,
       "src": "src/uart_dwnld.c",
       "status": "diff"
     },
@@ -2175,6 +2223,14 @@
       "rom_insns": 11,
       "score": 1.0,
       "src": "src/uart.c",
+      "status": "match"
+    },
+    "0x4000C2FC": {
+      "name": "FlashDwnLdDeflatedStartMsgProc",
+      "obj_insns": 38,
+      "rom_insns": 38,
+      "score": 1.0,
+      "src": "src/uart_dwnld.c",
       "status": "match"
     },
     "0x4000C468": {
@@ -4657,6 +4713,14 @@
       "src": "src/newlib_str.c",
       "status": "match"
     },
+    "0x4001927A": {
+      "name": "strcasestr",
+      "obj_insns": 57,
+      "rom_insns": 57,
+      "score": 1.0,
+      "src": "src/newlib_strcasestr.c",
+      "status": "match"
+    },
     "0x4001930E": {
       "name": "strcat",
       "obj_insns": 12,
@@ -4946,7 +5010,7 @@
       "status": "diff"
     }
   },
-  "matched": 431,
+  "matched": 434,
   "target": "esp32h2",
-  "total": 619
+  "total": 627
 }

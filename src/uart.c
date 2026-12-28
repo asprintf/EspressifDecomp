@@ -442,3 +442,97 @@ void send_packet(const uint8_t *p, int len)
     uart_tx_one_char2(0xC0u);
     uart_tx_send_queued_data(*(const uint8_t *)0x4084FEFCu);
 }
+
+void uart_serial_init(uint32_t uart_no)
+{
+    if (uart_no == 0u) {
+        REG_SET_BIT(0x60096000u, 1u);
+        REG_SET_BIT(0x60096000u, 2u);
+        REG_CLR_BIT(0x60096000u, 2u);
+        while (!(REG_READ(0x60096000u) & 4u)) {
+        }
+    } else if (uart_no == 1u) {
+        REG_SET_BIT(0x6009600Cu, 1u);
+        REG_SET_BIT(0x6009600Cu, 2u);
+        REG_CLR_BIT(0x6009600Cu, 2u);
+        while (!(REG_READ(0x6009600Cu) & 4u)) {
+        }
+    }
+    uart_hal_core_rst();
+    if (uart_no == 0u) {
+        REG_SET_BIT(0x60096000u, 2u);
+    } else if (uart_no == 1u) {
+        REG_SET_BIT(0x6009600Cu, 2u);
+    }
+    uart_hal_core_rst();
+    if (uart_no == 0u) {
+        REG_CLR_BIT(0x60096000u, 2u);
+        while (!(REG_READ(0x60096000u) & 4u)) {
+        }
+        uart_hal_gpio_tx_config(uart_no, 24u);
+        uart_hal_gpio_rx_config(uart_no, 23u);
+    } else if (uart_no == 1u) {
+        REG_CLR_BIT(0x6009600Cu, 2u);
+        while (!(REG_READ(0x6009600Cu) & 4u)) {
+        }
+    } else {
+        uart_hal_gpio_tx_config(uart_no, 24u);
+        uart_hal_gpio_rx_config(uart_no, 23u);
+    }
+    uart_hal_clk_enable(uart_no);
+    uart_hal_clk_source_sel(uart_no, 3u);
+}
+
+uint32_t uart_serial_baudrate_detect(uint32_t uart_no)
+{
+    uint32_t stop_check = 0u;
+    uint32_t *mode = (uint32_t *)0x4084FF14u;
+    if (*mode == 0u) {
+        *mode = 1u;
+    }
+    if (uart_hal_get_autobaud_sts(uart_no) == 0u) {
+        uart_hal_enable_glitch_filter(uart_no);
+        uart_hal_set_glitch_filter(uart_no, 4u);
+        uart_hal_enable_autobaud(uart_no);
+    }
+    void (*delay_us)(uint32_t) = *(void (*volatile *)(uint32_t))0x4084FFF8u;
+    while (uart_hal_get_rxd_edge_cnt(uart_no) <= 0x7Fu) {
+        if (stop_check != 0u) {
+            return 0u;
+        }
+        delay_us(1000u);
+    }
+    uint32_t low = uart_hal_get_low_pulse_cnt(uart_no);
+    uint32_t high = uart_hal_get_high_pulse_cnt(uart_no);
+    uart_hal_disable_autobaud(uart_no);
+    return (low + high) * 8u + 16u;
+}
+
+int UartConnCheck(uint32_t uart_no)
+{
+    uart_buff_switch((uint8_t)uart_no);
+    uint32_t *state = (uint32_t *)0x4084FF14u;
+    if (uart_no <= 1u && *state <= 1u) {
+        uint16_t div = (uint16_t)uart_baudrate_detect(uart_no);
+        if (div == 0u) {
+            return 0;
+        }
+        uart_div_modify(uart_no, div);
+        *state = 2u;
+    }
+    void (*delay_us)(uint32_t) = *(void (*volatile *)(uint32_t))0x4084FFF8u;
+    delay_us(1000u);
+    uint8_t *pkt = (uint8_t *)0x40847A78u;
+    if (RcvMsg(pkt, 0x2000) == 0 && (pkt[0] | ((uint32_t)pkt[1] << 8)) == 0x0800u) {
+        int retries = 8;
+        while (SendMsg(pkt, 0x10) != 1) {
+            if (--retries == 0) {
+                if (uart_no == 0u) {
+                    REG_WRITE(0x60010088u, 0u);
+                }
+                return 2;
+            }
+        }
+    }
+    return 0;
+}

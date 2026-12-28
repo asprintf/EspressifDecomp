@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="820" height="656" role="img" aria-label="Reconstruction progress: 82.2% of functions, 55.8% of code bytes">
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="656" role="img" aria-label="Reconstruction progress: 83.2% of functions, 57.4% of code bytes">
 <style>
 .bg{fill:#fff}.sep{stroke:#fff;stroke-width:2}.sep1{stroke:#fff;stroke-width:1}text{font-family:system-ui,sans-serif;fill:#191919}.m{fill:#666}
 .f0{fill:#f47230}.f1{fill:#0f4a96}.f2{fill:#257de0}.f3{fill:#84b9f3}.f4{fill:#d0d7de}
@@ -8,12 +8,12 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 431/752 functions byte-matched (57.3%), 34.7% of code bytes</text>
-<text class="m" font-size="11" x="20" y="46">618/752 reconstructed, 4 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">431</tspan></text>
-<rect class="f2" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">written, untested <tspan class="m">187</tspan></text>
-<rect class="f3" x="336" y="55" width="11" height="11" rx="2"/><text font-size="12" x="352" y="65">named <tspan class="m">134</tspan></text>
-<g><title>0x004000: 20 of 29 functions reconstructed</title>
+<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 434/752 functions byte-matched (57.7%), 35.1% of code bytes</text>
+<text class="m" font-size="11" x="20" y="46">626/752 reconstructed, 4 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC.</text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">434</tspan></text>
+<rect class="f2" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">written, untested <tspan class="m">192</tspan></text>
+<rect class="f3" x="336" y="55" width="11" height="11" rx="2"/><text font-size="12" x="352" y="65">named <tspan class="m">126</tspan></text>
+<g><title>0x004000: 21 of 29 functions reconstructed</title>
 <rect class="f0 sep1" x="21.0" y="88.0" width="72.1" height="93.6"><title>40004C40 MD5Transform, 2312 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="21.0" y="181.6" width="72.1" height="56.5"><title>40005FFA tdefl_start_dynamic_block, 1396 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f3 sep1" x="93.1" y="88.0" width="87.7" height="44.9"><title>40004510 ets_run_flash_bootloader, 1348 bytes, named</title></rect>
@@ -22,13 +22,13 @@
 <rect class="f0 sep1" x="93.1" y="168.0" width="24.3" height="26.6"><title>40005F1C tdefl_start_static_block, 222 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f3 sep1" x="93.1" y="194.7" width="24.3" height="22.8"><title>400043AC ets_config_flash_by_image_hdr, 190 bytes, named</title></rect>
 <rect class="f0 sep1" x="93.1" y="217.5" width="24.3" height="20.6"><title>4000557A MD5Update, 172 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f3 sep1" x="117.4" y="168.0" width="23.4" height="20.9"><title>4000407C ets_run, 168 bytes, named</title></rect>
+<rect class="f2 sep1" x="117.4" y="168.0" width="23.4" height="20.9"><title>4000407C ets_run, 168 bytes, written, untested</title></rect>
 <rect class="f2 sep1" x="140.8" y="168.0" width="21.8" height="20.9"><title>40004A54 crc32_le, 156 bytes, written, untested</title></rect>
 <rect class="f3 sep1" x="162.6" y="168.0" width="18.1" height="20.9"><title>4000448E ets_run_direct_boot, 130 bytes, named</title></rect>
 <rect class="f0 sep1" x="117.4" y="188.9" width="17.8" height="20.7"><title>40005626 MD5Final, 126 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="117.4" y="209.6" width="17.8" height="17.1"><title>40005998 tdefl_flush_output_buffer, 104 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f3 sep1" x="117.4" y="226.6" width="17.8" height="11.5"><title>400041CC check_condCOUNTER.4730, 70 bytes, named</title></rect>
-<rect class="f2 sep1" x="135.2" y="188.9" width="15.3" height="12.9"><title>40004124 print_hash, 68 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="135.2" y="188.9" width="15.3" height="12.9"><title>40004124 print_hash, 68 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f2 sep1" x="150.5" y="188.9" width="15.3" height="12.9"><title>40004B64 crc16_be, 68 bytes, written, untested</title></rect>
 <rect class="f3 sep1" x="165.9" y="188.9" width="14.9" height="12.9"><title>40004168 check_condCOUNTER.4714, 66 bytes, named</title></rect>
 <rect class="f3 sep1" x="135.2" y="201.9" width="14.7" height="13.1"><title>400056A4 md5_vector, 66 bytes, named</title></rect>
@@ -43,7 +43,7 @@
 <rect class="f2 sep1" x="172.0" y="216.4" width="8.8" height="12.0"><title>4000446A ets_loader_is_direct_boot_jump, 36 bytes, written, untested</title></rect>
 <rect class="f3 sep1" x="162.2" y="228.3" width="10.2" height="9.8"><title>400041AA check_condCOUNTER.4694, 34 bytes, named</title></rect>
 <rect class="f0 sep1" x="172.4" y="228.3" width="8.4" height="9.8"><title>40004060 ets_clock_init, 28 bytes, written, untested, byte-matched (GCC)</title></rect>
-<text class="m" font-size="10" x="24.0" y="85.0">04000  20/29</text>
+<text class="m" font-size="10" x="24.0" y="85.0">04000  21/29</text>
 </g>
 <g><title>0x00E000: 72 of 83 functions reconstructed</title>
 <rect class="f3 sep1" x="21.0" y="253.1" width="33.5" height="61.8"><title>4000F850 spi_flash_mmap_pages, 710 bytes, named</title></rect>
@@ -213,22 +213,22 @@
 <rect class="f0 sep1" x="332.8" y="235.5" width="8.0" height="3.7"><title>40003C5C ets_get_secure_boot_version, 10 bytes, written, untested, byte-matched (GCC)</title></rect>
 <text class="m" font-size="10" x="185.7" y="85.0">02000  49/79</text>
 </g>
-<g><title>0x00A000: 68 of 80 functions reconstructed</title>
+<g><title>0x00A000: 72 of 80 functions reconstructed</title>
 <rect class="f3 sep1" x="182.7" y="254.1" width="59.6" height="60.0"><title>4000A21C tlsf_memalign_offs, 1228 bytes, named</title></rect>
 <rect class="f3 sep1" x="182.7" y="314.1" width="59.6" height="46.2"><title>4000AA5E tlsf_realloc, 946 bytes, named</title></rect>
 <rect class="f3 sep1" x="182.7" y="360.4" width="59.6" height="42.6"><title>4000A6F6 tlsf_free, 872 bytes, named</title></rect>
 <rect class="f3 sep1" x="242.4" y="254.1" width="45.0" height="35.1"><title>4000BC44 UartSecureDwnLdProc, 542 bytes, named</title></rect>
 <rect class="f3 sep1" x="287.4" y="254.1" width="30.6" height="35.1"><title>4000BA6C recv_packet, 368 bytes, named</title></rect>
 <rect class="f2 sep1" x="318.0" y="254.1" width="22.8" height="35.1"><title>4000A10A tlsf_remove_pool, 274 bytes, written, untested</title></rect>
-<rect class="f3 sep1" x="242.4" y="289.2" width="27.1" height="23.2"><title>4000B45A uart_serial_init, 216 bytes, named</title></rect>
-<rect class="f3 sep1" x="269.5" y="289.2" width="26.6" height="23.2"><title>4000BE84 UartConnCheck, 212 bytes, named</title></rect>
+<rect class="f2 sep1" x="242.4" y="289.2" width="27.1" height="23.2"><title>4000B45A uart_serial_init, 216 bytes, written, untested</title></rect>
+<rect class="f2 sep1" x="269.5" y="289.2" width="26.6" height="23.2"><title>4000BE84 UartConnCheck, 212 bytes, written, untested</title></rect>
 <rect class="f3 sep1" x="296.1" y="289.2" width="25.4" height="23.2"><title>4000BFC8 FilePacketSendReqMsgProc, 202 bytes, named</title></rect>
 <rect class="f2 sep1" x="321.5" y="289.2" width="19.3" height="23.2"><title>4000B2B4 multi_heap_get_info_impl, 154 bytes, written, untested</title></rect>
 <rect class="f0 sep1" x="242.4" y="312.4" width="20.0" height="21.6"><title>4000B0C8 multi_heap_realloc_impl, 148 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f3 sep1" x="242.4" y="334.0" width="20.0" height="18.4"><title>4000B61C uart_serial_baudrate_detect, 126 bytes, named</title></rect>
+<rect class="f2 sep1" x="242.4" y="334.0" width="20.0" height="18.4"><title>4000B61C uart_serial_baudrate_detect, 126 bytes, written, untested</title></rect>
 <rect class="f2 sep1" x="242.4" y="352.4" width="20.0" height="17.2"><title>4000B15C multi_heap_aligned_alloc_impl_offs, 118 bytes, written, untested</title></rect>
 <rect class="f2 sep1" x="242.4" y="369.7" width="20.0" height="16.9"><title>4000AEDC multi_heap_register_impl, 116 bytes, written, untested</title></rect>
-<rect class="f3 sep1" x="242.4" y="386.6" width="20.0" height="16.4"><title>4000BF58 FlashDwnLdStartMsgProc, 112 bytes, named</title></rect>
+<rect class="f2 sep1" x="242.4" y="386.6" width="20.0" height="16.4"><title>4000BF58 FlashDwnLdStartMsgProc, 112 bytes, written, untested</title></rect>
 <rect class="f3 sep1" x="262.3" y="312.4" width="16.1" height="18.5"><title>4000B34E usb_serial_device_tx_one_char, 102 bytes, named</title></rect>
 <rect class="f2 sep1" x="278.4" y="312.4" width="16.1" height="18.5"><title>4000B964 send_packet, 102 bytes, written, untested</title></rect>
 <rect class="f2 sep1" x="294.5" y="312.4" width="15.8" height="18.5"><title>4000B5B8 uart_serial_param_attach, 100 bytes, written, untested</title></rect>
@@ -294,9 +294,9 @@
 <rect class="f0 sep1" x="337.4" y="396.1" width="3.4" height="3.5"><title>4000AE2E tlsf_align_size, 4 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="334.1" y="399.5" width="3.4" height="3.5"><title>4000AEC2 multi_heap_get_block_address_impl, 4 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="337.4" y="399.5" width="3.4" height="3.5"><title>4000AF50 multi_heap_set_lock, 4 bytes, written, untested, byte-matched (GCC)</title></rect>
-<text class="m" font-size="10" x="185.7" y="251.1">0A000  68/80</text>
+<text class="m" font-size="10" x="185.7" y="251.1">0A000  72/80</text>
 </g>
-<g><title>0x00C000: 61 of 78 functions reconstructed</title>
+<g><title>0x00C000: 63 of 78 functions reconstructed</title>
 <rect class="f3 sep1" x="342.8" y="88.0" width="37.7" height="57.1"><title>4000C660 UartDwnLdProc, 738 bytes, named</title></rect>
 <rect class="f3 sep1" x="342.8" y="145.1" width="37.7" height="38.6"><title>4000CF3A SPI_Common_Command, 498 bytes, named</title></rect>
 <rect class="f3 sep1" x="342.8" y="183.7" width="37.7" height="31.3"><title>4000DE4E esp_rom_spiflash_write_encrypted_dest, 404 bytes, named</title></rect>
@@ -313,14 +313,14 @@
 <rect class="f3 sep1" x="380.5" y="142.6" width="22.4" height="23.2"><title>4000CBFC SPI_read_data, 178 bytes, named</title></rect>
 <rect class="f3 sep1" x="380.5" y="165.8" width="22.4" height="21.9"><title>4000DBCC _SPIEraseArea, 168 bytes, named</title></rect>
 <rect class="f2 sep1" x="380.5" y="187.7" width="22.4" height="19.8"><title>4000CB64 SelectSpiFunction, 152 bytes, written, untested</title></rect>
-<rect class="f3 sep1" x="380.5" y="207.6" width="22.4" height="16.7"><title>4000C130 MemPacketSendReqMsgProc, 128 bytes, named</title></rect>
+<rect class="f2 sep1" x="380.5" y="207.6" width="22.4" height="16.7"><title>4000C130 MemPacketSendReqMsgProc, 128 bytes, written, untested</title></rect>
 <rect class="f2 sep1" x="380.5" y="224.3" width="22.4" height="15.9"><title>4000D744 esp_rom_spiflash_config_readmode, 122 bytes, written, untested</title></rect>
 <rect class="f2 sep1" x="402.9" y="142.6" width="19.6" height="17.9"><title>4000C9DC esp_rom_spi_set_rd_cmd_bit_len, 120 bytes, written, untested</title></rect>
 <rect class="f2 sep1" x="422.5" y="142.6" width="19.3" height="17.9"><title>4000CCAE esp_rom_spiflash_read_user_cmd, 118 bytes, written, untested</title></rect>
 <rect class="f0 sep1" x="441.8" y="142.6" width="19.0" height="17.9"><title>4000CD24 esp_rom_spiflash_read_status, 116 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f3 sep1" x="460.7" y="142.6" width="18.6" height="17.9"><title>4000C1E2 UartRegWriteProc, 114 bytes, named</title></rect>
 <rect class="f2 sep1" x="479.3" y="142.6" width="18.0" height="17.9"><title>4000D626 esp_rom_spi_flash_update_id, 110 bytes, written, untested</title></rect>
-<rect class="f3 sep1" x="402.9" y="160.4" width="17.0" height="17.5"><title>4000C2FC FlashDwnLdDeflatedStartMsgProc, 102 bytes, named</title></rect>
+<rect class="f0 sep1" x="402.9" y="160.4" width="17.0" height="17.5"><title>4000C2FC FlashDwnLdDeflatedStartMsgProc, 102 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f2 sep1" x="402.9" y="178.0" width="17.0" height="16.9"><title>4000D7F8 SPIMasterReadModeCnfig, 98 bytes, written, untested</title></rect>
 <rect class="f2 sep1" x="402.9" y="194.8" width="17.0" height="15.8"><title>4000D8CC _esp_rom_spiflash_erase_block, 92 bytes, written, untested</title></rect>
 <rect class="f2 sep1" x="402.9" y="210.6" width="17.0" height="15.8"><title>4000D944 _esp_rom_spiflash_erase_sector, 92 bytes, written, untested</title></rect>
@@ -375,7 +375,7 @@
 <rect class="f0 sep1" x="488.5" y="228.3" width="4.4" height="7.9"><title>4000C1D6 UartConnectProc, 12 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="492.9" y="228.3" width="4.4" height="7.9"><title>4000DDF8 spi_flash_enable_cache, 12 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="488.5" y="236.2" width="8.8" height="4.0"><title>4000DE42 esp_rom_spiflash_write_encrypted_disable, 12 bytes, written, untested, byte-matched (GCC)</title></rect>
-<text class="m" font-size="10" x="345.8" y="85.0">0C000  61/78</text>
+<text class="m" font-size="10" x="345.8" y="85.0">0C000  63/78</text>
 </g>
 <g><title>0x006000: 8 of 8 functions reconstructed</title>
 <rect class="f0 sep1" x="342.8" y="255.2" width="83.0" height="147.8"><title>40006AEC tinfl_decompress, 4212 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -644,7 +644,7 @@
 <rect class="f0 sep1" x="797.0" y="228.7" width="2.0" height="2.9"><title>40011BF6 uart_hal_core_rst, 2 bytes, written, untested, byte-matched (GCC)</title></rect>
 <text class="m" font-size="10" x="654.3" y="85.0">10000  138/145</text>
 </g>
-<g><title>0x018000: 69 of 76 functions reconstructed</title>
+<g><title>0x018000: 70 of 76 functions reconstructed</title>
 <rect class="f3 sep1" x="499.3" y="246.7" width="43.7" height="51.0"><title>400185CA _vfiprintf_r, 764 bytes, named</title></rect>
 <rect class="f0 sep1" x="543.0" y="246.7" width="38.9" height="51.0"><title>40018DA6 qsort, 680 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f3 sep1" x="581.8" y="246.7" width="38.4" height="51.0"><title>400189F2 _printf_i, 672 bytes, named</title></rect>
@@ -655,7 +655,7 @@
 <rect class="f0 sep1" x="531.4" y="297.7" width="25.0" height="22.2"><title>40018362 memcpy, 190 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="556.4" y="297.7" width="22.3" height="22.2"><title>400190C4 rand, 170 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="578.7" y="297.7" width="22.1" height="22.2"><title>4001848E memset, 168 bytes, tested, byte-matched (GCC)</title></rect>
-<rect class="f3 sep1" x="600.8" y="297.7" width="19.5" height="22.2"><title>4001927A strcasestr, 148 bytes, named</title></rect>
+<rect class="f0 sep1" x="600.8" y="297.7" width="19.5" height="22.2"><title>4001927A strcasestr, 148 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="531.4" y="319.9" width="17.5" height="19.7"><title>4001904E srand, 118 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="531.4" y="339.6" width="17.5" height="17.4"><title>400195C8 strlen, 104 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="531.4" y="356.9" width="17.5" height="16.4"><title>4001946A strcpy, 98 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -721,7 +721,7 @@
 <rect class="f0 sep1" x="614.8" y="399.8" width="1.8" height="3.2"><title>400199E8 _strtol_r, 2 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="616.6" y="399.8" width="1.8" height="3.2"><title>40019B46 _strtoul_r, 2 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f2 sep1" x="618.4" y="399.8" width="1.8" height="3.2"><title>40019C98 utoa, 2 bytes, written, untested</title></rect>
-<text class="m" font-size="10" x="502.3" y="243.7">18000  69/76</text>
+<text class="m" font-size="10" x="502.3" y="243.7">18000  70/76</text>
 </g>
 <g><title>0x000000: 20 of 31 functions reconstructed</title>
 <rect class="f3 sep1" x="622.2" y="246.7" width="103.5" height="74.4"><title>400015EA ets_efuse_rs_calculate, 2648 bytes, named</title></rect>

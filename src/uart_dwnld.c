@@ -154,3 +154,100 @@ int GetSecurityInfoProc(const void *pkt, uint32_t *err, void *out_buf)
     memcpy(out_buf, info, sizeof(info));
     return 0;
 }
+
+typedef struct {
+    uint32_t remain_size;
+    uint32_t total_size;
+    uint32_t block_size;
+    uint32_t written_size;
+    uint32_t start_addr;
+    uint32_t entry_addr;
+    uint32_t state;
+    uint8_t encrypted;
+    uint8_t pad[3];
+    uint8_t *buf_ptr;
+    uint8_t buf[32768];
+    uint32_t inflated_size;
+} flash_dwnld_ctx_t;
+
+int FlashDwnLdStartMsgProc(const uart_dwnld_pkt_t *pkt, uint32_t *err, flash_dwnld_ctx_t *ctx)
+{
+    if (pkt->size != 20u || pkt->p2 > 0x1800u) {
+        *err = 5u;
+        return 1;
+    }
+    if (pkt->p4 != 0u && (REG_READ(0x600B0830u) & 0x100000u) != 0u) {
+        *err = 100u;
+        return 1;
+    }
+    ctx->remain_size = pkt->p0;
+    ctx->total_size = pkt->p1;
+    ctx->block_size = pkt->p2;
+    ctx->entry_addr = pkt->p3;
+    ctx->written_size = 0u;
+    ctx->start_addr = 0u;
+    ctx->encrypted = (pkt->p4 != 0u);
+    if (SPIEraseArea(pkt->p3, pkt->p0) != 0) {
+        *err = 6u;
+        return 1;
+    }
+    return 0;
+}
+
+int FlashDwnLdDeflatedStartMsgProc(const uart_dwnld_pkt_t *pkt, uint32_t *err, flash_dwnld_ctx_t *ctx)
+{
+    if (pkt->size != 20u) {
+        *err = 5u;
+        return 1;
+    }
+    if (pkt->p2 > 0x1800u) {
+        *err = 5u;
+        return 1;
+    }
+    if (pkt->p4 != 0u) {
+        *err = 100u;
+        return 1;
+    }
+    ctx->remain_size = pkt->p0;
+    ctx->total_size = pkt->p1;
+    ctx->block_size = pkt->p2;
+    ctx->entry_addr = pkt->p3;
+    ctx->written_size = 0u;
+    ctx->start_addr = 0u;
+    ctx->encrypted = 0u;
+    ctx->inflated_size = 0u;
+    ctx->buf_ptr = ctx->buf;
+    if (SPIEraseArea(pkt->p3, pkt->p0) != 0) {
+        *err = 6u;
+        return 1;
+    }
+    return 0;
+}
+
+int MemPacketSendReqMsgProc(const uart_dwnld_pkt_t *pkt, uint32_t *err, uart_dwnld_ctx_t *ctx)
+{
+    if (pkt->size > 0x1810u) {
+        *err = 5u;
+        return 1;
+    }
+    uint32_t seq = pkt->p1;
+    if (seq != ctx->written_size || ctx->block_size < pkt->p0) {
+        *err = 5u;
+        return 1;
+    }
+    ctx->written_size = seq + 1u;
+    uint8_t expect = (uint8_t)pkt->value;
+    const uint8_t *data = (const uint8_t *)&pkt->p4;
+    uint8_t csum = 0xEFu;
+    for (int i = 0; i < (int)pkt->p0; i++) {
+        csum ^= data[i];
+    }
+    if (csum != expect) {
+        *err = 7u;
+        return 1;
+    }
+    memcpy((void *)(uintptr_t)ctx->entry_addr, data, pkt->p0);
+    ctx->start_addr += pkt->p0;
+    ctx->entry_addr += pkt->p0;
+    return 0;
+}

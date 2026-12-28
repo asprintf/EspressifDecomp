@@ -30,6 +30,8 @@ void uart_hal_rxfifo_rst(uint32_t uart_no);
 void uart_hal_set_rx_stop_err(uint32_t uart_no);
 uint32_t uart_hal_get_txfifo_count(uint32_t uart_no);
 uint32_t uart_hal_get_rxfifo_count(uint32_t uart_no);
+void uart_hal_core_rst(void);
+void uart_hal_clk_enable(uint32_t uart_no);
 void uart_hal_clk_set_div(uint32_t uart_no, uint32_t div);
 void uart_hal_clk_source_sel(uint32_t uart_no, uint32_t src);
 void uart_hal_set_parity(uint32_t uart_no, uint32_t parity);

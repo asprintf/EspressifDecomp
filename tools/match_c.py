@@ -345,7 +345,7 @@ def parse_rom_slice(
     tokens: list[tuple[str, str]] = []
     for _pc, mnem, ops in insns:
         if mnem == "lui":
-            m_hi_trk = re.match(r"^(x\d+),\s*0x(4001[def]|40020)$", ops)
+            m_hi_trk = re.match(r"^(x\d+),\s*0x(4001[cdef]|40020)$", ops)
             if m_hi_trk:
                 prev_ro_regs[m_hi_trk.group(1)] = True
             else:
@@ -384,8 +384,9 @@ def parse_rom_slice(
                     continue
             elif mnem == "addi" and _pc is not None:
                 m_lo = re.match(r"^(x\d+),\s*(x\d+),\s*-?\d+$", ops_nc)
-                if m_lo and m_lo.group(1) == m_lo.group(2) and prev_ro_regs.get(m_lo.group(2)):
-                    prev_ro_regs.pop(m_lo.group(2), None)
+                if m_lo and prev_ro_regs.get(m_lo.group(2)):
+                    if m_lo.group(1) == m_lo.group(2):
+                        prev_ro_regs.pop(m_lo.group(2), None)
                     tokens.append((mnem, f"{m_lo.group(1)},{m_lo.group(2)},<ro-lo>"))
                     continue
                 m_rd = re.match(r"^(x\d+),", ops_nc)

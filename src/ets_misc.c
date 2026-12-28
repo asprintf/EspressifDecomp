@@ -155,6 +155,54 @@ int detect_uart_usb_spi_sdio_boot_mode(void)
     return mode;
 }
 
+typedef struct {
+    void (*handler)(void *event);
+    void *queue;
+    uint8_t qlen;
+    uint8_t put;
+    uint8_t get;
+    uint8_t cnt;
+    uint32_t mask;
+} ets_task_t;
+
+void ets_run(void)
+{
+    volatile uint32_t *pending = (volatile uint32_t *)0x4084FB98u;
+    ets_task_t *tasks = (ets_task_t *)0x4084FB9Cu;
+    void (**idle_cb)(void *) = (void (**)(void *))0x4084FB94u;
+    void **idle_arg = (void **)0x4084FB90u;
+
+    for (;;) {
+        for (;;) {
+            ets_intr_lock();
+            uint32_t p = *pending;
+            uint32_t prio = (uint8_t)(32u - (uint32_t)__builtin_clz(p));
+            if (prio == 0u) {
+                break;
+            }
+            ets_task_t *t = &tasks[prio - 1u];
+            uint8_t get = t->get;
+            void *event = (uint8_t *)t->queue + (get * 8u);
+            get++;
+            t->get = get;
+            if (t->qlen == get) {
+                t->get = 0u;
+            }
+            uint8_t cnt = (uint8_t)(t->cnt - 1u);
+            t->cnt = cnt;
+            if (cnt == 0u) {
+                *pending = p & ~t->mask;
+            }
+            ets_intr_unlock();
+            t->handler(event);
+        }
+        if (*idle_cb) {
+            (*idle_cb)(*idle_arg);
+        }
+        ets_waiti0();
+    }
+}
+
 void systimer_hal_enable_alarm_int(systimer_hal_context_t *hal, uint32_t alarm_id)
 {
     hal->dev[25] |= (1u << alarm_id);

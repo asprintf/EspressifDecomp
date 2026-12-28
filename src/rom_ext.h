@@ -151,6 +151,8 @@ bool ets_efuse_program(uint32_t block);
 bool ets_efuse_secure_boot_enabled(void);
 bool ets_efuse_secure_boot_aggressive_revoke_enabled(void);
 uint32_t ets_efuse_get_key_purpose(uint32_t block);
+void ets_waiti0(void);
+int SPIEraseArea(uint32_t start_addr, uint32_t area_len);
 
 #ifdef __cplusplus
 }

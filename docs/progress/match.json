@@ -1565,7 +1565,7 @@
       "name": "multi_heap_register_impl",
       "obj_insns": 34,
       "rom_insns": 39,
-      "score": 0.4932,
+      "score": 0.5205,
       "src": "src/tlsf_api.c",
       "status": "diff"
     },
@@ -1605,15 +1605,15 @@
       "name": "multi_heap_get_first_block",
       "obj_insns": 17,
       "rom_insns": 17,
-      "score": 0.9412,
+      "score": 1.0,
       "src": "src/tlsf_api.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000AFD0": {
       "name": "multi_heap_get_next_block",
       "obj_insns": 21,
       "rom_insns": 21,
-      "score": 0.9048,
+      "score": 0.9524,
       "src": "src/tlsf_api.c",
       "status": "diff"
     },
@@ -1645,7 +1645,7 @@
       "name": "multi_heap_realloc_impl",
       "obj_insns": 52,
       "rom_insns": 54,
-      "score": 0.8302,
+      "score": 0.8491,
       "src": "src/tlsf_api.c",
       "status": "diff"
     },
@@ -1669,7 +1669,7 @@
       "name": "multi_heap_check",
       "obj_insns": 29,
       "rom_insns": 30,
-      "score": 0.678,
+      "score": 0.7119,
       "src": "src/tlsf_api.c",
       "status": "diff"
     },
@@ -1677,7 +1677,7 @@
       "name": "multi_heap_dump",
       "obj_insns": 29,
       "rom_insns": 29,
-      "score": 0.8966,
+      "score": 0.931,
       "src": "src/tlsf_api.c",
       "status": "diff"
     },
@@ -2469,7 +2469,7 @@
       "name": "esp_flash_write_encrypted",
       "obj_insns": 85,
       "rom_insns": 99,
-      "score": 0.5326,
+      "score": 0.5435,
       "src": "src/esp_flash.c",
       "status": "diff"
     },
@@ -2629,7 +2629,7 @@
       "name": "spi_flash_chip_generic_get_write_protect",
       "obj_insns": 25,
       "rom_insns": 25,
-      "score": 0.92,
+      "score": 0.96,
       "src": "src/spi_flash_chip_generic.c",
       "status": "diff"
     },
@@ -3493,33 +3493,33 @@
       "name": "malloc",
       "obj_insns": 11,
       "rom_insns": 11,
-      "score": 0.9091,
+      "score": 1.0,
       "src": "src/syscall_stubs.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x400113DA": {
       "name": "free",
       "obj_insns": 11,
       "rom_insns": 11,
-      "score": 0.9091,
+      "score": 1.0,
       "src": "src/syscall_stubs.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x400113FA": {
       "name": "realloc",
       "obj_insns": 13,
       "rom_insns": 13,
-      "score": 0.9231,
+      "score": 1.0,
       "src": "src/syscall_stubs.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4001141E": {
       "name": "calloc",
       "obj_insns": 13,
       "rom_insns": 13,
-      "score": 0.9231,
+      "score": 1.0,
       "src": "src/syscall_stubs.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x40011442": {
       "name": "_printf_float",
@@ -4099,9 +4099,9 @@
     },
     "0x40018D0A": {
       "name": "swapfunc",
-      "obj_insns": 24,
+      "obj_insns": 22,
       "rom_insns": 23,
-      "score": 0.766,
+      "score": 0.4889,
       "src": "src/newlib_stdlib.c",
       "status": "diff"
     },
@@ -4173,7 +4173,7 @@
       "name": "strdup",
       "obj_insns": 8,
       "rom_insns": 8,
-      "score": 0.25,
+      "score": 0.375,
       "src": "src/newlib_str.c",
       "status": "diff"
     },
@@ -4253,7 +4253,7 @@
       "name": "strndup",
       "obj_insns": 10,
       "rom_insns": 12,
-      "score": 0.2727,
+      "score": 0.3636,
       "src": "src/newlib_str.c",
       "status": "diff"
     },
@@ -4325,7 +4325,7 @@
       "name": "sbrk",
       "obj_insns": 8,
       "rom_insns": 8,
-      "score": 0.25,
+      "score": 0.375,
       "src": "src/newlib_str.c",
       "status": "diff"
     },
@@ -4362,7 +4362,7 @@
       "status": "diff"
     }
   },
-  "matched": 369,
+  "matched": 374,
   "target": "esp32h2",
   "total": 546
 }

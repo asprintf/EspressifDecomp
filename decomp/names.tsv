@@ -584,6 +584,8 @@ addr	name	evidence
 0x40011320	_write_r	wokwisym
 0x40011334	_lseek_r	wokwisym
 0x40011348	_read_r	wokwisym
+0x4001135C	__assert_func	newlib
+0x400113A6	__getreent	newlib
 0x400113BA	malloc	wokwisym
 0x400113DA	free	wokwisym
 0x400113FA	realloc	wokwisym

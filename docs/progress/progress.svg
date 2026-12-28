@@ -8,10 +8,10 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 368/752 functions byte-matched (48.9%), 29.5% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 373/752 functions byte-matched (49.6%), 29.7% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">545/752 reconstructed, 0 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">368</tspan></text>
-<rect class="f2" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">written, untested <tspan class="m">177</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">373</tspan></text>
+<rect class="f2" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">written, untested <tspan class="m">172</tspan></text>
 <rect class="f3" x="336" y="55" width="11" height="11" rx="2"/><text font-size="12" x="352" y="65">named <tspan class="m">207</tspan></text>
 <g><title>0x004000: 19 of 29 functions reconstructed</title>
 <rect class="f0 sep1" x="21.0" y="88.0" width="72.1" height="93.6"><title>40004C40 MD5Transform, 2312 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -246,7 +246,7 @@
 <rect class="f2 sep1" x="276.7" y="359.8" width="13.4" height="14.8"><title>4000AE7E assert_valid_block, 68 bytes, written, untested</title></rect>
 <rect class="f2 sep1" x="276.7" y="374.6" width="13.4" height="14.4"><title>4000B81C uart_tx_one_char2, 66 bytes, written, untested</title></rect>
 <rect class="f2 sep1" x="276.7" y="389.0" width="13.4" height="14.0"><title>4000AFD0 multi_heap_get_next_block, 64 bytes, written, untested</title></rect>
-<rect class="f2 sep1" x="290.1" y="344.5" width="15.2" height="11.2"><title>4000AF96 multi_heap_get_first_block, 58 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="290.1" y="344.5" width="15.2" height="11.2"><title>4000AF96 multi_heap_get_first_block, 58 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="305.2" y="344.5" width="13.6" height="11.2"><title>4000B584 uart_serial_intr_config, 52 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="318.8" y="344.5" width="11.5" height="11.2"><title>4000AE52 multi_heap_dump_tlsf, 44 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="330.3" y="344.5" width="10.5" height="11.2"><title>4000B6B4 uart_serial_tx_one_char, 40 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -541,16 +541,16 @@
 <rect class="f0 sep1" x="789.2" y="142.6" width="9.8" height="10.7"><title>400100A0 Cache_Get_Mode, 36 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f2 sep1" x="717.8" y="153.2" width="10.4" height="10.0"><title>40010256 Cache_Suspend_ICache_Autoload, 36 bytes, written, untested</title></rect>
 <rect class="f0 sep1" x="717.8" y="163.2" width="10.4" height="10.0"><title>400109BE gpio_matrix_in, 36 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="717.8" y="173.3" width="10.4" height="10.0"><title>400113FA realloc, 36 bytes, written, untested</title></rect>
-<rect class="f2 sep1" x="717.8" y="183.3" width="10.4" height="10.0"><title>4001141E calloc, 36 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="717.8" y="173.3" width="10.4" height="10.0"><title>400113FA realloc, 36 bytes, written, untested, byte-matched (GCC)</title></rect>
+<rect class="f0 sep1" x="717.8" y="183.3" width="10.4" height="10.0"><title>4001141E calloc, 36 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="717.8" y="193.3" width="10.4" height="10.0"><title>40011CD8 uart_hal_set_stop_bits_num, 36 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="717.8" y="203.3" width="10.4" height="9.5"><title>40010986 gpio_pin_wakeup_disable, 34 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="717.8" y="212.7" width="10.4" height="9.5"><title>40010A8E gpio_pad_pullup, 34 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="717.8" y="222.2" width="10.4" height="9.5"><title>40010AB0 gpio_pad_pulldown, 34 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f3 sep1" x="728.2" y="153.2" width="10.6" height="9.3"><title>40011DC4 tee_hal_config_master_mode, 34 bytes, named</title></rect>
 <rect class="f0 sep1" x="738.9" y="153.2" width="10.0" height="9.3"><title>40010A44 gpio_pad_select_gpio, 32 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="748.9" y="153.2" width="10.0" height="9.3"><title>400113BA malloc, 32 bytes, written, untested</title></rect>
-<rect class="f2 sep1" x="758.9" y="153.2" width="10.0" height="9.3"><title>400113DA free, 32 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="748.9" y="153.2" width="10.0" height="9.3"><title>400113BA malloc, 32 bytes, written, untested, byte-matched (GCC)</title></rect>
+<rect class="f0 sep1" x="758.9" y="153.2" width="10.0" height="9.3"><title>400113DA free, 32 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f3 sep1" x="768.9" y="153.2" width="10.0" height="9.3"><title>400114AE _global_interrupt_handler, 32 bytes, named</title></rect>
 <rect class="f0 sep1" x="779.0" y="153.2" width="10.0" height="9.3"><title>40011A46 uart_ll_update, 32 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="789.0" y="153.2" width="10.0" height="9.3"><title>40011AC2 uart_hal_disable_autobaud, 32 bytes, written, untested, byte-matched (GCC)</title></rect>

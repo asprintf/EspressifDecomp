@@ -150,8 +150,8 @@ char *strtok_r(char *s, const char *delim, char **lasts)
 
 void swapfunc(char *a, char *b, int n, int swaptype)
 {
-    if (swaptype <= 1) {
-        long i = (long)n / (long)sizeof(long);
+    if (swaptype != 2) {
+        long i = (long)((unsigned int)n / sizeof(long));
         long *pi = (long *)a;
         long *pj = (long *)b;
         do {

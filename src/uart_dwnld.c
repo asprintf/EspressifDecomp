@@ -125,7 +125,7 @@ int GetSecurityInfoProc(const void *pkt, uint32_t *err, void *out_buf)
     if (ets_efuse_security_download_modes_enabled()) {
         info[0] |= 4u;
     }
-    uint32_t d1 = REG_READ(0x600B0834u);
+    uint32_t d1 = REG_READ(EFUSE_RD_REPEAT_DATA1_REG);
     if (d1 & 0x200000u) {
         info[0] |= 8u;
     }
@@ -135,7 +135,7 @@ int GetSecurityInfoProc(const void *pkt, uint32_t *err, void *out_buf)
     if (d1 & 0x800000u) {
         info[0] |= 0x20u;
     }
-    uint32_t d0 = REG_READ(0x600B0830u);
+    uint32_t d0 = REG_READ(EFUSE_RD_REPEAT_DATA0_REG);
     uint32_t crypt_cnt = (d0 >> 16) & 7u;
     if (crypt_cnt == 1u || crypt_cnt == 2u || crypt_cnt == 4u || crypt_cnt == 7u) {
         info[0] |= 0x40u;
@@ -178,7 +178,7 @@ int FlashDwnLdStartMsgProc(const uart_dwnld_pkt_t *pkt, uint32_t *err, flash_dwn
         *err = 5u;
         return 1;
     }
-    if (pkt->p4 != 0u && (REG_READ(0x600B0830u) & 0x100000u) != 0u) {
+    if (pkt->p4 != 0u && (REG_READ(EFUSE_RD_REPEAT_DATA0_REG) & 0x100000u) != 0u) {
         *err = 100u;
         return 1;
     }
@@ -382,7 +382,7 @@ void *GetUartDevice(void)
 int UartConnCheck(uint32_t uart_no)
 {
     uart_buff_switch((uint8_t)uart_no);
-    uint32_t *state = (uint32_t *)0x4084FF14u;
+    uint32_t *state = (uint32_t *)G_UART_DWNLD_STATE_ADDR;
     if (uart_no <= 1u && *state <= 1u) {
         uint16_t div = (uint16_t)uart_baudrate_detect(uart_no);
         if (div == 0u) {
@@ -391,15 +391,14 @@ int UartConnCheck(uint32_t uart_no)
         uart_div_modify(uart_no, div);
         *state = 2u;
     }
-    void (*delay_us)(uint32_t) = *(void (*volatile *)(uint32_t))0x4084FFF8u;
-    delay_us(1000u);
-    uint8_t *pkt = (uint8_t *)0x40847A78u;
+    ets_ops_table_ptr->delay_us(1000u);
+    uint8_t *pkt = (uint8_t *)G_UART_DWNLD_BUF_ADDR;
     if (RcvMsg(pkt, 0x2000) == 0 && (pkt[0] | ((uint32_t)pkt[1] << 8)) == 0x0800u) {
         int retries = 8;
         while (SendMsg(pkt, 0x10) != 1) {
             if (--retries == 0) {
                 if (uart_no == 0u) {
-                    REG_WRITE(0x60010088u, 0u);
+                    REG_WRITE(INTMTX_CORE0_UART1_INTR_MAP_REG, 0u);
                 }
                 return 2;
             }

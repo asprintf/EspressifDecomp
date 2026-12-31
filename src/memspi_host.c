@@ -9,6 +9,7 @@
 #include <stdint.h>
 #include <string.h>
 #include "rom_ext.h"
+#include "rom_regs.h"
 
 typedef struct spi_flash_host_inst spi_flash_host_inst_t;
 
@@ -72,7 +73,7 @@ int memspi_host_read_status_hs(spi_flash_host_inst_t *host, uint8_t *out_sr)
 
 int memspi_host_flush_cache(spi_flash_host_inst_t *host, uint32_t addr, uint32_t size)
 {
-    if (host->dev == (volatile uint32_t *)0x60003000u) {
+    if (host->dev == (volatile uint32_t *)DR_REG_SPI1_BASE) {
         spi_flash_check_and_flush_cache(addr, size);
     }
     return 0;
@@ -165,7 +166,7 @@ int memspi_host_read_data_slicer(spi_flash_host_inst_t *host, uint32_t address, 
     uint32_t aligned = address & ~15u;
     uint32_t slice = (len + 15u + address - aligned) & ~15u;
     *align_address = aligned;
-    uint32_t max_len = *(const uint8_t *)0x4084FF70u;
+    uint32_t max_len = *(const uint8_t *)G_SPI_FLASH_HAL_MAX_READ_LEN_ADDR;
     if (slice > max_len) {
         slice = max_len;
     }

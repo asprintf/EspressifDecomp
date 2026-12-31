@@ -58,7 +58,7 @@ void esp_enable_cache_flash_wrap(int disable_cache)
     if (disable_cache) {
         autoload = Cache_Suspend_ICache();
     }
-    REG_SET_BIT(0x600C8020u, 16u);
+    REG_SET_BIT(CACHE_L1_CACHE_WRAP_AROUND_CTRL_REG, 16u);
     if (disable_cache) {
         Cache_Enable_ICache(autoload);
     }

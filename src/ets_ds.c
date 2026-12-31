@@ -54,7 +54,7 @@ int ets_ds_finish_sign(void *signature, const ets_ds_data_t *data)
     if (rsa_len > 95u) {
         return 1;
     }
-    uint32_t check = REG_READ(0x6008CE14u);
+    uint32_t check = REG_READ(DS_QUERY_CHECK_REG);
     ret = 4;
     if ((check & 1u) != 0u) {
         goto cleanup;
@@ -68,7 +68,7 @@ int ets_ds_finish_sign(void *signature, const ets_ds_data_t *data)
         *(uint32_t *)((uint8_t *)signature + i) = REG_READ(0x6008CA00u + i);
     }
 cleanup:
-    REG_WRITE(0x6008CE08u, 1u);
+    REG_WRITE(DS_SET_FINISH_REG, 1u);
     ds_wait_idle();
     return ret;
 }
@@ -85,10 +85,10 @@ typedef struct {
 } ets_ds_start_data_t;
 
 static const ets_ds_mem_block_t s_ds_blocks[4] = {
-    { (void *)0x6008C000u, 384u },
-    { (void *)0x6008C200u, 384u },
-    { (void *)0x6008C400u, 384u },
-    { (void *)0x6008C600u, 48u },
+    { (void *)DS_Y_MEM, 384u },
+    { (void *)DS_M_MEM, 384u },
+    { (void *)DS_RB_MEM, 384u },
+    { (void *)DS_BOX_MEM, 48u },
 };
 
 int ets_ds_start_sign(const void *message, const ets_ds_start_data_t *data)
@@ -101,9 +101,9 @@ int ets_ds_start_sign(const void *message, const ets_ds_start_data_t *data)
     if (rsa_len > 95u) {
         return ret;
     }
-    REG_WRITE(0x6008CE00u, 1u);
-    if (ds_wait_idle() == 0u || REG_READ(0x6008CE10u) != 0u) {
-        REG_WRITE(0x6008CE08u, 1u);
+    REG_WRITE(DS_SET_START_REG, 1u);
+    if (ds_wait_idle() == 0u || REG_READ(DS_QUERY_KEY_WRONG_REG) != 0u) {
+        REG_WRITE(DS_SET_FINISH_REG, 1u);
         ds_wait_idle();
         return 2;
     }
@@ -114,14 +114,14 @@ int ets_ds_start_sign(const void *message, const ets_ds_start_data_t *data)
         memcpy(blocks[i].dst, src, blocks[i].len);
         src += blocks[i].len;
     }
-    REG_WRITE(0x6008C630u, data->iv[0]);
-    REG_WRITE(0x6008C634u, data->iv[1]);
-    REG_WRITE(0x6008C638u, data->iv[2]);
-    REG_WRITE(0x6008C63Cu, data->iv[3]);
+    REG_WRITE(DS_IV_MEM, data->iv[0]);
+    REG_WRITE((DS_IV_MEM + 4u), data->iv[1]);
+    REG_WRITE((DS_IV_MEM + 8u), data->iv[2]);
+    REG_WRITE((DS_IV_MEM + 12u), data->iv[3]);
     uint32_t nbytes = (rsa_len + 1u) * 4u;
     for (uint32_t i = 0u; i != nbytes; i += 4u) {
-        REG_WRITE(0x6008C800u + i, *(const uint32_t *)((const uint8_t *)message + i));
+        REG_WRITE(DS_X_MEM + i, *(const uint32_t *)((const uint8_t *)message + i));
     }
-    REG_WRITE(0x6008CE04u, 1u);
+    REG_WRITE(DS_SET_CONTINUE_REG, 1u);
     return 0;
 }

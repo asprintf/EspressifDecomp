@@ -57,9 +57,9 @@ int ets_hmac_invalidate_downstream(uint32_t key_purpose)
 void hmac_write_block(const uint32_t *block)
 {
     for (uint32_t i = 0; i < 64u; i += 4u) {
-        REG_WRITE(0x6008D080u + i, *(const uint32_t *)((const uint8_t *)block + i));
+        REG_WRITE(HMAC_WR_MESSAGE_MEM + i, *(const uint32_t *)((const uint8_t *)block + i));
     }
-    REG_WRITE(0x6008D050u, 1u);
+    REG_WRITE(HMAC_SET_MESSAGE_ONE_REG, 1u);
     hmac_wait_idle();
 }
 
@@ -68,7 +68,7 @@ int hmac_start(uint32_t key_block, uint32_t key_purpose)
     if (key_purpose - 4u > 5u) {
         return 1;
     }
-    volatile uint32_t *hmac = (volatile uint32_t *)0x6008D000u;
+    volatile uint32_t *hmac = (volatile uint32_t *)DR_REG_HMAC_BASE;
     hmac_wait_idle();
     hmac[16] = 1u;
     hmac_wait_idle();

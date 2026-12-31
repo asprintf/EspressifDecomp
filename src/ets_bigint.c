@@ -74,20 +74,20 @@ int ets_bigint_modcommon(uint32_t start_reg, const uint32_t *x, const uint32_t *
     }
     uint32_t nbytes = num_words * 4u;
     for (uint32_t i = 0u; i < nbytes; i += 4u) {
-        REG_WRITE(0x6008A600u + i, *(const uint32_t *)((const uint8_t *)x + i));
+        REG_WRITE(RSA_X_MEM_REG + i, *(const uint32_t *)((const uint8_t *)x + i));
     }
     for (uint32_t i = 0u; i < nbytes; i += 4u) {
-        REG_WRITE(0x6008A400u + i, *(const uint32_t *)((const uint8_t *)y + i));
+        REG_WRITE(RSA_Y_MEM_REG + i, *(const uint32_t *)((const uint8_t *)y + i));
     }
     for (uint32_t i = 0u; i < nbytes; i += 4u) {
-        REG_WRITE(0x6008A000u + i, *(const uint32_t *)((const uint8_t *)m + i));
+        REG_WRITE(RSA_M_MEM_REG + i, *(const uint32_t *)((const uint8_t *)m + i));
     }
     for (uint32_t i = 0u; i < nbytes; i += 4u) {
-        REG_WRITE(0x6008A200u + i, *(const uint32_t *)((const uint8_t *)r_inv + i));
+        REG_WRITE(RSA_Z_BASE + i, *(const uint32_t *)((const uint8_t *)r_inv + i));
     }
-    REG_WRITE(0x6008A820u, const_time);
-    REG_WRITE(0x6008A800u, m_dash);
-    REG_WRITE(0x6008A804u, num_words - 1u);
+    REG_WRITE(RSA_CONSTANT_TIME_REG, const_time);
+    REG_WRITE(RSA_M_PRIME_REG, m_dash);
+    REG_WRITE(RSA_MODE_REG, num_words - 1u);
     REG_WRITE(start_reg, 1u);
     return 0;
 }
@@ -102,13 +102,13 @@ int ets_bigint_multiply(const uint32_t *x, const uint32_t *y, uint32_t num_words
     }
     uint32_t nbytes = num_words * 4u;
     for (uint32_t i = 0u; i != nbytes; i += 4u) {
-        REG_WRITE(0x6008A600u + i, *(const uint32_t *)((const uint8_t *)x + i));
+        REG_WRITE(RSA_X_MEM_REG + i, *(const uint32_t *)((const uint8_t *)x + i));
     }
     for (uint32_t i = 0u; i != nbytes; i += 4u) {
-        REG_WRITE(0x6008A200u + nbytes + i, *(const uint32_t *)((const uint8_t *)y + i));
+        REG_WRITE(RSA_Z_BASE + nbytes + i, *(const uint32_t *)((const uint8_t *)y + i));
     }
-    REG_WRITE(0x6008A800u, 0u);
-    REG_WRITE(0x6008A804u, (num_words * 2u) - 1u);
-    REG_WRITE(0x6008A814u, 1u);
+    REG_WRITE(RSA_M_PRIME_REG, 0u);
+    REG_WRITE(RSA_MODE_REG, (num_words * 2u) - 1u);
+    REG_WRITE(RSA_SET_START_MULT_REG, 1u);
     return 0;
 }

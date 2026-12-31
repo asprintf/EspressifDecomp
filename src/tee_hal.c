@@ -13,6 +13,6 @@ int tee_hal_config_master_mode(uint32_t master_id, uint32_t mode)
     if (mode > 3u || master_id > 30u) {
         return 1;
     }
-    REG_WRITE(0x60098000u + master_id * 4u, mode);
+    REG_WRITE(TEE_M0_MODE_CTRL_REG + master_id * 4u, mode);
     return 0;
 }

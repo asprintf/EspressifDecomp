@@ -111,8 +111,8 @@ uint32_t ets_efuse_get_flash_delay_us(void)
 }
 
 static const uint32_t s_efuse_block_addrs[10] = {
-    0x600B0830u, 0x600B0844u, 0x600B085Cu, 0x600B087Cu, 0x600B089Cu,
-    0x600B08BCu, 0x600B08DCu, 0x600B08FCu, 0x600B091Cu, 0x600B093Cu,
+    EFUSE_RD_REPEAT_DATA0_REG, EFUSE_RD_MAC_SPI_SYS_0_REG, EFUSE_RD_SYS_PART1_DATA0_REG, EFUSE_RD_USR_DATA0_REG, EFUSE_RD_KEY0_DATA0_REG,
+    EFUSE_RD_KEY1_DATA0_REG, EFUSE_RD_KEY2_DATA0_REG, EFUSE_RD_KEY3_DATA0_REG, EFUSE_RD_KEY4_DATA0_REG, EFUSE_RD_KEY5_DATA0_REG,
 };
 
 int ets_efuse_read(void)
@@ -148,7 +148,7 @@ __attribute__((noinline)) bool ets_efuse_program(uint32_t block)
     }
     *(volatile uint32_t *)0x600B09CCu = 0x5A5Au;
     *(volatile uint32_t *)0x600B09D4u = (block << 2) | 2u;
-    while (*(volatile uint32_t *)0x600B09D4u & 2u) {
+    while (*(volatile uint32_t *)EFUSE_CMD_REG & 2u) {
     }
     efuse_clear_program_registers();
     return ets_efuse_read() != 0;
@@ -265,11 +265,11 @@ int ets_jtag_enable_temporarily(const uint8_t *hmac_key, uint32_t key_block)
     if (ret != 0) {
         return ret;
     }
-    REG_SET_BIT(0x6008D0F8u, 1u);
+    REG_SET_BIT(HMAC_SOFT_JTAG_CTRL_REG, 1u);
     for (int i = 28; i >= 0; i -= 4) {
         uint32_t word;
         memcpy(&word, hmac_key + i, 4u);
-        REG_WRITE(0x6008D0FCu, __builtin_bswap32(word));
+        REG_WRITE(HMAC_WR_JTAG_REG, __builtin_bswap32(word));
     }
     return 0;
 }
@@ -279,13 +279,13 @@ int ets_secure_boot_revoke_public_key_digest(int index)
     ets_efuse_clear_program_registers();
     switch (index) {
     case 0:
-        REG_SET_BIT(0x600B0808u, 0x00200000u);
+        REG_SET_BIT(EFUSE_PGM_DATA2_REG, 0x00200000u);
         break;
     case 1:
-        REG_SET_BIT(0x600B0808u, 0x00400000u);
+        REG_SET_BIT(EFUSE_PGM_DATA2_REG, 0x00400000u);
         break;
     case 2:
-        REG_SET_BIT(0x600B0808u, 0x00800000u);
+        REG_SET_BIT(EFUSE_PGM_DATA2_REG, 0x00800000u);
         break;
     default:
         return index;

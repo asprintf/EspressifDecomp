@@ -8,6 +8,7 @@
 #include <stdint.h>
 #include "ets_intr.h"
 #include "rom_ext.h"
+#include "rom_data.h"
 #include "rom_regs.h"
 #include "uart_dev.h"
 #include "uart_hal.h"
@@ -350,34 +351,34 @@ void send_packet(const uint8_t *p, int len)
 void uart_serial_init(uint32_t uart_no)
 {
     if (uart_no == 0u) {
-        REG_SET_BIT(0x60096000u, 1u);
-        REG_SET_BIT(0x60096000u, 2u);
-        REG_CLR_BIT(0x60096000u, 2u);
-        while (!(REG_READ(0x60096000u) & 4u)) {
+        REG_SET_BIT(PCR_UART0_CONF_REG, 1u);
+        REG_SET_BIT(PCR_UART0_CONF_REG, 2u);
+        REG_CLR_BIT(PCR_UART0_CONF_REG, 2u);
+        while (!(REG_READ(PCR_UART0_CONF_REG) & 4u)) {
         }
     } else if (uart_no == 1u) {
-        REG_SET_BIT(0x6009600Cu, 1u);
-        REG_SET_BIT(0x6009600Cu, 2u);
-        REG_CLR_BIT(0x6009600Cu, 2u);
-        while (!(REG_READ(0x6009600Cu) & 4u)) {
+        REG_SET_BIT(PCR_UART1_CONF_REG, 1u);
+        REG_SET_BIT(PCR_UART1_CONF_REG, 2u);
+        REG_CLR_BIT(PCR_UART1_CONF_REG, 2u);
+        while (!(REG_READ(PCR_UART1_CONF_REG) & 4u)) {
         }
     }
     uart_hal_core_rst();
     if (uart_no == 0u) {
-        REG_SET_BIT(0x60096000u, 2u);
+        REG_SET_BIT(PCR_UART0_CONF_REG, 2u);
     } else if (uart_no == 1u) {
-        REG_SET_BIT(0x6009600Cu, 2u);
+        REG_SET_BIT(PCR_UART1_CONF_REG, 2u);
     }
     uart_hal_core_rst();
     if (uart_no == 0u) {
-        REG_CLR_BIT(0x60096000u, 2u);
-        while (!(REG_READ(0x60096000u) & 4u)) {
+        REG_CLR_BIT(PCR_UART0_CONF_REG, 2u);
+        while (!(REG_READ(PCR_UART0_CONF_REG) & 4u)) {
         }
         uart_hal_gpio_tx_config(uart_no, 24u);
         uart_hal_gpio_rx_config(uart_no, 23u);
     } else if (uart_no == 1u) {
-        REG_CLR_BIT(0x6009600Cu, 2u);
-        while (!(REG_READ(0x6009600Cu) & 4u)) {
+        REG_CLR_BIT(PCR_UART1_CONF_REG, 2u);
+        while (!(REG_READ(PCR_UART1_CONF_REG) & 4u)) {
         }
     } else {
         uart_hal_gpio_tx_config(uart_no, 24u);
@@ -390,7 +391,7 @@ void uart_serial_init(uint32_t uart_no)
 uint32_t uart_serial_baudrate_detect(uint32_t uart_no)
 {
     uint32_t stop_check = 0u;
-    uint32_t *mode = (uint32_t *)0x4084FF14u;
+    uint32_t *mode = (uint32_t *)G_UART_DWNLD_STATE_ADDR;
     if (*mode == 0u) {
         *mode = 1u;
     }
@@ -399,12 +400,11 @@ uint32_t uart_serial_baudrate_detect(uint32_t uart_no)
         uart_hal_set_glitch_filter(uart_no, 4u);
         uart_hal_enable_autobaud(uart_no);
     }
-    void (*delay_us)(uint32_t) = *(void (*volatile *)(uint32_t))0x4084FFF8u;
     while (uart_hal_get_rxd_edge_cnt(uart_no) <= 0x7Fu) {
         if (stop_check != 0u) {
             return 0u;
         }
-        delay_us(1000u);
+        ets_ops_table_ptr->delay_us(1000u);
     }
     uint32_t low = uart_hal_get_low_pulse_cnt(uart_no);
     uint32_t high = uart_hal_get_high_pulse_cnt(uart_no);

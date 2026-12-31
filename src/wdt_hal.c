@@ -9,6 +9,7 @@
 #include <stdint.h>
 #include <string.h>
 #include "rom_ext.h"
+#include "rom_regs.h"
 
 #define WDT_WP_KEY          0x50D83AA1u
 #define TIMG0_BASE          ((volatile uint32_t *)0x60009000u)
@@ -255,7 +256,7 @@ void wdt_hal_set_flashboot_en(wdt_hal_context_t *hal, int enable)
 
 void disable_default_watchdog(void)
 {
-    volatile uint32_t *reg = (volatile uint32_t *)0x600B1C00u;
+    volatile uint32_t *reg = (volatile uint32_t *)LP_WDT_CONFIG0_REG;
     *reg &= ~(1u << 12);
     wdt_hal_set_flashboot_en(0, 0);
 }

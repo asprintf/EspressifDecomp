@@ -26,7 +26,7 @@ lldesc_t dmadesc_tx;
 
 int spi_slave_rom_check_conn(void)
 {
-    return (*(volatile uint32_t *)(0x60081000u + 164u)) == 0xA5u;
+    return (*(volatile uint32_t *)(DR_REG_SPI2_BASE + 164u)) == 0xA5u;
 }
 
 void spi_slave_rom_intr_enable(volatile uint32_t *regs)
@@ -38,7 +38,7 @@ void spi_slave_rom_intr_enable(volatile uint32_t *regs)
 
 void spi_slave_rom_init_hw(volatile uint32_t *spi)
 {
-    volatile uint32_t *gdma = (volatile uint32_t *)0x60080000u;
+    volatile uint32_t *gdma = (volatile uint32_t *)GDMA_IN_INT_RAW_CH0_REG;
     spi[3] = 0u;
     spi[4] = 0u;
     spi[2] = 0u;
@@ -90,7 +90,7 @@ void spi_slave_rom_init_hw(volatile uint32_t *spi)
 
 int spi_slave_rom_rxdma_load(volatile uint32_t *spi, void *buf, uint32_t len)
 {
-    volatile uint32_t *gdma = (volatile uint32_t *)0x60080000u;
+    volatile uint32_t *gdma = (volatile uint32_t *)GDMA_IN_INT_RAW_CH0_REG;
     void *desc = dmadesc_rx;
     lldesc_setup(desc, len, buf, 1);
     gdma[28] |= 1u;
@@ -108,7 +108,7 @@ int spi_slave_rom_txdma_load(volatile uint32_t *spi, void *buf, uint32_t len)
     if (len > 0xFFCu) {
         return 0x104;
     }
-    volatile uint32_t *gdma = (volatile uint32_t *)0x60080000u;
+    volatile uint32_t *gdma = (volatile uint32_t *)GDMA_IN_INT_RAW_CH0_REG;
     void *desc = &dmadesc_tx;
     lldesc_setup(desc, len, buf, 0);
     gdma[52] |= 1u;

@@ -373,16 +373,16 @@ int Cache_MSPI_MMU_Set(uint32_t sensitive, uint32_t ext_ram, uint32_t vaddr, uin
 uint32_t Cache_Start_ICache_Preload(uint32_t addr, uint32_t size, uint32_t order)
 {
     uint32_t autoload = rom_cache_internal_table_ptr->suspend_autoload();
-    REG_WRITE(0x600C80DCu, addr);
+    REG_WRITE(CACHE_L1_DCACHE_PRELOAD_ADDR_REG, addr);
     if (order != 0u) {
-        REG_SET_BIT(0x600C80D8u, 4u);
+        REG_SET_BIT(CACHE_L1_PRELOAD_CTRL_REG, 4u);
     } else {
-        REG_CLR_BIT(0x600C80D8u, 4u);
+        REG_CLR_BIT(CACHE_L1_PRELOAD_CTRL_REG, 4u);
     }
     uint32_t line_size = Cache_Get_ICache_Line_Size();
     uint32_t lines = (size / line_size) & 0x3FFFu;
-    REG_WRITE(0x600C80E0u, (REG_READ(0x600C80E0u) & ~0x3FFFu) | lines);
-    REG_SET_BIT(0x600C80D8u, 1u);
+    REG_WRITE(CACHE_L1_DCACHE_PRELOAD_SIZE_REG, (REG_READ(CACHE_L1_DCACHE_PRELOAD_SIZE_REG) & ~0x3FFFu) | lines);
+    REG_SET_BIT(CACHE_L1_PRELOAD_CTRL_REG, 1u);
     return autoload;
 }
 
@@ -399,28 +399,28 @@ typedef struct {
 
 void Cache_Config_ICache_Autoload(const cache_autoload_config_t *config)
 {
-    REG_CLR_BIT(0x600C8134u, 1u);
-    while (!(REG_READ(0x600C8134u) & 2u)) {
+    REG_CLR_BIT(CACHE_L1_AUTOLOAD_CTRL_REG, 1u);
+    while (!(REG_READ(CACHE_L1_AUTOLOAD_CTRL_REG) & 2u)) {
     }
-    REG_WRITE(0x600C8138u, config->addr0);
-    REG_WRITE(0x600C813Cu, (REG_READ(0x600C813Cu) & 0xFF000000u) | (config->size0 & 0x00FFFFFFu));
-    REG_WRITE(0x600C8140u, config->addr1);
-    REG_WRITE(0x600C8144u, (REG_READ(0x600C8144u) & 0xFF000000u) | (config->size1 & 0x00FFFFFFu));
+    REG_WRITE(CACHE_L1_CACHE_AUTOLOAD_SCT0_ADDR_REG, config->addr0);
+    REG_WRITE(CACHE_L1_CACHE_AUTOLOAD_SCT0_SIZE_REG, (REG_READ(CACHE_L1_CACHE_AUTOLOAD_SCT0_SIZE_REG) & 0xFF000000u) | (config->size0 & 0x00FFFFFFu));
+    REG_WRITE(CACHE_L1_CACHE_AUTOLOAD_SCT1_ADDR_REG, config->addr1);
+    REG_WRITE(CACHE_L1_CACHE_AUTOLOAD_SCT1_SIZE_REG, (REG_READ(CACHE_L1_CACHE_AUTOLOAD_SCT1_SIZE_REG) & 0xFF000000u) | (config->size1 & 0x00FFFFFFu));
     if (config->order == 1u) {
-        REG_SET_BIT(0x600C8134u, 4u);
+        REG_SET_BIT(CACHE_L1_AUTOLOAD_CTRL_REG, 4u);
     } else {
-        REG_CLR_BIT(0x600C8134u, 4u);
+        REG_CLR_BIT(CACHE_L1_AUTOLOAD_CTRL_REG, 4u);
     }
-    REG_WRITE(0x600C8134u, (REG_READ(0x600C8134u) & ~24u) | (((uint32_t)config->trigger << 3) & 24u));
+    REG_WRITE(CACHE_L1_AUTOLOAD_CTRL_REG, (REG_READ(CACHE_L1_AUTOLOAD_CTRL_REG) & ~24u) | (((uint32_t)config->trigger << 3) & 24u));
     if (config->ena0 != 0u) {
-        REG_SET_BIT(0x600C8134u, 256u);
+        REG_SET_BIT(CACHE_L1_AUTOLOAD_CTRL_REG, 256u);
     } else {
-        REG_CLR_BIT(0x600C8134u, 256u);
+        REG_CLR_BIT(CACHE_L1_AUTOLOAD_CTRL_REG, 256u);
     }
     if (config->ena1 != 0u) {
-        REG_SET_BIT(0x600C8134u, 512u);
+        REG_SET_BIT(CACHE_L1_AUTOLOAD_CTRL_REG, 512u);
     } else {
-        REG_CLR_BIT(0x600C8134u, 512u);
+        REG_CLR_BIT(CACHE_L1_AUTOLOAD_CTRL_REG, 512u);
     }
 }
 
@@ -433,13 +433,13 @@ typedef struct {
 void Cache_Enable_ICache_PreLock(const cache_prelock_config_t *config)
 {
     if (config->gid == 0u) {
-        REG_WRITE(0x600C807Cu, config->addr);
-        REG_WRITE(0x600C8084u, (REG_READ(0x600C8084u) & ~0x3FFFu) | (config->size & 0x3FFFu));
-        REG_SET_BIT(0x600C8078u, 1u);
+        REG_WRITE(CACHE_L1_CACHE_PRELOCK_SCT0_ADDR_REG, config->addr);
+        REG_WRITE(CACHE_L1_DCACHE_PRELOCK_SCT_SIZE_REG, (REG_READ(CACHE_L1_DCACHE_PRELOCK_SCT_SIZE_REG) & ~0x3FFFu) | (config->size & 0x3FFFu));
+        REG_SET_BIT(CACHE_L1_PRELOCK_CTRL_REG, 1u);
     } else {
-        REG_WRITE(0x600C8080u, config->addr);
-        REG_WRITE(0x600C8084u, (REG_READ(0x600C8084u) & ~0x3FFF0000u) | (((uint32_t)config->size << 16) & 0x3FFF0000u));
-        REG_SET_BIT(0x600C8078u, 2u);
+        REG_WRITE(CACHE_L1_DCACHE_PRELOCK_SCT1_ADDR_REG, config->addr);
+        REG_WRITE(CACHE_L1_DCACHE_PRELOCK_SCT_SIZE_REG, (REG_READ(CACHE_L1_DCACHE_PRELOCK_SCT_SIZE_REG) & ~0x3FFF0000u) | (((uint32_t)config->size << 16) & 0x3FFF0000u));
+        REG_SET_BIT(CACHE_L1_PRELOCK_CTRL_REG, 2u);
     }
 }
 
@@ -459,11 +459,11 @@ void Cache_Travel_Tag_Memory(cache_mode_t *mode, uint32_t tag_addr, void (*cb)(c
     uint32_t way_size = mode->icache_size / mode->dcache_flag;
     uint32_t line_size = mode->icache_ways;
     desc.tag_addr = tag_addr;
-    REG_WRITE(0x600C8248u, 16u);
-    REG_WRITE(0x600C8250u, tag_addr);
+    REG_WRITE(CACHE_L1_CACHE_OBJECT_CTRL_REG, 16u);
+    REG_WRITE(CACHE_L1_CACHE_VADDR_REG, tag_addr);
     for (uint32_t i = 0; i < mode->dcache_flag; i++) {
-        REG_WRITE(0x600C824Cu, i);
-        desc.tag[i] = REG_READ(0x600C8254u);
+        REG_WRITE(CACHE_L1_CACHE_WAY_OBJECT_REG, i);
+        desc.tag[i] = REG_READ(CACHE_L1_CACHE_DEBUG_BUS_REG);
     }
     uint32_t line = (tag_addr % way_size) / line_size;
     uint32_t off = tag_addr % line_size;
@@ -475,15 +475,15 @@ void Cache_Travel_Tag_Memory(cache_mode_t *mode, uint32_t tag_addr, void (*cb)(c
 void ROM_Direct_Boot_Cache_Init(void)
 {
     ROM_Boot_Cache_Init();
-    REG_CLR_BIT(0x600C8004u, 2u);
-    REG_CLR_BIT(0x600C8004u, 1u);
+    REG_CLR_BIT(CACHE_L1_CACHE_BUS_CTRL_REG, 2u);
+    REG_CLR_BIT(CACHE_L1_CACHE_BUS_CTRL_REG, 1u);
 }
 
 void ROM_Boot_Cache_Init(void)
 {
-    REG_SET_BIT(0x60096100u, 1u);
-    REG_SET_BIT(0x60096100u, 2u);
-    REG_CLR_BIT(0x60096100u, 2u);
+    REG_SET_BIT(PCR_CACHE_CONF_REG, 1u);
+    REG_SET_BIT(PCR_CACHE_CONF_REG, 2u);
+    REG_CLR_BIT(PCR_CACHE_CONF_REG, 2u);
     Cache_MMU_Init();
     Cache_Enable_ICache(0u);
     Cache_UnMask_Dram0();

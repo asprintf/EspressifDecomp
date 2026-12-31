@@ -191,23 +191,23 @@ extern "C" {
 #define USB_SERIAL_JTAG_WR_DONE      (1u << 0)
 #define USB_SERIAL_JTAG_RX_AVAIL     (1u << 2)
 
-// SPI0 / SPI1 / Flash Encryption registers
-#define SPI0_BASE                    0x60003000u
-#define SPI1_BASE                    0x60002000u
-#define SPI0_CMD_REG                 (SPI0_BASE + 0x000u)
-#define SPI0_CTRL_REG                (SPI0_BASE + 0x008u)
-#define SPI0_CTRL1_REG               (SPI0_BASE + 0x00Cu)
-#define SPI0_SUSP_CTRL_REG           (SPI0_BASE + 0x09Cu)
-#define SPI0_MISC_REG                (SPI0_BASE + 0x0A4u)
+// SPI memory (MSPI) and flash encryption registers
+#define DR_REG_SPI1_BASE                    0x60003000u
+#define DR_REG_SPI0_BASE                    0x60002000u
+#define SPI1_MEM_CMD_REG                 (DR_REG_SPI1_BASE + 0x000u)
+#define SPI1_MEM_CTRL_REG                (DR_REG_SPI1_BASE + 0x008u)
+#define SPI1_MEM_CTRL1_REG               (DR_REG_SPI1_BASE + 0x00Cu)
+#define SPI1_MEM_SUSP_CTRL_REG           (DR_REG_SPI1_BASE + 0x09Cu)
+#define SPI1_MEM_MISC_REG                (DR_REG_SPI1_BASE + 0x0A4u)
 
-#define SPI1_XTS_PLAIN_BASE          (SPI1_BASE + 0x300u)
-#define SPI1_XTS_LINESIZE_REG        (SPI1_BASE + 0x340u)
-#define SPI1_XTS_DESTINATION_REG     (SPI1_BASE + 0x344u)
-#define SPI1_XTS_PHYSICAL_ADDR_REG   (SPI1_BASE + 0x348u)
-#define SPI1_XTS_TRIGGER_REG         (SPI1_BASE + 0x34Cu)
-#define SPI1_XTS_RELEASE_REG         (SPI1_BASE + 0x350u)
-#define SPI1_XTS_DESTROY_REG         (SPI1_BASE + 0x354u)
-#define SPI1_XTS_STATE_REG           (SPI1_BASE + 0x358u)
+#define SPI0_MEM_XTS_PLAIN_BASE          (DR_REG_SPI0_BASE + 0x300u)
+#define SPI0_MEM_XTS_LINESIZE_REG        (DR_REG_SPI0_BASE + 0x340u)
+#define SPI0_MEM_XTS_DESTINATION_REG     (DR_REG_SPI0_BASE + 0x344u)
+#define SPI0_MEM_XTS_PHYSICAL_ADDR_REG   (DR_REG_SPI0_BASE + 0x348u)
+#define SPI0_MEM_XTS_TRIGGER_REG         (DR_REG_SPI0_BASE + 0x34Cu)
+#define SPI0_MEM_XTS_RELEASE_REG         (DR_REG_SPI0_BASE + 0x350u)
+#define SPI0_MEM_XTS_DESTROY_REG         (DR_REG_SPI0_BASE + 0x354u)
+#define SPI0_MEM_XTS_STATE_REG           (DR_REG_SPI0_BASE + 0x358u)
 
 #define SYSTEM_XTS_AES_CONF_REG      0x60095000u
 
@@ -387,6 +387,92 @@ extern volatile efuse_dev_t EFUSE;
 
 // Interrupt matrix UART0 source register
 #define INTERRUPT_UART0_REG   0x60010084u
+
+// Registers and ROM RAM globals named after ESP-IDF soc/esp32h2 headers
+#define G_UART_DWNLD_BUF_ADDR                        0x40847A78u
+#define G_UART_DWNLD_STATE_ADDR                      0x4084FF14u
+#define G_SPI_FLASH_HAL_MAX_READ_LEN_ADDR            0x4084FF70u
+#define SPI0_MEM_CTRL_REG                            0x60002008u
+#define SPI0_MEM_CLOCK_REG                           0x60002014u
+#define SPI0_MEM_USER_REG                            0x60002018u
+#define SPI0_MEM_USER1_REG                           0x6000201Cu
+#define SPI0_MEM_USER2_REG                           0x60002020u
+#define SPI0_MEM_MOSI_DLEN_REG                       0x60002024u
+#define SPI0_MEM_MISO_DLEN_REG                       0x60002028u
+#define SPI0_MEM_RD_STATUS_REG                       0x6000202Cu
+#define SPI0_MEM_MISC_REG                            0x60002034u
+#define SPI0_MEM_CACHE_FCTRL_REG                     0x6000203Cu
+#define SPI0_MEM_AXI_ERR_ADDR_REG                    0x60002170u
+#define SPI1_MEM_ADDR_REG                            0x60003004u
+#define SPI1_MEM_CLOCK_REG                           0x60003014u
+#define SPI1_MEM_USER_REG                            0x60003018u
+#define SPI1_MEM_USER2_REG                           0x60003020u
+#define SPI1_MEM_MISO_DLEN_REG                       0x60003028u
+#define SPI1_MEM_RD_STATUS_REG                       0x6000302Cu
+#define SPI1_MEM_W0_REG                              0x60003058u
+#define INTMTX_CORE0_UART1_INTR_MAP_REG              0x60010088u
+#define GDMA_IN_INT_RAW_CH0_REG                      0x60080000u
+#define DR_REG_SPI2_BASE                             0x60081000u
+#define SHA_MODE_REG                                 0x60089000u
+#define SHA_START_REG                                0x60089010u
+#define SHA_CONTINUE_REG                             0x60089014u
+#define SHA_M_MEM_REG                                0x60089080u
+#define RSA_M_MEM_REG                                0x6008A000u
+#define RSA_Y_MEM_REG                                0x6008A400u
+#define RSA_X_MEM_REG                                0x6008A600u
+#define RSA_M_PRIME_REG                              0x6008A800u
+#define RSA_MODE_REG                                 0x6008A804u
+#define RSA_SET_START_MULT_REG                       0x6008A814u
+#define RSA_CONSTANT_TIME_REG                        0x6008A820u
+#define DS_Y_MEM                                     0x6008C000u
+#define DS_M_MEM                                     0x6008C200u
+#define DS_RB_MEM                                    0x6008C400u
+#define DS_BOX_MEM                                   0x6008C600u
+#define DS_IV_MEM                                    0x6008C630u
+#define DS_X_MEM                                     0x6008C800u
+#define DS_SET_START_REG                             0x6008CE00u
+#define DS_SET_CONTINUE_REG                          0x6008CE04u
+#define DS_SET_FINISH_REG                            0x6008CE08u
+#define DS_QUERY_KEY_WRONG_REG                       0x6008CE10u
+#define DS_QUERY_CHECK_REG                           0x6008CE14u
+#define DR_REG_HMAC_BASE                             0x6008D000u
+#define HMAC_SET_MESSAGE_ONE_REG                     0x6008D050u
+#define HMAC_WR_MESSAGE_MEM                          0x6008D080u
+#define HMAC_SOFT_JTAG_CTRL_REG                      0x6008D0F8u
+#define HMAC_WR_JTAG_REG                             0x6008D0FCu
+#define PCR_UART0_CONF_REG                           0x60096000u
+#define PCR_UART1_CONF_REG                           0x6009600Cu
+#define PCR_MSPI_CONF_REG                            0x60096018u
+#define PCR_MSPI_CLK_CONF_REG                        0x6009601Cu
+#define PCR_ASSIST_CONF_REG                          0x600960FCu
+#define PCR_CACHE_CONF_REG                           0x60096100u
+#define PCR_CPU_FREQ_CONF_REG                        0x60096114u
+#define TEE_M0_MODE_CTRL_REG                         0x60098000u
+#define EFUSE_PGM_DATA2_REG                          0x600B0808u
+#define EFUSE_RD_SYS_PART1_DATA0_REG                 0x600B085Cu
+#define EFUSE_RD_USR_DATA0_REG                       0x600B087Cu
+#define EFUSE_RD_KEY0_DATA0_REG                      0x600B089Cu
+#define EFUSE_RD_KEY1_DATA0_REG                      0x600B08BCu
+#define EFUSE_RD_KEY2_DATA0_REG                      0x600B08DCu
+#define EFUSE_RD_KEY3_DATA0_REG                      0x600B08FCu
+#define EFUSE_RD_KEY4_DATA0_REG                      0x600B091Cu
+#define EFUSE_RD_KEY5_DATA0_REG                      0x600B093Cu
+#define LP_WDT_CONFIG0_REG                           0x600B1C00u
+#define CACHE_L1_CACHE_WRAP_AROUND_CTRL_REG          0x600C8020u
+#define CACHE_L1_CACHE_PRELOCK_SCT0_ADDR_REG         0x600C807Cu
+#define CACHE_L1_DCACHE_PRELOCK_SCT1_ADDR_REG        0x600C8080u
+#define CACHE_L1_DCACHE_PRELOCK_SCT_SIZE_REG         0x600C8084u
+#define CACHE_L1_DCACHE_PRELOAD_ADDR_REG             0x600C80DCu
+#define CACHE_L1_DCACHE_PRELOAD_SIZE_REG             0x600C80E0u
+#define CACHE_L1_CACHE_AUTOLOAD_SCT0_ADDR_REG        0x600C8138u
+#define CACHE_L1_CACHE_AUTOLOAD_SCT0_SIZE_REG        0x600C813Cu
+#define CACHE_L1_CACHE_AUTOLOAD_SCT1_ADDR_REG        0x600C8140u
+#define CACHE_L1_CACHE_AUTOLOAD_SCT1_SIZE_REG        0x600C8144u
+#define CACHE_L1_CACHE_OBJECT_CTRL_REG               0x600C8248u
+#define CACHE_L1_CACHE_WAY_OBJECT_REG                0x600C824Cu
+#define CACHE_L1_CACHE_VADDR_REG                     0x600C8250u
+#define CACHE_L1_CACHE_DEBUG_BUS_REG                 0x600C8254u
+#define REG_SPI_MEM_BASE(i)                          ((0x60002u + (i)) << 12)
 
 #ifdef __cplusplus
 }

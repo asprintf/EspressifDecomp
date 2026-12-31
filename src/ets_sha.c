@@ -81,9 +81,9 @@ void ets_sha_process(ets_sha_ctx_t *ctx, const uint8_t *block)
 {
     uint32_t mode = ctx->mode;
     uint32_t block_len = s_sha_block_len[mode] & 0xFCu;
-    REG_WRITE(0x60089000u, mode);
+    REG_WRITE(SHA_MODE_REG, mode);
     for (uint32_t i = 0; i != block_len; i += 4u) {
-        REG_WRITE(0x60089080u + i, *(const uint32_t *)(block + i));
+        REG_WRITE(SHA_M_MEM_REG + i, *(const uint32_t *)(block + i));
     }
     while (REG_READ(SHA_BUSY_REG) != 0u) {
     }
@@ -95,9 +95,9 @@ void ets_sha_process(ets_sha_ctx_t *ctx, const uint8_t *block)
     }
     __atomic_thread_fence(__ATOMIC_SEQ_CST);
     if (ctx->state_flag != 0u) {
-        REG_WRITE(0x60089014u, 1u);
+        REG_WRITE(SHA_CONTINUE_REG, 1u);
     } else {
-        REG_WRITE(0x60089010u, 1u);
+        REG_WRITE(SHA_START_REG, 1u);
         ctx->state_flag = 1u;
     }
     ctx->cached = 1u;

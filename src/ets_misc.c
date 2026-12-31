@@ -121,9 +121,9 @@ bool ets_loader_is_direct_boot_jump(const uint32_t *magic)
 
 void ets_clk_assist_debug_clock_enable(void)
 {
-    REG_SET_BIT(0x600960FCu, 1u);
-    REG_SET_BIT(0x600960FCu, 2u);
-    REG_CLR_BIT(0x600960FCu, 2u);
+    REG_SET_BIT(PCR_ASSIST_CONF_REG, 1u);
+    REG_SET_BIT(PCR_ASSIST_CONF_REG, 2u);
+    REG_CLR_BIT(PCR_ASSIST_CONF_REG, 2u);
 }
 
 int ets_common_command(const uint32_t *cmd)
@@ -142,9 +142,9 @@ int ets_uart_download(uint32_t baud)
         return 1;
     }
     if (!ets_efuse_security_download_modes_enabled()) {
-        return UartDwnLdProc((void *)0x40847A78u, 0x2000u, baud) != 0;
+        return UartDwnLdProc((void *)G_UART_DWNLD_BUF_ADDR, 0x2000u, baud) != 0;
     }
-    return UartSecureDwnLdProc((void *)0x40847A78u, 0x2000u) != 0;
+    return UartSecureDwnLdProc((void *)G_UART_DWNLD_BUF_ADDR, 0x2000u) != 0;
 }
 
 void esp_rom_newlib_init_common_mutexes(void **lock_common, void **lock_common_recursive)

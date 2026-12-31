@@ -3350,7 +3350,7 @@
       "obj_insns": 11,
       "rom_insns": 11,
       "score": 1.0,
-      "src": "src/spi_flash_api.c",
+      "src": "src/spi_flash_chip_generic.c",
       "status": "match"
     },
     "0x4000EDA8": {
@@ -3366,7 +3366,7 @@
       "obj_insns": 12,
       "rom_insns": 12,
       "score": 1.0,
-      "src": "src/spi_flash_api.c",
+      "src": "src/spi_flash_chip_generic.c",
       "status": "match"
     },
     "0x4000EE18": {
@@ -3382,7 +3382,7 @@
       "obj_insns": 7,
       "rom_insns": 7,
       "score": 1.0,
-      "src": "src/spi_flash_api.c",
+      "src": "src/spi_flash_chip_generic.c",
       "status": "match"
     },
     "0x4000EE62": {
@@ -3398,7 +3398,7 @@
       "obj_insns": 24,
       "rom_insns": 24,
       "score": 1.0,
-      "src": "src/spi_flash_api.c",
+      "src": "src/spi_flash_chip_generic.c",
       "status": "match"
     },
     "0x4000EED8": {
@@ -3406,7 +3406,7 @@
       "obj_insns": 2,
       "rom_insns": 2,
       "score": 1.0,
-      "src": "src/spi_flash_api.c",
+      "src": "src/spi_flash_chip_generic.c",
       "status": "match"
     },
     "0x4000EEDC": {
@@ -3422,7 +3422,7 @@
       "obj_insns": 15,
       "rom_insns": 15,
       "score": 1.0,
-      "src": "src/spi_flash_api.c",
+      "src": "src/spi_flash_chip_generic.c",
       "status": "match"
     },
     "0x4000EF58": {
@@ -3502,7 +3502,7 @@
       "obj_insns": 7,
       "rom_insns": 7,
       "score": 1.0,
-      "src": "src/spi_flash_api.c",
+      "src": "src/spi_flash_chip_generic.c",
       "status": "match"
     },
     "0x4000F328": {
@@ -3510,7 +3510,7 @@
       "obj_insns": 23,
       "rom_insns": 25,
       "score": 0.875,
-      "src": "src/spi_flash_api.c",
+      "src": "src/spi_flash_chip_generic.c",
       "status": "diff"
     },
     "0x4000F35E": {
@@ -3542,7 +3542,7 @@
       "obj_insns": 6,
       "rom_insns": 6,
       "score": 1.0,
-      "src": "src/spi_flash_api.c",
+      "src": "src/spi_flash_chip_generic.c",
       "status": "match"
     },
     "0x4000F544": {
@@ -3550,7 +3550,7 @@
       "obj_insns": 12,
       "rom_insns": 12,
       "score": 1.0,
-      "src": "src/spi_flash_api.c",
+      "src": "src/spi_flash_chip_generic.c",
       "status": "match"
     },
     "0x4000F562": {
@@ -3558,7 +3558,7 @@
       "obj_insns": 6,
       "rom_insns": 6,
       "score": 1.0,
-      "src": "src/spi_flash_api.c",
+      "src": "src/spi_flash_chip_generic.c",
       "status": "match"
     },
     "0x4000F574": {
@@ -3566,7 +3566,7 @@
       "obj_insns": 7,
       "rom_insns": 7,
       "score": 1.0,
-      "src": "src/spi_flash_api.c",
+      "src": "src/spi_flash_chip_generic.c",
       "status": "match"
     },
     "0x4000F588": {
@@ -3574,7 +3574,7 @@
       "obj_insns": 7,
       "rom_insns": 7,
       "score": 1.0,
-      "src": "src/spi_flash_api.c",
+      "src": "src/spi_flash_chip_generic.c",
       "status": "match"
     },
     "0x4000F59E": {
@@ -3590,7 +3590,7 @@
       "obj_insns": 8,
       "rom_insns": 8,
       "score": 1.0,
-      "src": "src/spi_flash_api.c",
+      "src": "src/spi_flash_chip_generic.c",
       "status": "match"
     },
     "0x4000F648": {
@@ -3606,7 +3606,7 @@
       "obj_insns": 5,
       "rom_insns": 5,
       "score": 1.0,
-      "src": "src/spi_flash_api.c",
+      "src": "src/spi_flash_chip_generic.c",
       "status": "match"
     },
     "0x4000F6D2": {

@@ -61,8 +61,8 @@ int spi_flash_hal_set_write_protect(spi_flash_host_inst_t *host, bool wp)
 bool spi_flash_hal_host_idle(spi_flash_host_inst_t *host)
 {
     uint32_t status = host->spi[0] & 0xFu;
-    if (host->spi == (volatile uint32_t *)SPI0_BASE) {
-        status |= REG_READ(SPI1_BASE) & 0xFu;
+    if (host->spi == (volatile uint32_t *)0x60003000u) {
+        status |= SPIMEM0[0] & 0xFu;
     }
     return status == 0u;
 }

@@ -365,7 +365,7 @@
       "name": "ets_uart_download",
       "obj_insns": 20,
       "rom_insns": 19,
-      "score": 0.4615,
+      "score": 0.7179,
       "src": "src/ets_misc.c",
       "status": "diff"
     },
@@ -1171,11 +1171,11 @@
     },
     "0x400085AA": {
       "name": "ets_efuse_clear_program_registers",
-      "obj_insns": 12,
+      "obj_insns": 17,
       "rom_insns": 17,
-      "score": 0.2069,
+      "score": 1.0,
       "src": "src/efuse.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x400085E4": {
       "name": "ets_efuse_program",
@@ -1485,7 +1485,7 @@
       "name": "spi_flash_hal_host_idle",
       "obj_insns": 11,
       "rom_insns": 12,
-      "score": 0.4348,
+      "score": 0.5217,
       "src": "src/spi_flash_hal.c",
       "status": "diff"
     },
@@ -2171,9 +2171,9 @@
     },
     "0x4000B45A": {
       "name": "uart_serial_init",
-      "obj_insns": 84,
+      "obj_insns": 78,
       "rom_insns": 83,
-      "score": 0.5389,
+      "score": 0.4969,
       "src": "src/uart.c",
       "status": "diff"
     },
@@ -2315,11 +2315,11 @@
     },
     "0x4000B7D6": {
       "name": "uart_tx_one_char",
-      "obj_insns": 24,
+      "obj_insns": 25,
       "rom_insns": 25,
-      "score": 0.4082,
+      "score": 1.0,
       "src": "src/uart.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000B81C": {
       "name": "uart_tx_one_char2",
@@ -3803,11 +3803,11 @@
     },
     "0x400101AC": {
       "name": "Cache_Invalidate_ICache_Items",
-      "obj_insns": 17,
+      "obj_insns": 18,
       "rom_insns": 18,
-      "score": 0.2286,
+      "score": 1.0,
       "src": "src/cache.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x400101E6": {
       "name": "Cache_Op_Addr",
@@ -3845,9 +3845,9 @@
       "name": "Cache_Freeze_ICache_Enable",
       "obj_insns": 22,
       "rom_insns": 22,
-      "score": 0.3636,
+      "score": 1.0,
       "src": "src/cache.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4001032A": {
       "name": "Cache_Freeze_ICache_Disable",
@@ -5530,7 +5530,7 @@
       "status": "match"
     }
   },
-  "matched": 589,
+  "matched": 593,
   "target": "esp32h2",
   "total": 692
 }

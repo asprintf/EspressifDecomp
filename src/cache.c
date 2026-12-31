@@ -193,8 +193,7 @@ uint32_t Cache_Get_Virtual_Addr(const cache_layout_t *mode, uint32_t way, uint32
 void Cache_Invalidate_ICache_Items(uint32_t addr, uint32_t items)
 {
     REG_WRITE(CACHE_L1_INV_ADDR_REG, addr);
-    uint32_t val = REG_READ(CACHE_L1_INV_SIZE_REG) & 0xFF000000u;
-    REG_WRITE(CACHE_L1_INV_SIZE_REG, val | (items & 0x00FFFFFFu));
+    REG_WRITE(CACHE_L1_INV_SIZE_REG, (REG_READ(CACHE_L1_INV_SIZE_REG) & 0xFF000000u) | (items & 0x00FFFFFFu));
     REG_SET_BIT(CACHE_L1_INV_CTRL_REG, 1u);
     while (!(REG_READ(CACHE_L1_INV_CTRL_REG) & 16u)) {
     }
@@ -249,10 +248,10 @@ void Cache_Unlock_ICache_Items(uint32_t addr, uint32_t items)
 
 void Cache_Freeze_ICache_Enable(uint32_t mode)
 {
-    if (mode != 0u) {
-        REG_SET_BIT(CACHE_L1_CACHE_CTRL_REG, (1u << 17));
-    } else {
+    if (mode == 0u) {
         REG_CLR_BIT(CACHE_L1_CACHE_CTRL_REG, (1u << 17));
+    } else {
+        REG_SET_BIT(CACHE_L1_CACHE_CTRL_REG, (1u << 17));
     }
     REG_SET_BIT(CACHE_L1_CACHE_CTRL_REG, (1u << 16));
     while (!(REG_READ(CACHE_L1_CACHE_CTRL_REG) & (1u << 18))) {

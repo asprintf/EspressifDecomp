@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-/* CFLAGS: -Os -msave-restore */
+/* CFLAGS: -Os -msave-restore -fno-tree-dominator-opts -fno-tree-vrp */
 
 #include <stdint.h>
 #include "ets_intr.h"
@@ -283,7 +283,7 @@ int uart_tx_one_char(uint8_t ch)
         return usb_en;
     }
     if (chan <= 1u) {
-        uart_serial_tx_one_char(chan, ch);
+        return uart_serial_tx_one_char(chan, ch);
     }
     return 0;
 }

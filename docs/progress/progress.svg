@@ -8,10 +8,10 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 589/752 functions byte-matched (78.3%), 52.0% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 593/752 functions byte-matched (78.9%), 52.3% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">689/752 reconstructed, 4 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">589</tspan></text>
-<rect class="f2" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">written, untested <tspan class="m">100</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">593</tspan></text>
+<rect class="f2" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">written, untested <tspan class="m">96</tspan></text>
 <rect class="f3" x="336" y="55" width="11" height="11" rx="2"/><text font-size="12" x="352" y="65">named <tspan class="m">63</tspan></text>
 <g><title>0x004000: 25 of 29 functions reconstructed</title>
 <rect class="f0 sep1" x="21.0" y="88.0" width="72.1" height="93.6"><title>40004C40 MD5Transform, 2312 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -242,7 +242,7 @@
 <rect class="f0 sep1" x="293.5" y="330.9" width="16.3" height="13.6"><title>4000B9D8 uart_rx_readbuff, 76 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="309.8" y="330.9" width="15.5" height="13.6"><title>4000B91C UartRxString, 72 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="325.3" y="330.9" width="15.5" height="13.6"><title>4000BA24 uart_buff_switch, 72 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="276.7" y="344.5" width="13.4" height="15.3"><title>4000B7D6 uart_tx_one_char, 70 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="276.7" y="344.5" width="13.4" height="15.3"><title>4000B7D6 uart_tx_one_char, 70 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f2 sep1" x="276.7" y="359.8" width="13.4" height="14.8"><title>4000AE7E assert_valid_block, 68 bytes, written, untested</title></rect>
 <rect class="f2 sep1" x="276.7" y="374.6" width="13.4" height="14.4"><title>4000B81C uart_tx_one_char2, 66 bytes, written, untested</title></rect>
 <rect class="f2 sep1" x="276.7" y="389.0" width="13.4" height="14.0"><title>4000AFD0 multi_heap_get_next_block, 64 bytes, written, untested</title></rect>
@@ -423,7 +423,7 @@
 <rect class="f0 sep1" x="613.2" y="152.4" width="12.3" height="15.1"><title>4000856A ets_efuse_read, 64 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="625.5" y="152.4" width="11.9" height="15.1"><title>40009B3E tlsf_walk_pool, 62 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="637.4" y="152.4" width="11.9" height="15.1"><title>40009BB8 tlsf_create, 62 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="571.7" y="167.5" width="12.7" height="13.3"><title>400085AA ets_efuse_clear_program_registers, 58 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="571.7" y="167.5" width="12.7" height="13.3"><title>400085AA ets_efuse_clear_program_registers, 58 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="571.7" y="180.8" width="12.7" height="13.3"><title>40009210 spi_flash_hal_setup_auto_resume_mode, 58 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="571.7" y="194.1" width="12.7" height="13.3"><title>400092B8 spi_flash_hal_disable_auto_resume_mode, 58 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f2 sep1" x="571.7" y="207.4" width="12.7" height="12.8"><title>40008954 ets_efuse_jtag_disabled, 56 bytes, written, untested</title></rect>
@@ -522,9 +522,9 @@
 <rect class="f0 sep1" x="720.5" y="129.4" width="14.1" height="13.2"><title>40011C7A uart_hal_clk_source_sel, 64 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="734.6" y="129.4" width="13.2" height="13.2"><title>4001027A Cache_Lock_ICache_Items, 60 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="747.9" y="129.4" width="13.2" height="13.2"><title>400102B6 Cache_Unlock_ICache_Items, 60 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="761.1" y="129.4" width="12.8" height="13.2"><title>400101AC Cache_Invalidate_ICache_Items, 58 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="761.1" y="129.4" width="12.8" height="13.2"><title>400101AC Cache_Invalidate_ICache_Items, 58 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="773.9" y="129.4" width="12.8" height="13.2"><title>40011C40 uart_hal_clk_set_div, 58 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="786.7" y="129.4" width="12.3" height="13.2"><title>400102F2 Cache_Freeze_ICache_Enable, 56 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="786.7" y="129.4" width="12.3" height="13.2"><title>400102F2 Cache_Freeze_ICache_Enable, 56 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="706.0" y="142.6" width="11.8" height="13.8"><title>4001094E gpio_pin_wakeup_enable, 56 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="706.0" y="156.4" width="11.8" height="13.3"><title>40010110 ROM_Boot_Cache_Init, 54 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="706.0" y="169.6" width="11.8" height="12.8"><title>40010540 Cache_Disable_ICache_Autoload, 52 bytes, written, untested, byte-matched (GCC)</title></rect>

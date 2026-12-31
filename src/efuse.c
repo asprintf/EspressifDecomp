@@ -128,11 +128,11 @@ int ets_efuse_read(void)
 
 void ets_efuse_clear_program_registers(void)
 {
-    for (volatile uint32_t *p = &EFUSE.pgm_data[0]; p <= &EFUSE.pgm_data[7]; p++) {
-        *p = 0;
+    for (uint32_t r = (uintptr_t)&EFUSE.pgm_data[0]; r <= (uintptr_t)&EFUSE.pgm_data[7]; r += 4u) {
+        *(volatile uint32_t *)r = 0u;
     }
-    for (volatile uint32_t *p = &EFUSE.pgm_check_value[0]; p <= &EFUSE.pgm_check_value[2]; p++) {
-        *p = 0;
+    for (uint32_t r = (uintptr_t)&EFUSE.pgm_check_value[0]; r <= (uintptr_t)&EFUSE.pgm_check_value[2]; r += 4u) {
+        *(volatile uint32_t *)r = 0u;
     }
 }
 

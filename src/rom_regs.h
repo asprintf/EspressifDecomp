@@ -332,6 +332,7 @@ typedef struct {
     } cmd;
 } efuse_dev_t;
 
+extern volatile uint32_t SPIMEM0[];
 extern volatile efuse_dev_t EFUSE;
 
 // Cache & MMU registers

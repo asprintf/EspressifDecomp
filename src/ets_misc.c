@@ -141,10 +141,10 @@ int ets_uart_download(uint32_t baud)
     if (ets_efuse_download_modes_disabled()) {
         return 1;
     }
-    if (ets_efuse_security_download_modes_enabled()) {
-        return UartSecureDwnLdProc((void *)0x40847A78u, 0x2000u) != 0;
+    if (!ets_efuse_security_download_modes_enabled()) {
+        return UartDwnLdProc((void *)0x40847A78u, 0x2000u, baud) != 0;
     }
-    return UartDwnLdProc((void *)0x40847A78u, 0x2000u, baud) != 0;
+    return UartSecureDwnLdProc((void *)0x40847A78u, 0x2000u) != 0;
 }
 
 void esp_rom_newlib_init_common_mutexes(void **lock_common, void **lock_common_recursive)

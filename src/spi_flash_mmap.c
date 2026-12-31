@@ -150,7 +150,7 @@ uint32_t spi_flash_phys2cache(uint32_t phys_offs, uint32_t memory)
     } else {
         start = 0;
         end = IROM_END_PAGE;
-        base_vaddr = 0x42000000u + 0 * IROM_END_PAGE;
+        base_vaddr = 0x42000000u;
         base_page = 0;
     }
     for (int i = start; i < end; i++) {

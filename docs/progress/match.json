@@ -3459,9 +3459,9 @@
     },
     "0x4000FEB8": {
       "name": "spi_flash_phys2cache",
-      "obj_insns": 70,
+      "obj_insns": 69,
       "rom_insns": 70,
-      "score": 0.9714,
+      "score": 0.9209,
       "src": "src/spi_flash_mmap.c",
       "status": "diff"
     },

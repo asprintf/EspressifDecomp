@@ -3459,9 +3459,9 @@
     },
     "0x4000F0D0": {
       "name": "spi_flash_chip_generic_write",
-      "obj_insns": 56,
+      "obj_insns": 57,
       "rom_insns": 57,
-      "score": 0.8673,
+      "score": 0.8246,
       "src": "src/spi_flash_chip_generic.c",
       "status": "diff"
     },

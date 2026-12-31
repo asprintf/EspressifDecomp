@@ -278,8 +278,7 @@ int spi_flash_chip_generic_write(esp_flash_chip_t *chip, const void *buffer, uin
         if (err != ESP_OK) {
             break;
         }
-        /* As in the ROM, a page program error is not reported */
-        chip->chip_drv->page_program(chip, buf, align_addr, slice);
+        err = chip->chip_drv->page_program(chip, buf, align_addr, slice);
         length -= chunk;
         src += chunk;
         address = align_addr + slice;

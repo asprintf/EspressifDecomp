@@ -29,16 +29,16 @@ void ets_bigint_disable(void)
     REG_CLR_BIT(PCR_RSA_CONF_REG, PCR_RSA_CLK_EN);
 }
 
-int ets_bigint_modmult(const uint32_t *z, const uint32_t *x, const uint32_t *y,
-                       const uint32_t *m, uint32_t m_dash, uint32_t num_words)
+int ets_bigint_modmult(const uint32_t *x, const uint32_t *y, const uint32_t *m,
+                       uint32_t m_dash, const uint32_t *rb, uint32_t num_words)
 {
-    return ets_bigint_modcommon(RSA_MODMULT_START_REG, z, x, y, m, m_dash, 1, num_words);
+    return ets_bigint_modcommon(RSA_MODMULT_START_REG, x, y, m, m_dash, rb, 1, num_words);
 }
 
-int ets_bigint_modexp(const uint32_t *z, const uint32_t *x, const uint32_t *y,
-                      const uint32_t *m, uint32_t m_dash, uint32_t r_inv, uint32_t num_words)
+int ets_bigint_modexp(const uint32_t *x, const uint32_t *y, const uint32_t *m,
+                      uint32_t m_dash, const uint32_t *rb, uint32_t constant_time, uint32_t num_words)
 {
-    return ets_bigint_modcommon(RSA_MODEXP_START_REG, z, x, y, m, m_dash, r_inv, num_words);
+    return ets_bigint_modcommon(RSA_MODEXP_START_REG, x, y, m, m_dash, rb, constant_time, num_words);
 }
 
 void ets_bigint_wait_finish(void)
@@ -63,27 +63,26 @@ int ets_bigint_getz(uint32_t *out, uint32_t num_words)
 }
 
 int ets_bigint_modcommon(uint32_t start_reg, const uint32_t *x, const uint32_t *y,
-                         const uint32_t *m, const uint32_t *r_inv, uint32_t m_dash,
+                         const uint32_t *m, uint32_t m_dash, const uint32_t *rb,
                          uint32_t const_time, uint32_t num_words)
 {
     if (num_words - 1u > 95u) {
         return 1;
     }
-    if (!x || !y || !m || !r_inv) {
+    if (!x || !y || !m || !rb) {
         return 1;
     }
-    uint32_t nbytes = num_words * 4u;
-    for (uint32_t i = 0u; i < nbytes; i += 4u) {
-        REG_WRITE(RSA_X_MEM_REG + i, *(const uint32_t *)((const uint8_t *)x + i));
+    for (int i = 0; i != num_words; i++) {
+        REG_WRITE(RSA_X_MEM_REG + i * 4, x[i]);
     }
-    for (uint32_t i = 0u; i < nbytes; i += 4u) {
-        REG_WRITE(RSA_Y_MEM_REG + i, *(const uint32_t *)((const uint8_t *)y + i));
+    for (int i = 0; i != num_words; i++) {
+        REG_WRITE(RSA_Y_MEM_REG + i * 4, y[i]);
     }
-    for (uint32_t i = 0u; i < nbytes; i += 4u) {
-        REG_WRITE(RSA_M_MEM_REG + i, *(const uint32_t *)((const uint8_t *)m + i));
+    for (int i = 0; i != num_words; i++) {
+        REG_WRITE(RSA_M_MEM_REG + i * 4, m[i]);
     }
-    for (uint32_t i = 0u; i < nbytes; i += 4u) {
-        REG_WRITE(RSA_Z_BASE + i, *(const uint32_t *)((const uint8_t *)r_inv + i));
+    for (int i = 0; i != num_words; i++) {
+        REG_WRITE(RSA_Z_BASE + i * 4, rb[i]);
     }
     REG_WRITE(RSA_CONSTANT_TIME_REG, const_time);
     REG_WRITE(RSA_M_PRIME_REG, m_dash);
@@ -101,11 +100,11 @@ int ets_bigint_multiply(const uint32_t *x, const uint32_t *y, uint32_t num_words
         return 1;
     }
     uint32_t nbytes = num_words * 4u;
-    for (uint32_t i = 0u; i != nbytes; i += 4u) {
-        REG_WRITE(RSA_X_MEM_REG + i, *(const uint32_t *)((const uint8_t *)x + i));
+    for (int i = 0; i != num_words; i++) {
+        REG_WRITE(RSA_X_MEM_REG + i * 4, x[i]);
     }
-    for (uint32_t i = 0u; i != nbytes; i += 4u) {
-        REG_WRITE(RSA_Z_BASE + nbytes + i, *(const uint32_t *)((const uint8_t *)y + i));
+    for (int i = 0; i != num_words; i++) {
+        REG_WRITE(RSA_Z_BASE + nbytes + i * 4, y[i]);
     }
     REG_WRITE(RSA_M_PRIME_REG, 0u);
     REG_WRITE(RSA_MODE_REG, (num_words * 2u) - 1u);

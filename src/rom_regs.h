@@ -417,6 +417,7 @@ extern volatile efuse_dev_t EFUSE;
 #define SPI1_MEM_ADDR_REG                            0x60003004u
 #define SPI1_MEM_CLOCK_REG                           0x60003014u
 #define SPI1_MEM_USER_REG                            0x60003018u
+#define SPI1_MEM_USER1_REG                           0x6000301Cu
 #define SPI1_MEM_USER2_REG                           0x60003020u
 #define SPI1_MEM_MISO_DLEN_REG                       0x60003028u
 #define SPI1_MEM_RD_STATUS_REG                       0x6000302Cu
@@ -486,6 +487,7 @@ extern volatile efuse_dev_t EFUSE;
 #define CACHE_L1_CACHE_DEBUG_BUS_REG                 0x600C8254u
 /* SPI memory command, user-phase and length fields */
 #define SPI_MEM_USR                                  (1u << 18)
+#define SPI_MEM_FLASH_RDID                           (1u << 28)
 #define SPI_MEM_FLASH_PE                             (1u << 17)
 #define SPI_MEM_USR_COMMAND                          (1u << 31)
 #define SPI_MEM_USR_ADDR                             (1u << 30)

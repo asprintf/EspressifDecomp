@@ -437,20 +437,18 @@ int Wait_SPI_Idle(void *flashchip)
 
 void esp_rom_spi_flash_update_id(void)
 {
-    uint32_t dummy = rom_spiflash_legacy_data->dummy_len_plus[1];
-    volatile uint32_t *spi = (volatile uint32_t *)DR_REG_SPI1_BASE;
-    if (dummy != 0u) {
-        spi[6] |= 0x20000000u;
-        spi[7] = rom_spiflash_legacy_data->dummy_len_plus[1] - 1u;
+    if (rom_spiflash_legacy_data->dummy_len_plus[1] == 0) {
+        REG_CLR_BIT(SPI1_MEM_USER_REG, SPI_MEM_USR_DUMMY);
     } else {
-        spi[6] &= ~0x20000000u;
+        REG_SET_BIT(SPI1_MEM_USER_REG, SPI_MEM_USR_DUMMY);
+        REG_WRITE(SPI1_MEM_USER1_REG, rom_spiflash_legacy_data->dummy_len_plus[1] - 1);
     }
-    spi[22] = 0u;
-    spi[0] = 0x10000000u;
-    while (spi[0] != 0u) {
+    REG_WRITE(SPI1_MEM_W0_REG, 0);
+    REG_WRITE(SPI1_MEM_CMD_REG, SPI_MEM_FLASH_RDID);
+    while (REG_READ(SPI1_MEM_CMD_REG) != 0) {
     }
-    uint32_t raw = spi[22];
-    rom_spiflash_legacy_data->chip.device_id = ((raw & 0xFFu) << 16) | (raw & 0xFF00u) | ((raw & 0xFF0000u) >> 16);
+    uint32_t raw = REG_READ(SPI1_MEM_W0_REG) & 0xffffff;
+    rom_spiflash_legacy_data->chip.device_id = ((raw & 0xff) << 16) | (raw & 0xff00) | ((raw & 0xff0000) >> 16);
 }
 
 bool spi_flash_check_and_flush_cache(uint32_t addr, uint32_t size)

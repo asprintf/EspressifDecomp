@@ -49,6 +49,7 @@ rom_cache_if_t *rom_cache_op_cb;
 uint32_t s_cache_drom_mmu_size;
 uint32_t s_cache_irom_mmu_size;
 
+__attribute__((noinline))
 uint32_t Cache_Get_ICache_Line_Size(void)
 {
     return 32u;
@@ -379,9 +380,8 @@ uint32_t Cache_Start_ICache_Preload(uint32_t addr, uint32_t size, uint32_t order
     } else {
         REG_CLR_BIT(CACHE_L1_PRELOAD_CTRL_REG, 4u);
     }
-    uint32_t line_size = Cache_Get_ICache_Line_Size();
-    uint32_t lines = (size / line_size) & 0x3FFFu;
-    REG_WRITE(CACHE_L1_DCACHE_PRELOAD_SIZE_REG, (REG_READ(CACHE_L1_DCACHE_PRELOAD_SIZE_REG) & ~0x3FFFu) | lines);
+    REG_WRITE(CACHE_L1_DCACHE_PRELOAD_SIZE_REG, (REG_READ(CACHE_L1_DCACHE_PRELOAD_SIZE_REG) & ~0x3FFFu) |
+              ((size / Cache_Get_ICache_Line_Size()) & 0x3FFFu));
     REG_SET_BIT(CACHE_L1_PRELOAD_CTRL_REG, 1u);
     return autoload;
 }

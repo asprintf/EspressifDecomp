@@ -17,9 +17,9 @@ extern "C" {
 
 // Crypto / ROM helpers not yet reconstructed
 void ets_sha_enable(void);
-int ets_bigint_modcommon(uint32_t start_reg, const uint32_t *z, const uint32_t *x,
-                         const uint32_t *y, const uint32_t *m, uint32_t m_dash,
-                         uint32_t num_words, uint32_t flag);
+int ets_bigint_modcommon(uint32_t start_reg, const uint32_t *x, const uint32_t *y,
+                         const uint32_t *m, uint32_t m_dash, const uint32_t *rb,
+                         uint32_t const_time, uint32_t num_words);
 uint32_t crc32_le(uint32_t crc, uint8_t const *buf, uint32_t len);
 void explicit_bzero(void *s, size_t n);
 
@@ -171,8 +171,8 @@ void ets_sha_update(void *ctx, const void *input, uint32_t ilen, int keep);
 int ets_sha_finish(void *ctx, uint8_t *output);
 void ets_bigint_enable(void);
 void ets_bigint_disable(void);
-int ets_bigint_modexp(const uint32_t *z, const uint32_t *x, const uint32_t *y,
-                      const uint32_t *m, uint32_t m_dash, uint32_t r_inv, uint32_t num_words);
+int ets_bigint_modexp(const uint32_t *x, const uint32_t *y, const uint32_t *m, uint32_t m_dash,
+                      const uint32_t *rb, uint32_t constant_time, uint32_t num_words);
 void ets_bigint_wait_finish(void);
 int ets_bigint_getz(uint32_t *out, uint32_t num_words);
 void MD5Init(void *context);

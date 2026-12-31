@@ -75,9 +75,9 @@
     },
     "0x40000D8C": {
       "name": "ets_bigint_modcommon",
-      "obj_insns": 55,
+      "obj_insns": 56,
       "rom_insns": 63,
-      "score": 0.3051,
+      "score": 0.4538,
       "src": "src/ets_bigint.c",
       "status": "diff"
     },
@@ -99,9 +99,9 @@
     },
     "0x40000ECE": {
       "name": "ets_bigint_multiply",
-      "obj_insns": 38,
+      "obj_insns": 39,
       "rom_insns": 39,
-      "score": 0.4935,
+      "score": 0.4615,
       "src": "src/ets_bigint.c",
       "status": "diff"
     },
@@ -523,19 +523,19 @@
     },
     "0x40002EA8": {
       "name": "ets_emsa_pss_verify",
-      "obj_insns": 96,
+      "obj_insns": 105,
       "rom_insns": 110,
-      "score": 0.2913,
+      "score": 0.307,
       "src": "src/ets_rsa_pss.c",
       "status": "diff"
     },
     "0x40002FF8": {
       "name": "ets_rsa_pss_verify",
-      "obj_insns": 58,
+      "obj_insns": 60,
       "rom_insns": 60,
-      "score": 0.7627,
+      "score": 1.0,
       "src": "src/ets_rsa_pss.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x400030B6": {
       "name": "analog_super_wdt_reset_happened",
@@ -933,7 +933,7 @@
       "name": "crc32_le",
       "obj_insns": 59,
       "rom_insns": 59,
-      "score": 0.2542,
+      "score": 0.9153,
       "src": "src/crc.c",
       "status": "diff"
     },
@@ -2931,9 +2931,9 @@
     },
     "0x4000D626": {
       "name": "esp_rom_spi_flash_update_id",
-      "obj_insns": 38,
+      "obj_insns": 40,
       "rom_insns": 40,
-      "score": 0.2821,
+      "score": 0.7,
       "src": "src/spiflash.c",
       "status": "diff"
     },
@@ -4027,9 +4027,9 @@
     },
     "0x400103D6": {
       "name": "Cache_Start_ICache_Preload",
-      "obj_insns": 32,
+      "obj_insns": 36,
       "rom_insns": 36,
-      "score": 0.3529,
+      "score": 0.9444,
       "src": "src/cache.c",
       "status": "diff"
     },
@@ -4667,9 +4667,9 @@
     },
     "0x40011692": {
       "name": "lldesc_setup",
-      "obj_insns": 55,
+      "obj_insns": 61,
       "rom_insns": 63,
-      "score": 0.2712,
+      "score": 0.4516,
       "src": "src/spi_slave_rom.c",
       "status": "diff"
     },
@@ -5682,7 +5682,7 @@
       "status": "match"
     }
   },
-  "matched": 649,
+  "matched": 650,
   "target": "esp32h2",
   "total": 712
 }

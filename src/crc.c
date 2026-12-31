@@ -11,17 +11,17 @@
 uint32_t crc32_le(uint32_t crc, const uint8_t *buf, uint32_t len)
 {
     crc = ~crc;
-    while (len > 3u && (((uintptr_t)buf) & 3u) == 0u) {
+    while (len > 3 && ((uintptr_t)buf & 3) == 0) {
         uint32_t word = *(const uint32_t *)buf;
         buf += 4;
         len -= 4;
-        crc = (crc >> 8) ^ crc32_le_table[(uint8_t)(crc ^ word)];
-        crc = (crc >> 8) ^ crc32_le_table[(uint8_t)((word >> 8) ^ crc)];
-        crc = (crc >> 8) ^ crc32_le_table[(uint8_t)((word >> 16) ^ crc)];
-        crc = (crc >> 8) ^ crc32_le_table[(uint8_t)((word >> 24) ^ crc)];
+        crc = crc32_le_table[(uint8_t)(crc ^ word)] ^ (crc >> 8);
+        crc = crc32_le_table[(uint8_t)(crc ^ (word >> 8))] ^ (crc >> 8);
+        crc = crc32_le_table[(uint8_t)(crc ^ (word >> 16))] ^ (crc >> 8);
+        crc = crc32_le_table[(uint8_t)(crc ^ (word >> 24))] ^ (crc >> 8);
     }
     for (uint32_t i = 0; i != len; i++) {
-        crc = (crc >> 8) ^ crc32_le_table[(uint8_t)(buf[i] ^ crc)];
+        crc = crc32_le_table[(uint8_t)(crc ^ buf[i])] ^ (crc >> 8);
     }
     return ~crc;
 }

@@ -8,10 +8,10 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 646/752 functions byte-matched (85.9%), 67.0% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 647/752 functions byte-matched (86.0%), 67.2% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">708/752 reconstructed, 7 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">646</tspan></text>
-<rect class="f2" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">written, untested <tspan class="m">62</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">647</tspan></text>
+<rect class="f2" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">written, untested <tspan class="m">61</tspan></text>
 <rect class="f3" x="336" y="55" width="11" height="11" rx="2"/><text font-size="12" x="352" y="65">named <tspan class="m">44</tspan></text>
 <g><title>0x004000: 26 of 29 functions reconstructed</title>
 <rect class="f0 sep1" x="21.0" y="88.0" width="72.1" height="93.6"><title>40004C40 MD5Transform, 2312 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -142,7 +142,7 @@
 <rect class="f2 sep1" x="271.8" y="125.1" width="24.7" height="25.7"><title>40003E0C ets_sha_update, 218 bytes, written, untested</title></rect>
 <rect class="f0 sep1" x="296.6" y="125.1" width="22.5" height="25.7"><title>400033CE ets_secure_boot_read_key_digests, 198 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f2 sep1" x="319.0" y="125.1" width="21.8" height="25.7"><title>40003EE6 ets_sha_finish, 192 bytes, written, untested</title></rect>
-<rect class="f2 sep1" x="240.3" y="150.8" width="20.2" height="27.5"><title>40002FF8 ets_rsa_pss_verify, 190 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="240.3" y="150.8" width="20.2" height="27.5"><title>40002FF8 ets_rsa_pss_verify, 190 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f2 sep1" x="240.3" y="178.3" width="20.2" height="23.5"><title>40003D6A ets_sha_process, 162 bytes, written, untested</title></rect>
 <rect class="f0 sep1" x="240.3" y="201.8" width="20.2" height="19.4"><title>40002968 _cvt, 134 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="240.3" y="221.2" width="20.2" height="18.0"><title>40003776 ets_secure_boot_verify_signature, 124 bytes, written, untested, byte-matched (GCC)</title></rect>

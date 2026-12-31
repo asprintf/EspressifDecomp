@@ -124,22 +124,27 @@ void lldesc_setup(void *desc_ptr, uint32_t len, void *buf_ptr, int is_rx)
 {
     lldesc_t *dmadesc = (lldesc_t *)desc_ptr;
     uint8_t *buf = (uint8_t *)buf_ptr;
-    lldesc_t *prev = dmadesc;
-    while (len != 0u) {
-        uint32_t chunk = (len > 4092u) ? 4092u : len;
-        uint32_t size = is_rx ? ((chunk + 3u) & 0xFFCu) : (chunk & 0xFFFu);
-        dmadesc->size = size;
-        dmadesc->length = size;
-        dmadesc->buf = (uint32_t)(uintptr_t)buf;
-        dmadesc->eof = 0;
-        dmadesc->sosf = 0;
-        dmadesc->owner = 1;
-        prev = dmadesc;
-        dmadesc->empty = dmadesc + 1;
-        dmadesc++;
-        len -= chunk;
+    int remain = len;
+    uint32_t i = 0;
+    while (remain != 0) {
+        int chunk = (remain > 4092) ? 4092 : remain;
+        uint32_t size;
+        if (is_rx) {
+            size = (chunk + 3) & 0xffc;
+        } else {
+            size = chunk;
+        }
+        dmadesc[i].size = size;
+        dmadesc[i].length = size;
+        dmadesc[i].buf = (uint32_t)(uintptr_t)buf;
+        dmadesc[i].eof = 0;
+        dmadesc[i].sosf = 0;
+        dmadesc[i].owner = 1;
+        dmadesc[i].empty = &dmadesc[i + 1];
+        remain -= chunk;
         buf += chunk;
+        i++;
     }
-    prev->empty = 0;
-    prev->eof = 1;
+    dmadesc[i - 1].empty = 0;
+    dmadesc[i - 1].eof = 1;
 }

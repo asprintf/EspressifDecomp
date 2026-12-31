@@ -35,14 +35,16 @@ void ets_mgf1_sha256(const uint8_t *mgf_seed, uint32_t seed_len, uint32_t mask_l
     ets_sha_disable();
 }
 
+__attribute__((optimize("no-omit-frame-pointer")))
+__attribute__((optimize("O2", "no-omit-frame-pointer")))
 int ets_emsa_pss_verify(const uint8_t *em, const uint8_t *mhash, uint8_t *out_sig)
 {
     uint8_t db[351];
     uint8_t ctx[216];
 
     if (em[383] == 0xBCu) {
-        uint32_t top = em[0] >> 7;
-        if (top == 0u) {
+        int top = (int8_t)em[0] >> 7;
+        if (top == 0) {
             const uint8_t *h = em + 351;
             ets_mgf1_sha256(h, 32u, 351u, db);
             for (uint32_t i = 0u; i != 351u; i++) {
@@ -81,9 +83,9 @@ int ets_rsa_pss_verify(const ets_rsa_pubkey_t *key, const uint8_t *sig, const ui
 {
     uint32_t buf[192];
     memset(&buf[96], 0, 384u);
-    buf[96] = key->e;
+    memcpy(&buf[96], &key->e, sizeof(key->e));
     ets_bigint_enable();
-    if (ets_bigint_modexp(buf, (const uint32_t *)sig, &buf[96], key->n, key->m_dash, key->r_inv[0], 96u) != 0) {
+    if (ets_bigint_modexp((const uint32_t *)sig, &buf[96], key->n, key->m_dash, key->r_inv, 0, 96u) != 0) {
         ets_printf("%s %u \n", "ets_rsa_pss.c", 45);
         for (;;) {
         }

@@ -248,6 +248,8 @@ def m_cache_member(head: str, body: str, rng: random.Random, is_target: bool):
     for m in reversed(uses):
         if len(uses) == 1 or rng.random() < 0.85:
             body = body[:m.start()] + name + body[m.end():]
+    if not re.search(rf"\b{name}\b", body):
+        return None  # none of the uses was picked
     lines = body.splitlines(True)
     first = next(i for i, l in enumerate(lines) if name in l)
     spots = [i for i in range(first + 1) if lines[i].startswith("    ") and not lines[i].startswith("     ")]

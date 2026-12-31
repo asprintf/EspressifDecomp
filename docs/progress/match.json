@@ -3693,9 +3693,9 @@
       "name": "spi_flash_chip_generic_write",
       "obj_insns": 57,
       "rom_insns": 57,
-      "score": 0.8246,
+      "score": 1.0,
       "src": "src/spi_flash_chip_generic.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000F15E": {
       "name": "spi_flash_chip_generic_write_encrypted",
@@ -5826,7 +5826,7 @@
       "status": "match"
     }
   },
-  "matched": 652,
+  "matched": 653,
   "target": "esp32h2",
   "total": 730
 }

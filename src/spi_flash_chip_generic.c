@@ -139,29 +139,26 @@ int spi_flash_chip_generic_page_program(esp_flash_chip_t *chip, const void *buff
 
 int spi_flash_chip_generic_write(esp_flash_chip_t *chip, const void *buffer, uint32_t address, uint32_t length)
 {
-    uint32_t page_size = chip->chip_drv->page_size;
-    const uint8_t *src = (const uint8_t *)buffer;
     int err = ESP_OK;
+    const uint32_t page_size = chip->chip_drv->page_size;
+    uint32_t align_address;
+    uint8_t temp_buffer[64];
 
-    while (err == ESP_OK && length != 0u) {
-        uint8_t buf[64];
-        memset(buf, 0xFF, sizeof(buf));
-        uint32_t align_addr;
-        uint32_t slice = chip->host->driver->write_data_slicer(chip->host, address, length, &align_addr, page_size);
-        uint32_t end = address + length;
-        if (align_addr + slice < end) {
-            end = align_addr + slice;
-        }
-        uint32_t chunk = end - address;
-        memcpy(buf + (address - align_addr), src, chunk);
+    while (err == ESP_OK && length > 0) {
+        memset(temp_buffer, 0xFF, sizeof(temp_buffer));
+        uint32_t page_len = chip->host->driver->write_data_slicer(chip->host, address, length, &align_address, page_size);
+        uint32_t left_off = address - align_address;
+        uint32_t write_len = (align_address + page_len < address + length ? align_address + page_len : address + length) - address;
+        memcpy(temp_buffer + left_off, buffer, write_len);
+
         err = chip->chip_drv->set_chip_write_protect(chip, false);
-        if (err != ESP_OK) {
-            break;
+        if (err == ESP_OK) {
+            err = chip->chip_drv->page_program(chip, temp_buffer, align_address, page_len);
+
+            address = align_address + page_len;
+            buffer = (const void *)((intptr_t)buffer + write_len);
+            length -= write_len;
         }
-        err = chip->chip_drv->page_program(chip, buf, align_addr, slice);
-        length -= chunk;
-        src += chunk;
-        address = align_addr + slice;
     }
     return err;
 }

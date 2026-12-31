@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-/* CFLAGS: -Os -msave-restore */
+/* CFLAGS: -Os -msave-restore -fno-guess-branch-probability -freorder-blocks-algorithm=simple */
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -34,7 +34,7 @@ typedef struct {
     uint8_t *miso_data;
     uint32_t mosi_data_val;
     uint16_t command;
-    uint16_t dummy_bitlen;
+    uint8_t dummy_bitlen;
 } spi_flash_trans_t;
 
 typedef struct {
@@ -66,7 +66,7 @@ typedef struct {
     void *pad9;
     uint32_t (*write_data_slicer)(void *host, uint32_t address, uint32_t len, uint32_t *align_address,
                                   uint32_t page_size);
-    void (*read)(void *host, void *buffer, uint32_t address, uint32_t read_len);
+    int (*read)(void *host, void *buffer, uint32_t address, uint32_t read_len);
     void *pad12;
     uint32_t (*read_data_slicer)(void *host, uint32_t address, uint32_t len, uint32_t *align_address,
                                  uint32_t page_size);
@@ -275,7 +275,8 @@ int spi_flash_chip_generic_write(esp_flash_chip_t *chip, const void *buffer, uin
         if (err != ESP_OK) {
             break;
         }
-        err = chip->chip_drv->page_program(chip, buf, align_addr, slice);
+        /* As in the ROM, a page program error is not reported */
+        chip->chip_drv->page_program(chip, buf, align_addr, slice);
         length -= chunk;
         src += chunk;
         address = align_addr + slice;
@@ -402,18 +403,18 @@ int spi_flash_chip_generic_wait_idle(esp_flash_chip_t *chip, uint32_t timeout_us
                     return ESP_ERR_NOT_SUPPORTED;
                 }
             }
-            if (timeout_us != 0u) {
-                return err;
-            }
-            return ESP_ERR_TIMEOUT;
+            break;
         }
         if (timeout_us != 0u) {
-            uint32_t step = (delay < timeout_us) ? delay : timeout_us;
+            uint32_t step = timeout_us;
+            if (delay < step) {
+                step = delay;
+            }
             chip->os_func->delay_us(chip->os_func_data, step);
             timeout_us -= step;
         }
     }
-    return ESP_ERR_TIMEOUT;
+    return (timeout_us != 0u) ? ESP_OK : ESP_ERR_TIMEOUT;
 }
 
 int spi_flash_chip_generic_config_host_io_mode(esp_flash_chip_t *chip, uint32_t flags)
@@ -468,23 +469,20 @@ int spi_flash_chip_generic_config_host_io_mode(esp_flash_chip_t *chip, uint32_t 
 int spi_flash_chip_generic_read(esp_flash_chip_t *chip, void *buffer, uint32_t address, uint32_t length)
 {
     uint32_t page_size = chip->chip_drv->page_size;
+    uint8_t *dst = (uint8_t *)buffer;
     int err = spi_flash_chip_generic_config_host_io_mode(chip, 0u);
-    if (err != ESP_OK && err != ESP_ERR_NOT_SUPPORTED) {
+    if (err == ESP_ERR_NOT_SUPPORTED) {
         return err;
     }
-    uint8_t *dst = (uint8_t *)buffer;
-    while (length != 0u) {
+    while (err == ESP_OK && length != 0u) {
         uint8_t buf[64];
         memset(buf, 0xFF, sizeof(buf));
         uint32_t align_addr;
         uint32_t slice = chip->host->driver->read_data_slicer(chip->host, address, length, &align_addr, page_size);
-        uint32_t end = address + length;
-        if (align_addr + slice < end) {
-            end = align_addr + slice;
-        }
-        uint32_t chunk = end - address;
-        chip->host->driver->read(chip->host, buf, align_addr, slice);
-        memcpy(dst, buf + (address - align_addr), chunk);
+        uint32_t left = address - align_addr;
+        uint32_t chunk = ((align_addr + slice < address + length) ? align_addr + slice : address + length) - address;
+        err = chip->host->driver->read(chip->host, buf, align_addr, slice);
+        memcpy(dst, buf + left, chunk);
         length -= chunk;
         dst += chunk;
         address = align_addr + slice;

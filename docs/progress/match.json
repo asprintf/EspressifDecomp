@@ -3427,25 +3427,25 @@
     },
     "0x4000EF58": {
       "name": "spi_flash_chip_generic_erase_chip",
-      "obj_insns": 38,
+      "obj_insns": 39,
       "rom_insns": 39,
-      "score": 0.8052,
+      "score": 0.9487,
       "src": "src/spi_flash_chip_generic.c",
       "status": "diff"
     },
     "0x4000EFB4": {
       "name": "spi_flash_chip_generic_erase_sector",
-      "obj_insns": 40,
+      "obj_insns": 41,
       "rom_insns": 41,
-      "score": 0.8148,
+      "score": 0.9512,
       "src": "src/spi_flash_chip_generic.c",
       "status": "diff"
     },
     "0x4000F014": {
       "name": "spi_flash_chip_generic_erase_block",
-      "obj_insns": 40,
+      "obj_insns": 41,
       "rom_insns": 41,
-      "score": 0.8148,
+      "score": 0.9512,
       "src": "src/spi_flash_chip_generic.c",
       "status": "diff"
     },
@@ -3459,9 +3459,9 @@
     },
     "0x4000F0D0": {
       "name": "spi_flash_chip_generic_write",
-      "obj_insns": 57,
+      "obj_insns": 56,
       "rom_insns": 57,
-      "score": 0.8246,
+      "score": 0.8673,
       "src": "src/spi_flash_chip_generic.c",
       "status": "diff"
     },
@@ -3517,15 +3517,15 @@
       "name": "spi_flash_chip_generic_wait_idle",
       "obj_insns": 55,
       "rom_insns": 55,
-      "score": 0.7818,
+      "score": 0.7273,
       "src": "src/spi_flash_chip_generic.c",
       "status": "diff"
     },
     "0x4000F3E6": {
       "name": "spi_flash_chip_generic_config_host_io_mode",
-      "obj_insns": 71,
+      "obj_insns": 67,
       "rom_insns": 64,
-      "score": 0.3111,
+      "score": 0.2137,
       "src": "src/spi_flash_chip_generic.c",
       "status": "diff"
     },
@@ -3533,9 +3533,9 @@
       "name": "spi_flash_chip_generic_read",
       "obj_insns": 56,
       "rom_insns": 56,
-      "score": 0.6786,
+      "score": 1.0,
       "src": "src/spi_flash_chip_generic.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000F530": {
       "name": "spi_flash_common_read_status_8b_rdsr2",
@@ -3595,11 +3595,11 @@
     },
     "0x4000F648": {
       "name": "spi_flash_chip_generic_read_unique_id",
-      "obj_insns": 43,
+      "obj_insns": 44,
       "rom_insns": 44,
-      "score": 0.8276,
+      "score": 1.0,
       "src": "src/spi_flash_chip_generic.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000F6C0": {
       "name": "spi_flash_chip_generic_get_caps",
@@ -5530,7 +5530,7 @@
       "status": "match"
     }
   },
-  "matched": 584,
+  "matched": 586,
   "target": "esp32h2",
   "total": 692
 }

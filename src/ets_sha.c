@@ -8,21 +8,12 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
+#include "ets_sha.h"
 #include "rom_ext.h"
 #include "rom_regs.h"
 
 #define ETS_SHA_CTX_SIZE  216u
 #define ETS_SHA_ERR_PARAM 258
-
-typedef struct {
-    uint8_t state_flag;
-    uint8_t cached;
-    uint8_t pad[2];
-    uint32_t mode;
-    uint32_t state[16];
-    uint8_t buffer[128];
-    uint32_t total[4];
-} ets_sha_ctx_t;
 
 static const uint8_t s_sha_digest_len[3] = { 20, 28, 32 };
 static const uint8_t s_sha_block_len[3] = { 64, 64, 64 };

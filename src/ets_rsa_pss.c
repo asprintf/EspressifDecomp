@@ -8,6 +8,7 @@
 #include <stdint.h>
 #include <string.h>
 #include "rom_ext.h"
+#include "ets_rsa_pss.h"
 
 void ets_mgf1_sha256(const uint8_t *mgf_seed, uint32_t seed_len, uint32_t mask_len, uint8_t *mask)
 {
@@ -75,14 +76,6 @@ int ets_emsa_pss_verify(const uint8_t *em, const uint8_t *mhash, uint8_t *out_si
     ets_printf("Signature Check Failed\n");
     return 0;
 }
-
-typedef struct {
-    uint32_t n[96];
-    uint32_t e;
-    uint32_t r_inv[96];
-    uint32_t m_dash;
-    uint32_t len;
-} ets_rsa_pubkey_t;
 
 int ets_rsa_pss_verify(const ets_rsa_pubkey_t *key, const uint8_t *sig, const uint8_t *digest, uint8_t *out_sig)
 {

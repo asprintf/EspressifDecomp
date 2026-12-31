@@ -185,6 +185,11 @@ void ROM_Direct_Boot_Cache_Init(void);
 int ROM_Direct_Boot_MMU_Init(void);
 void uart_tx_flush(uint32_t uart_no);
 
+bool ets_efuse_find_purpose(uint32_t key_purpose, uint32_t *block);
+uint32_t ets_efuse_get_read_register_address(uint32_t block);
+bool digest_matches(const void *a, const void *b);
+void copy_to_hardware(volatile uint32_t *dst, const void *src, uint32_t words);
+
 #ifdef __cplusplus
 }
 int spi_flash_mmap_pages(const int *pages, uint32_t page_count, uint32_t memory,

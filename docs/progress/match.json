@@ -185,6 +185,14 @@
       "src": "src/ets_ds.c",
       "status": "match"
     },
+    "0x4000141E": {
+      "name": "check_condCOUNTER.3875",
+      "obj_insns": 7,
+      "rom_insns": 7,
+      "score": 1.0,
+      "src": "src/ets_ecdsa.c",
+      "status": "match"
+    },
     "0x4000143E": {
       "name": "copy_to_hardware",
       "obj_insns": 22,
@@ -192,6 +200,14 @@
       "score": 0.9545,
       "src": "src/ets_misc.c",
       "status": "diff"
+    },
+    "0x4000147C": {
+      "name": "ets_ecdsa_verify",
+      "obj_insns": 128,
+      "rom_insns": 128,
+      "score": 1.0,
+      "src": "src/ets_ecdsa.c",
+      "status": "match"
     },
     "0x40002042": {
       "name": "hmac_wait_idle",
@@ -569,12 +585,100 @@
       "src": "src/ets_misc.c",
       "status": "match"
     },
+    "0x40003216": {
+      "name": "check_condCOUNTER.3608",
+      "obj_insns": 8,
+      "rom_insns": 8,
+      "score": 1.0,
+      "src": "src/secure_boot.c",
+      "status": "match"
+    },
+    "0x40003236": {
+      "name": "check_condCOUNTER.3611",
+      "obj_insns": 8,
+      "rom_insns": 8,
+      "score": 1.0,
+      "src": "src/secure_boot.c",
+      "status": "match"
+    },
+    "0x400032B4": {
+      "name": "check_condCOUNTER.3698",
+      "obj_insns": 16,
+      "rom_insns": 16,
+      "score": 0.9375,
+      "src": "src/secure_boot.c",
+      "status": "diff"
+    },
+    "0x400032EA": {
+      "name": "check_condCOUNTER.3703",
+      "obj_insns": 11,
+      "rom_insns": 11,
+      "score": 1.0,
+      "src": "src/secure_boot.c",
+      "status": "match"
+    },
+    "0x40003312": {
+      "name": "check_condCOUNTER.3706",
+      "obj_insns": 8,
+      "rom_insns": 8,
+      "score": 1.0,
+      "src": "src/secure_boot.c",
+      "status": "match"
+    },
+    "0x40003334": {
+      "name": "check_condCOUNTER.3709",
+      "obj_insns": 8,
+      "rom_insns": 8,
+      "score": 1.0,
+      "src": "src/secure_boot.c",
+      "status": "match"
+    },
+    "0x40003358": {
+      "name": "check_condCOUNTER.3727",
+      "obj_insns": 12,
+      "rom_insns": 12,
+      "score": 1.0,
+      "src": "src/secure_boot.c",
+      "status": "match"
+    },
+    "0x400033CE": {
+      "name": "ets_secure_boot_read_key_digests",
+      "obj_insns": 75,
+      "rom_insns": 75,
+      "score": 1.0,
+      "src": "src/secure_boot.c",
+      "status": "match"
+    },
     "0x40003494": {
       "name": "ets_secure_boot_revoke_public_key_digest",
       "obj_insns": 27,
       "rom_insns": 27,
       "score": 1.0,
       "src": "src/efuse.c",
+      "status": "match"
+    },
+    "0x400034EA": {
+      "name": "secure_boot_verify_block",
+      "obj_insns": 197,
+      "rom_insns": 197,
+      "score": 1.0,
+      "src": "src/secure_boot.c",
+      "status": "match"
+    },
+    "0x40003776": {
+      "name": "ets_secure_boot_verify_signature",
+      "obj_insns": 41,
+      "rom_insns": 41,
+      "score": 1.0,
+      "src": "src/secure_boot.c",
+      "status": "match"
+    },
+    "0x40003B46": {
+      "name": "ets_secure_boot_verify_stage_bootloader",
+      "obj_insns": 81,
+      "rom_insns": 81,
+      "score": 1.0,
+      "src": "src/secure_boot.c",
       "status": "match"
     },
     "0x40003C5C": {
@@ -5346,7 +5450,7 @@
       "status": "match"
     }
   },
-  "matched": 556,
+  "matched": 568,
   "target": "esp32h2",
-  "total": 669
+  "total": 682
 }

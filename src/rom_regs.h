@@ -30,6 +30,16 @@ extern "C" {
 #define G_INTR_HANDLER_TBL    0x4084FDE0u
 
 // PCR clock & reset registers
+#define ECDSA_CONF_REG        0x6008E004u
+#define ECDSA_START_REG       0x6008E01Cu
+#define ECDSA_STATE_REG       0x6008E020u
+#define ECDSA_RESULT_REG      0x6008E024u
+#define ECDSA_R_MEM           0x6008EA00u
+#define ECDSA_S_MEM           0x6008EA20u
+#define ECDSA_Z_MEM           0x6008EA40u
+#define ECDSA_QAX_MEM         0x6008EA60u
+#define ECDSA_QAY_MEM         0x6008EA80u
+
 #define PCR_AES_CONF_REG      0x600960C4u
 #define PCR_AES_RST_EN        (1u << 1)
 #define PCR_AES_CLK_EN        (1u << 0)

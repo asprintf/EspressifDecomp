@@ -10,6 +10,7 @@
 #include <string.h>
 #include "rom_ext.h"
 #include "rom_regs.h"
+#include "secure_boot.h"
 
 uint32_t ets_efuse_find_unused_key_block(void)
 {

@@ -2907,9 +2907,9 @@
     },
     "0x4000CE3C": {
       "name": "SPI_sector_erase",
-      "obj_insns": 26,
+      "obj_insns": 25,
       "rom_insns": 25,
-      "score": 0.5098,
+      "score": 0.6,
       "src": "src/spiflash.c",
       "status": "diff"
     },

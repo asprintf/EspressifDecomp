@@ -349,22 +349,26 @@ out:
 
 int SPI_sector_erase(rom_spiflash_chip_t *flashchip, uint32_t sector_addr)
 {
-    if (sector_addr % flashchip->sector_size != 0u) {
-        return 1;
-    }
-    Wait_SPI_Idle(flashchip);
-    REG_WRITE(DR_REG_SPI1_BASE + 0x004u, sector_addr);
-    REG_WRITE(SPI1_MEM_CMD_REG, 0x01020000u);
-    rom_spi_flash_cb_t *cb;
-    while (cb = rom_spiflash_legacy_funcs, REG_READ(SPI1_MEM_CMD_REG) != 0u) {
-        if (cb->check_sus_cb) {
-            cb->check_sus_cb();
-        }
-    }
-    Wait_SPI_Idle(flashchip);
-    return 0;
-}
+    int ret = 1;
 
+    if (sector_addr % flashchip->sector_size == 0u) {
+        Wait_SPI_Idle(flashchip);
+        REG_WRITE(DR_REG_SPI1_BASE + 0x004u, sector_addr);
+        REG_WRITE(SPI1_MEM_CMD_REG, 0x01020000u);
+        for (;;) {
+            rom_spi_flash_cb_t *cb = rom_spiflash_legacy_funcs;
+            ret = *(volatile int *)SPI1_MEM_CMD_REG;
+            if (ret == 0) {
+                break;
+            }
+            if (cb->check_sus_cb) {
+                cb->check_sus_cb();
+            }
+        }
+        Wait_SPI_Idle(flashchip);
+    }
+    return ret;
+}
 int SPI_block_erase(rom_spiflash_chip_t *flashchip, uint32_t block_addr)
 {
     Wait_SPI_Idle(flashchip);

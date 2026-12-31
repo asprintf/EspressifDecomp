@@ -33,194 +33,168 @@
 /* Print the padding, sign and prefix that precede a converted field. */
 int _printf_common(struct _reent *data, struct _prt_data_t *pdata, int *realsz, FILE *fp, printf_output_t pfunc)
 {
-  int n;
-  /*
-   * All reasonable formats wind up here.  At this point, `cp'
-   * points to a string which (if not flags&LADJUST) should be
-   * padded out to `width' places.  If flags&ZEROPAD, it should
-   * first be prefixed by any sign or other prefix; otherwise,
-   * it should be blank padded before the prefix is emitted.
-   * After any left-hand padding and prefixing, emit zeroes
-   * required by a decimal [diouxX] precision, then print the
-   * string proper, then emit zeroes required by any leftover
-   * floating precision; finally, if LADJUST, pad with blanks.
-   * If flags&FPT, ch must be in [aAeEfg].
-   *
-   * Compute actual size, so we know how much to pad.
-   * size excludes decimal prec; realsz includes it.
-   */
-  *realsz = pdata->dprec > pdata->size ? pdata->dprec : pdata->size;
-  if (pdata->l_buf[0])
-    (*realsz)++;
+    int n;
 
-  if (pdata->flags & HEXPREFIX)
-    *realsz += 2;
-
-  /* Right-adjusting blank padding.  */
-  if ((pdata->flags & (LADJUST|ZEROPAD)) == 0)
-    PAD (pdata->width - *realsz, pdata->blank);
-
-  /* Prefix.  */
-  n = 0;
-  if (pdata->l_buf[0])
-    n++;
-
-  if (pdata->flags & HEXPREFIX)
-    {
-      pdata->l_buf[n++] = '0';
-      pdata->l_buf[n++] = pdata->l_buf[2];
+    /* Compute the actual size: size excludes the decimal precision, realsz includes it. */
+    *realsz = pdata->dprec > pdata->size ? pdata->dprec : pdata->size;
+    if (pdata->l_buf[0]) {
+        (*realsz)++;
     }
 
-  PRINT (pdata->l_buf, n);
-  n = pdata->width - *realsz;
-  if ((pdata->flags & (LADJUST|ZEROPAD)) != ZEROPAD || n < 0)
+    if (pdata->flags & HEXPREFIX) {
+        *realsz += 2;
+    }
+
+    /* Right-adjusting blank padding. */
+    if ((pdata->flags & (LADJUST | ZEROPAD)) == 0) {
+        PAD(pdata->width - *realsz, pdata->blank);
+    }
+
+    /* Prefix. */
     n = 0;
+    if (pdata->l_buf[0]) {
+        n++;
+    }
 
-  if (pdata->dprec > pdata->size)
-    n += pdata->dprec - pdata->size;
+    if (pdata->flags & HEXPREFIX) {
+        pdata->l_buf[n++] = '0';
+        pdata->l_buf[n++] = pdata->l_buf[2];
+    }
 
-  PAD (n, pdata->zero);
-  return 0;
+    PRINT(pdata->l_buf, n);
+    n = pdata->width - *realsz;
+    if ((pdata->flags & (LADJUST | ZEROPAD)) != ZEROPAD || n < 0) {
+        n = 0;
+    }
+
+    if (pdata->dprec > pdata->size) {
+        n += pdata->dprec - pdata->size;
+    }
+
+    PAD(n, pdata->zero);
+    return 0;
 error:
-  return -1;
+    return -1;
 }
 
 /* Decode and print non-floating point data. */
 int _printf_i(struct _reent *data, struct _prt_data_t *pdata, FILE *fp, printf_output_t pfunc, va_list *ap)
 {
-  /* Field size expanded by dprec.  */
-  int realsz;
-  unsigned long _uquad;
-  int base;
-  int n;
-  char *cp = pdata->buf + BUF;
-  char *xdigs = "0123456789ABCDEF";
+    /* Field size expanded by dprec. */
+    int realsz;
+    unsigned long _uquad;
+    int base;
+    int n;
+    char *cp = pdata->buf + BUF;
+    char *xdigs = "0123456789ABCDEF";
 
-  /* Decoding the conversion specifier.  */
-  switch (pdata->code)
-    {
+    /* Decoding the conversion specifier. */
+    switch (pdata->code) {
     case 'c':
-      *--cp = va_arg (*ap, int);
-      pdata->size = 1;
-      goto non_number_nosign;
+        *--cp = va_arg(*ap, int);
+        pdata->size = 1;
+        goto non_number_nosign;
     case 'd':
     case 'i':
-      _uquad = SARG (pdata->flags);
-      if ((long) _uquad < 0)
-        {
-          _uquad = -_uquad;
-          pdata->l_buf[0] = '-';
+        _uquad = SARG(pdata->flags);
+        if ((long)_uquad < 0) {
+            _uquad = -_uquad;
+            pdata->l_buf[0] = '-';
         }
-      base = 10;
-      goto number;
+        base = 10;
+        goto number;
     case 'u':
     case 'o':
-      _uquad = UARG (pdata->flags);
-      base = (pdata->code == 'o') ? 8 : 10;
-      goto nosign;
+        _uquad = UARG(pdata->flags);
+        base = (pdata->code == 'o') ? 8 : 10;
+        goto nosign;
     case 'X':
-      pdata->l_buf[2] = 'X';
-      goto hex;
+        pdata->l_buf[2] = 'X';
+        goto hex;
     case 'p':
-      /*
-       * ``The argument shall be a pointer to void.  The
-       * value of the pointer is converted to a sequence
-       * of printable characters, in an implementation-
-       * defined manner.''
-       *        -- ANSI X3J11
-       */
-      pdata->flags |= HEXPREFIX;
-      if (sizeof (void*) > sizeof (int))
-        pdata->flags |= LONGINT;
-      /* NOSTRICT.  */
-    case 'x':
-      pdata->l_buf[2] = 'x';
-      xdigs = "0123456789abcdef";
-hex:
-      _uquad = UARG (pdata->flags);
-      base = 16;
-      if (pdata->flags & ALT)
         pdata->flags |= HEXPREFIX;
-
-      /* Leading 0x/X only if non-zero.  */
-      if (_uquad == 0)
-        pdata->flags &= ~HEXPREFIX;
-
-      /* Unsigned conversions.  */
-nosign:
-      pdata->l_buf[0] = '\0';
-      /*
-       * ``... diouXx conversions ... if a precision is
-       * specified, the 0 flag will be ignored.''
-       *        -- ANSI X3J11
-       */
-number:
-      if ((pdata->dprec = pdata->prec) >= 0)
-        pdata->flags &= ~ZEROPAD;
-
-      /*
-       * ``The result of converting a zero value with an
-       * explicit precision of zero is no characters.''
-       *        -- ANSI X3J11
-       */
-      if (_uquad != 0 || pdata->prec != 0)
-        {
-          do
-            {
-              *--cp = xdigs[_uquad % base];
-              _uquad /= base;
-            }
-          while (_uquad);
+    /* fall through */
+    case 'x':
+        pdata->l_buf[2] = 'x';
+        xdigs = "0123456789abcdef";
+hex:
+        _uquad = UARG(pdata->flags);
+        base = 16;
+        if (pdata->flags & ALT) {
+            pdata->flags |= HEXPREFIX;
         }
-      /* For 'o' conversion, '#' increases the precision to force the first
-         digit of the result to be zero.  */
-      if (base == 8 && (pdata->flags & ALT) && pdata->prec <= pdata->size)
-        *--cp = '0';
 
-      pdata->size = pdata->buf + BUF - cp;
-      break;
+        /* Leading 0x/X only if non-zero. */
+        if (_uquad == 0) {
+            pdata->flags &= ~HEXPREFIX;
+        }
+
+        /* Unsigned conversions. */
+nosign:
+        pdata->l_buf[0] = '\0';
+        /* If a precision is given, the 0 flag is ignored. */
+number:
+        if ((pdata->dprec = pdata->prec) >= 0) {
+            pdata->flags &= ~ZEROPAD;
+        }
+
+        /* Converting zero with an explicit precision of zero gives no characters. */
+        if (_uquad != 0 || pdata->prec != 0) {
+            do {
+                *--cp = xdigs[_uquad % base];
+                _uquad /= base;
+            } while (_uquad);
+        }
+        /* For 'o', '#' increases the precision to force a leading zero. */
+        if (base == 8 && (pdata->flags & ALT) && pdata->prec <= pdata->size) {
+            *--cp = '0';
+        }
+
+        pdata->size = pdata->buf + BUF - cp;
+        break;
     case 'n':
-      if (pdata->flags & LONGINT)
-        *va_arg (*ap, long *) = pdata->ret;
-      else if (pdata->flags & SHORTINT)
-        *va_arg (*ap, short *) = pdata->ret;
-      else
-        *va_arg (*ap, int *) = pdata->ret;
+        if (pdata->flags & LONGINT) {
+            *va_arg(*ap, long *) = pdata->ret;
+        } else if (pdata->flags & SHORTINT) {
+            *va_arg(*ap, short *) = pdata->ret;
+        } else {
+            *va_arg(*ap, int *) = pdata->ret;
+        }
+    /* fall through */
     case '\0':
-      pdata->size = 0;
-      break;
+        pdata->size = 0;
+        break;
     case 's':
-      cp = va_arg (*ap, char *);
-      /* Precision gives the maximum number of chars to be written from a
-         string, and take prec == -1 into consideration.
-         Use normal Newlib approach here to support case where cp is not
-         nul-terminated.  */
-      char *p = memchr (cp, 0, pdata->prec);
+        cp = va_arg(*ap, char *);
+        /* The string need not be terminated within the precision. */
+        char *p = memchr(cp, 0, pdata->prec);
 
-      if (p != NULL)
-        pdata->prec = p - cp;
+        if (p != NULL) {
+            pdata->prec = p - cp;
+        }
 
-      pdata->size = pdata->prec;
-      goto non_number_nosign;
+        pdata->size = pdata->prec;
+        goto non_number_nosign;
     default:
-      /* "%?" prints ?, unless ? is NUL.  */
-      /* Pretend it was %c with argument ch.  */
-      *--cp = pdata->code;
-      pdata->size = 1;
+        /* "%?" prints ?, as if it were %c. */
+        *--cp = pdata->code;
+        pdata->size = 1;
 non_number_nosign:
-      pdata->l_buf[0] = '\0';
-      break;
+        pdata->l_buf[0] = '\0';
+        break;
     }
 
-    /* Output.  */
-    n = _printf_common (data, pdata, &realsz, fp, pfunc);
-    if (n == -1)
-      goto error;
+    /* Output. */
+    n = _printf_common(data, pdata, &realsz, fp, pfunc);
+    if (n == -1) {
+        goto error;
+    }
 
-    PRINT (cp, pdata->size);
-    /* Left-adjusting padding (always blank).  */
-    if (pdata->flags & LADJUST)
-      PAD (pdata->width - realsz, pdata->blank);
+    PRINT(cp, pdata->size);
+    /* Left-adjusting padding (always blank). */
+    if (pdata->flags & LADJUST) {
+        PAD(pdata->width - realsz, pdata->blank);
+    }
 
     return (pdata->width > realsz ? pdata->width : realsz);
 error:

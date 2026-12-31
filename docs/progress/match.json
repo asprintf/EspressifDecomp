@@ -3406,7 +3406,7 @@
       "obj_insns": 11,
       "rom_insns": 11,
       "score": 1.0,
-      "src": "src/spi_flash_chip_generic.c",
+      "src": "src/spi_flash_chip_gd.c",
       "status": "match"
     },
     "0x4000EDA8": {
@@ -3414,7 +3414,7 @@
       "obj_insns": 25,
       "rom_insns": 25,
       "score": 1.0,
-      "src": "src/spi_flash_chip_generic.c",
+      "src": "src/spi_flash_chip_gd.c",
       "status": "match"
     },
     "0x4000EDFA": {
@@ -3422,7 +3422,7 @@
       "obj_insns": 12,
       "rom_insns": 12,
       "score": 1.0,
-      "src": "src/spi_flash_chip_generic.c",
+      "src": "src/spi_flash_chip_gd.c",
       "status": "match"
     },
     "0x4000EE18": {
@@ -3523,11 +3523,11 @@
     },
     "0x4000F15E": {
       "name": "spi_flash_chip_generic_write_encrypted",
-      "obj_insns": 77,
+      "obj_insns": 78,
       "rom_insns": 78,
-      "score": 0.8516,
+      "score": 1.0,
       "src": "src/spi_flash_chip_generic.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000F224": {
       "name": "spi_flash_chip_generic_set_write_protect",
@@ -3579,11 +3579,11 @@
     },
     "0x4000F3E6": {
       "name": "spi_flash_chip_generic_config_host_io_mode",
-      "obj_insns": 67,
+      "obj_insns": 64,
       "rom_insns": 64,
-      "score": 0.2137,
+      "score": 1.0,
       "src": "src/spi_flash_chip_generic.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000F498": {
       "name": "spi_flash_chip_generic_read",
@@ -5610,7 +5610,7 @@
       "status": "match"
     }
   },
-  "matched": 632,
+  "matched": 634,
   "target": "esp32h2",
   "total": 703
 }

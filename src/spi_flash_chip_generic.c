@@ -9,142 +9,19 @@
 #include <stdint.h>
 #include <string.h>
 #include "rom_ext.h"
-
-#define ESP_OK                      0
-#define ESP_ERR_FLASH_BASE          0x10010u
-#define ESP_ERR_TIMEOUT             0x107
-#define ESP_ERR_NOT_SUPPORTED       0x106
-#define ESP_ERR_NOT_FOUND           0x105
-#define ESP_ERR_INVALID_RESPONSE    0x108
-#define ESP_ERR_FLASH_OP_FAIL       0x6003u
-
-#define G_ROM_SPIFLASH_CHIP_ADDR    0x4084FFE0u
-#define G_SPI_FLASH_ENCRYPT_DRV     0x4084FFDCu
-#define G_SPI_FLASH_DEFAULT_CHIP    0x4084FFE8u
-
-typedef struct esp_flash_chip_t esp_flash_chip_t;
-
-typedef struct {
-    uint8_t flags;
-    uint8_t mosi_len;
-    uint8_t miso_len;
-    uint8_t address_bitlen;
-    uint32_t address;
-    const uint8_t *mosi_data;
-    uint8_t *miso_data;
-    uint32_t mosi_data_val;
-    uint16_t command;
-    uint8_t dummy_bitlen;
-} spi_flash_trans_t;
-
-typedef struct {
-    uint32_t idle_timeout;
-    uint32_t chip_erase_timeout;
-    uint32_t block_erase_timeout;
-    uint32_t sector_erase_timeout;
-    uint32_t page_program_timeout;
-} flash_chip_op_timeout_t;
-
-typedef struct {
-    uint8_t pad[12];
-    void (*delay_us)(void *arg, uint32_t us);
-    void *pad2[2];
-    int (*check_yield)(void *arg, uint32_t chip_status, uint32_t *out_request);
-    int (*yield)(void *arg, uint32_t *out_status);
-} spi_flash_os_func_t;
-
-typedef struct {
-    void *pad0;
-    int (*common_command)(void *host, spi_flash_trans_t *trans);
-    void *pad2;
-    void (*erase_chip)(void *host);
-    void (*erase_sector)(void *host, uint32_t start_address);
-    void (*erase_block)(void *host, uint32_t start_address);
-    int (*read_reg)(void *host, uint32_t *out_val);
-    void (*set_write_protect)(void *host, bool wp);
-    void (*program_page)(void *host, const void *buffer, uint32_t address, uint32_t length);
-    void *pad9;
-    uint32_t (*write_data_slicer)(void *host, uint32_t address, uint32_t len, uint32_t *align_address,
-                                  uint32_t page_size);
-    int (*read)(void *host, void *buffer, uint32_t address, uint32_t read_len);
-    void *pad12;
-    uint32_t (*read_data_slicer)(void *host, uint32_t address, uint32_t len, uint32_t *align_address,
-                                 uint32_t page_size);
-    int (*host_status)(void *host);
-    int (*configure_host_io_mode)(void *host, uint32_t cmd, uint32_t addr_bitlen, uint32_t dummy_bitlen,
-                                  uint32_t io_mode);
-    void *pad16[5];
-    int (*suspend_cmd_conf)(void *host, const void *conf);
-} spi_flash_host_driver_t;
-
-typedef struct {
-    const spi_flash_host_driver_t *driver;
-} spi_flash_host_inst_t;
-
-typedef struct {
-    const char *name;
-    const flash_chip_op_timeout_t *timeout;
-    void *pad2[8];
-    int (*get_chip_write_protect)(esp_flash_chip_t *chip, bool *out_write_protect);
-    int (*set_chip_write_protect)(esp_flash_chip_t *chip, bool write_protect);
-    void *pad12[5];
-    int (*write_encrypted)(esp_flash_chip_t *chip, const void *buffer, uint32_t address, uint32_t length);
-    int (*page_program)(esp_flash_chip_t *chip, const void *buffer, uint32_t address, uint32_t length);
-    uint32_t page_size;
-    void *pad20;
-    int (*wait_idle)(esp_flash_chip_t *chip, uint32_t timeout_ms);
-    void *pad22[3];
-    int (*read_reg)(esp_flash_chip_t *chip, uint32_t reg_idx, uint32_t *out_val);
-} spi_flash_chip_driver_t;
-
-struct esp_flash_chip_t {
-    spi_flash_host_inst_t *host;
-    const spi_flash_chip_driver_t *chip_drv;
-    const spi_flash_os_func_t *os_func;
-    void *os_func_data;
-    uint32_t read_mode;
-    uint32_t size;
-    union {
-        uint32_t chip_id;
-        struct {
-            uint16_t chip_id_lo;
-            uint16_t mfg_id;
-        };
-    };
-    uint32_t busy;
-};
-
-typedef struct {
-    void (*start)(void);
-    void (*end)(void);
-    void (*data)(uint32_t addr, const void *buf, uint32_t len);
-    void (*enable)(void);
-    void (*disable)(void);
-    int (*check)(uint32_t addr, uint32_t len);
-} spi_flash_enc_funcs_t;
+#include "spi_flash_chip.h"
 
 /* Defined by the ROM linker script. */
 #include "spi_flash_rom_vars.h"
 
 typedef struct {
     uint8_t dummy_len_plus[6];
-    uint8_t page_size_shift;
+    uint8_t wait_interval_us;
 } rom_spiflash_dummy_t;
 
-int spi_flash_chip_gd_set_io_mode(esp_flash_chip_t *chip)
-{
-    uint32_t id = chip->chip_id;
-    if ((id & 0xFF00u) == 0x6000u || (id & 0xFFu) <= 0x15u) {
-        return spi_flash_common_set_io_mode(chip,
-                                            (void *)spi_flash_common_write_status_16b_wrsr,
-                                            (void *)spi_flash_common_read_status_16b_rdsr_rdsr2,
-                                            0x200u);
-    }
-    return spi_flash_common_set_io_mode(chip,
-                                            (void *)spi_flash_common_write_status_8b_wrsr2,
-                                            (void *)spi_flash_common_read_status_8b_rdsr2,
-                                            2u);
-}
+/* Defined here so that GCC addresses it through a section anchor, as the ROM does. */
+const rom_spiflash_dummy_t *spi_flash_chip_generic_config_data;
+const spi_flash_enc_funcs_t *spi_flash_encryption;
 
 // covered: 0x4000EE18 spi_flash_common_write_qe_sr.isra.2 as spi_flash_common_write_qe_sr
 __attribute__((noinline)) int spi_flash_common_write_qe_sr(void *host_ptr, uint8_t cmd, uint32_t bits, uint32_t status)
@@ -363,8 +240,8 @@ int spi_flash_chip_generic_get_write_protect(esp_flash_chip_t *chip, bool *out_w
 
 int spi_flash_generic_wait_host_idle(esp_flash_chip_t *chip, uint32_t *timeout_us)
 {
-    const rom_spiflash_dummy_t *rom_chip = *(const rom_spiflash_dummy_t *volatile *)G_ROM_SPIFLASH_CHIP_ADDR;
-    uint32_t delay = rom_chip->page_size_shift;
+    const rom_spiflash_dummy_t *rom_chip = spi_flash_chip_generic_config_data;
+    uint32_t delay = rom_chip->wait_interval_us;
     if (delay == 0u) {
         delay = 1u;
     }
@@ -386,8 +263,8 @@ int spi_flash_generic_wait_host_idle(esp_flash_chip_t *chip, uint32_t *timeout_u
 
 int spi_flash_chip_generic_wait_idle(esp_flash_chip_t *chip, uint32_t timeout_us)
 {
-    const rom_spiflash_dummy_t *rom_chip = *(const rom_spiflash_dummy_t *volatile *)G_ROM_SPIFLASH_CHIP_ADDR;
-    uint32_t delay = rom_chip->page_size_shift;
+    const rom_spiflash_dummy_t *rom_chip = spi_flash_chip_generic_config_data;
+    uint32_t delay = rom_chip->wait_interval_us;
     if (delay == 0u) {
         delay = 1u;
     }
@@ -423,53 +300,61 @@ int spi_flash_chip_generic_wait_idle(esp_flash_chip_t *chip, uint32_t timeout_us
     return (timeout_us != 0u) ? ESP_OK : ESP_ERR_TIMEOUT;
 }
 
+__attribute__((optimize("no-if-conversion")))
 int spi_flash_chip_generic_config_host_io_mode(esp_flash_chip_t *chip, uint32_t flags)
 {
-    uint32_t mode = chip->read_mode & 0xFFFFu;
-    if (mode > 5u) {
-        return ESP_ERR_FLASH_OP_FAIL;
-    }
-    const rom_spiflash_dummy_t *rom_chip = *(const rom_spiflash_dummy_t *volatile *)G_ROM_SPIFLASH_CHIP_ADDR;
-    uint32_t cmd;
+    uint32_t dummy_cyclelen_base;
     uint32_t addr_bitlen;
-    uint32_t dummy_bitlen;
-    uint32_t io_mode = chip->read_mode;
+    uint32_t read_command;
+    bool conf_required = false;
+    uint32_t read_mode = chip->read_mode;
+    bool addr_32bit = flags;
 
-    switch (mode) {
-    case 0u:
-        dummy_bitlen = rom_chip->dummy_len_plus[1];
-        cmd = flags ? 0xECu : 0xEBu;
-        addr_bitlen = flags ? 32u : 24u;
-        io_mode |= 0x80000000u;
-        break;
-    case 1u:
-        dummy_bitlen = rom_chip->dummy_len_plus[2];
-        cmd = flags ? 0x6Cu : 0x6Bu;
-        addr_bitlen = flags ? 32u : 24u;
-        break;
-    case 2u:
-        dummy_bitlen = rom_chip->dummy_len_plus[0];
-        cmd = flags ? 0xBCu : 0xBBu;
-        addr_bitlen = flags ? 32u : 24u;
-        io_mode |= 0x80000000u;
-        break;
-    case 3u:
-        dummy_bitlen = rom_chip->dummy_len_plus[3];
-        cmd = flags ? 0x3Cu : 0x3Bu;
-        addr_bitlen = flags ? 32u : 24u;
+    switch (read_mode & 0xFFFFu) {
+    case 5u:
+        /* The 4 bits after the address select continuous mode, they are sent as ones */
+        addr_bitlen = 24u;
+        dummy_cyclelen_base = spi_flash_chip_generic_config_data->dummy_len_plus[1];
+        read_command = (addr_32bit ? 0xECu : 0xEBu);
+        conf_required = true;
         break;
     case 4u:
-        dummy_bitlen = rom_chip->dummy_len_plus[4];
-        cmd = flags ? 0x0Cu : 0x0Bu;
-        addr_bitlen = flags ? 32u : 24u;
+        addr_bitlen = 24u;
+        dummy_cyclelen_base = spi_flash_chip_generic_config_data->dummy_len_plus[2];
+        read_command = (addr_32bit ? 0x6Cu : 0x6Bu);
+        break;
+    case 3u:
+        addr_bitlen = 24u;
+        dummy_cyclelen_base = spi_flash_chip_generic_config_data->dummy_len_plus[0];
+        read_command = (addr_32bit ? 0xBCu : 0xBBu);
+        conf_required = true;
+        break;
+    case 2u:
+        addr_bitlen = 24u;
+        dummy_cyclelen_base = spi_flash_chip_generic_config_data->dummy_len_plus[3];
+        read_command = (addr_32bit ? 0x3Cu : 0x3Bu);
+        break;
+    case 1u:
+        addr_bitlen = 24u;
+        dummy_cyclelen_base = spi_flash_chip_generic_config_data->dummy_len_plus[4];
+        read_command = (addr_32bit ? 0x0Cu : 0x0Bu);
+        break;
+    case 0u:
+        addr_bitlen = 24u;
+        dummy_cyclelen_base = spi_flash_chip_generic_config_data->dummy_len_plus[5];
+        read_command = (addr_32bit ? 0x13u : 0x03u);
         break;
     default:
-        dummy_bitlen = rom_chip->dummy_len_plus[5];
-        cmd = flags ? 0x13u : 0x03u;
-        addr_bitlen = flags ? 32u : 24u;
-        break;
+        return ESP_ERR_FLASH_OP_FAIL;
     }
-    return chip->host->driver->configure_host_io_mode(chip->host, cmd, addr_bitlen, dummy_bitlen, io_mode);
+    if (addr_32bit) {
+        addr_bitlen += 8u;
+    }
+    if (conf_required) {
+        read_mode |= 0x80000000u;
+    }
+    return chip->host->driver->configure_host_io_mode(chip->host, read_command, addr_bitlen, dummy_cyclelen_base,
+                                                      read_mode);
 }
 
 int spi_flash_chip_generic_read(esp_flash_chip_t *chip, void *buffer, uint32_t address, uint32_t length)
@@ -583,28 +468,6 @@ int spi_flash_chip_generic_suspend_cmd_conf(esp_flash_chip_t *chip)
         .res_cmd = 0x7Au,
     };
     return chip->host->driver->suspend_cmd_conf(chip->host, &conf);
-}
-
-int spi_flash_chip_gd_probe(esp_flash_chip_t *chip, uint32_t flash_id)
-{
-    (void)chip;
-    if ((flash_id >> 16) != 0xC8u) {
-        return 0x105;
-    }
-    if ((flash_id & 0xDF00u) != 0x4000u) {
-        return 0x105;
-    }
-    return 0;
-}
-
-int spi_flash_chip_gd_get_io_mode(esp_flash_chip_t *chip, uint32_t *out_io_mode)
-{
-    uint32_t sr2;
-    int err = spi_flash_common_read_status_8b_rdsr2(chip, &sr2);
-    if (err == 0) {
-        *out_io_mode = (sr2 << 1) & 4u;
-    }
-    return err;
 }
 
 int spi_flash_common_write_status_16b_wrsr(void *chip, uint32_t status)

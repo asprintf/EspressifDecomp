@@ -292,7 +292,6 @@ void spimem_flash_ll_get_buffer_data(volatile uint32_t *hw, void *buffer, uint32
     }
 }
 
-void spimem_flash_ll_get_buffer_data(volatile uint32_t *hw, void *buffer, uint32_t read_len);
 
 #define HAL_FORCE_MODIFY_U32_REG_FIELD(base_reg, reg_field, field_val)    \
     {                                                                     \

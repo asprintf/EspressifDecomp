@@ -519,13 +519,13 @@ int esp_rom_spiflash_read_user_cmd(uint32_t *status, uint8_t cmd)
 }
 
 /* Sends one user command on SPI1 and waits for it. */
-static inline void spi1_user_command(uint32_t user, uint8_t cmd)
+static inline __attribute__((always_inline)) void spi1_user_command(uint32_t user, uint8_t cmd)
 {
     REG_WRITE(SPI1_MEM_USER_REG, user);
     REG_WRITE(SPI1_MEM_USER2_REG, cmd | (7u << SPI_MEM_USR_COMMAND_BITLEN_S));
 }
 
-static inline void spi1_start_and_wait(void)
+static inline __attribute__((always_inline)) void spi1_start_and_wait(void)
 {
     REG_WRITE(SPI1_MEM_CMD_REG, SPI_MEM_USR);
     while (REG_READ(SPI1_MEM_CMD_REG) != 0) {
@@ -538,9 +538,10 @@ int SPI_Common_Command(void *cmd)
     uint32_t read_len = op->read_len;
     uint32_t read_high_len = 0;
     uint32_t write_len = 0;
-    uint32_t dummy_bits = 0;
+    uint8_t dummy_bits = 0;
+    int check_only = op->check_only;
 
-    if (op->check_only) {
+    if (check_only) {
         dummy_bits = op->dummy_bytes * 8;
         if (read_len == 0 || read_len == 3) {
             return 1;
@@ -561,7 +562,8 @@ int SPI_Common_Command(void *cmd)
             }
         }
     }
-    int ret = !op->quiet;
+    int quiet = op->quiet;
+    int ret = !quiet;
 
     Wait_SPI_Idle(rom_spiflash_legacy_data);
     uint32_t ctrl = REG_READ(SPI1_MEM_CTRL_REG);
@@ -590,7 +592,7 @@ int SPI_Common_Command(void *cmd)
         REG_WRITE(SPI1_MEM_USER2_REG, op->read_cmd | (7u << SPI_MEM_USR_COMMAND_BITLEN_S));
         REG_WRITE(SPI1_MEM_W0_REG, 0);
         spi1_start_and_wait();
-        uint32_t status = (uint16_t)REG_READ(SPI1_MEM_W0_REG);
+        uint16_t status = REG_READ(SPI1_MEM_W0_REG);
         if (read_len == 1) {
             status &= 0xFF;
         }
@@ -604,11 +606,11 @@ int SPI_Common_Command(void *cmd)
         status |= high << 8;
 
         uint32_t value = op->value;
-        if (op->check_only) {
+        if (check_only) {
             if (value != status) {
                 ret = mask;
             }
-            if (op->quiet) {
+            if (quiet) {
                 ret = 0;
             }
         } else if (((status ^ value) & mask) != 0) {

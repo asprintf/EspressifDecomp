@@ -2939,9 +2939,9 @@
     },
     "0x4000CF3A": {
       "name": "SPI_Common_Command",
-      "obj_insns": 151,
+      "obj_insns": 156,
       "rom_insns": 164,
-      "score": 0.0698,
+      "score": 0.4875,
       "src": "src/spiflash.c",
       "status": "diff"
     },

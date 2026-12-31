@@ -104,7 +104,7 @@ uint32_t ets_get_printf_channel(void)
 
 int ets_printf(const char *fmt, ...)
 {
-    if (*(const uint32_t *)G_PUTC1_ADDR == 0u && *(const uint32_t *)G_PUTC2_ADDR == 0u) {
+    if (_putc1 == NULL && _putc2 == NULL) {
         return 0;
     }
     va_list ap;

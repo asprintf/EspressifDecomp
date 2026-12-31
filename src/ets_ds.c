@@ -91,6 +91,7 @@ static const ets_ds_mem_block_t s_ds_blocks[4] = {
     { (void *)DS_BOX_MEM, 48u },
 };
 
+__attribute__((optimize("no-tree-dominator-opts")))
 int ets_ds_start_sign(const void *message, const ets_ds_data_t *data)
 {
     int ret = 1;
@@ -156,7 +157,7 @@ static inline void ds_hmac_sha256(const uint8_t *key, uint8_t *message, uint8_t 
 {
     uint8_t pad[64];
     uint8_t ctx[216];
-    int i;
+    size_t i;
 
     memcpy(pad, key, 32);
     for (i = 0; i < 32; i++) {
@@ -184,8 +185,8 @@ static inline void ds_hmac_sha256(const uint8_t *key, uint8_t *message, uint8_t 
 int ets_ds_encrypt_params(ets_ds_data_t *data, const void *iv, const ets_ds_p_data_t *p_data,
                           const void *key, uint32_t key_type)
 {
-    uint8_t aes_key[32];
     uint8_t digest[32];
+    uint8_t aes_key[32];
     ets_ds_plain_t plain;
 
     if (!data || !iv || !p_data || !key) {

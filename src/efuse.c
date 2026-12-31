@@ -139,10 +139,10 @@ void ets_efuse_clear_program_registers(void)
     efuse_clear_program_registers();
 }
 
-__attribute__((noinline)) bool ets_efuse_program(uint32_t block)
+__attribute__((noinline)) int ets_efuse_program(uint32_t block)
 {
     if (block > 10u) {
-        return true;
+        return 1;
     }
     REG_WRITE(EFUSE_CONF_REG, 0x5A5Au);
     REG_WRITE(EFUSE_CMD_REG, (block << 2) | 2u);
@@ -240,6 +240,7 @@ uint32_t ets_efuse_jtag_disabled(void)
 }
 
 /* Key blocks 4 to 9: programs the purpose, then the key, then write and read protection. */
+__attribute__((optimize("no-tree-reassoc")))
 int ets_efuse_write_key(uint32_t key_block, uint32_t purpose, const void *data, size_t data_len)
 {
     uint32_t block_data[8] = {0};
@@ -251,6 +252,10 @@ int ets_efuse_write_key(uint32_t key_block, uint32_t purpose, const void *data, 
     }
     efuse_clear_program_registers();
     switch (key_block) {
+    case 4:
+    default:
+        REG_SET_FIELD(EFUSE_PGM_DATA2_REG, EFUSE_KEY_PURPOSE_0, purpose);
+        break;
     case 5:
         REG_SET_FIELD(EFUSE_PGM_DATA2_REG, EFUSE_KEY_PURPOSE_1, purpose);
         break;
@@ -265,9 +270,6 @@ int ets_efuse_write_key(uint32_t key_block, uint32_t purpose, const void *data, 
         break;
     case 9:
         REG_SET_FIELD(EFUSE_PGM_DATA3_REG, EFUSE_KEY_PURPOSE_5, purpose);
-        break;
-    default:
-        REG_SET_FIELD(EFUSE_PGM_DATA2_REG, EFUSE_KEY_PURPOSE_0, purpose);
         break;
     }
     if (ets_efuse_program(0)) {
@@ -285,7 +287,7 @@ int ets_efuse_write_key(uint32_t key_block, uint32_t purpose, const void *data, 
     efuse_clear_program_registers();
     REG_SET_BIT(EFUSE_PGM_DATA0_REG, (1u << key) << 8);
     REG_SET_BIT(EFUSE_PGM_DATA0_REG, (1u << key) << 23);
-    return ets_efuse_program(0);
+    return ets_efuse_program(0) != 0;
 }
 
 uint8_t * ets_efuse_get_mac(uint8_t *mac)

@@ -66,23 +66,31 @@ int FlashDwnLdStopDeflatedReqMsgProc(const uart_dwnld_pkt_t *pkt, uint32_t *err,
 
 int MemDwnLdStartMsgProc(const uart_dwnld_pkt_t *pkt, uint32_t *err, uart_dwnld_ctx_t *ctx)
 {
-    if (pkt->size != 16u || pkt->p2 > 0x1800u) {
+    if (pkt->size != 16u) {
+        *err = 5u;
+        return 1;
+    }
+    if (pkt->p2 > 0x1800u) {
         *err = 5u;
         return 1;
     }
     ctx->remain_size = pkt->p0;
     ctx->total_size = pkt->p1;
     ctx->block_size = pkt->p2;
+    ctx->entry_addr = pkt->p3;
     ctx->written_size = 0u;
     ctx->start_addr = 0u;
-    ctx->entry_addr = pkt->p3;
     return 0;
 }
 
 int FlashDwnLdStopReqMsgProc(const uart_dwnld_pkt_t *pkt, uint32_t *err, uart_dwnld_ctx_t *ctx)
 {
     ctx->state = 2u;
-    if (ctx->written_size != ctx->total_size || ctx->remain_size != ctx->start_addr) {
+    if (ctx->written_size != ctx->total_size) {
+        *err = 6u;
+        return 1;
+    }
+    if (ctx->remain_size != ctx->start_addr) {
         *err = 6u;
         return 1;
     }
@@ -428,16 +436,17 @@ void uart_buff_switch(uint32_t uart_no)
 
 int UartGetCmdLn(uint8_t *buf)
 {
-    if (UartDev.rcv_state != 2u) {
-        return 1;
+    if (UartDev.rcv_state == 2u) {
+        uint8_t ch;
+
+        while (uart_rx_readbuff(&UartDev.rcv_buff, &ch) == 0) {
+            *buf++ = ch;
+        }
+        *buf = 0u;
+        UartDev.rcv_state = 0u;
+        return 0;
     }
-    uint8_t ch;
-    while (uart_rx_readbuff(&UartDev.rcv_buff, &ch) == 0) {
-        *buf++ = ch;
-    }
-    *buf = 0u;
-    UartDev.rcv_state = 0u;
-    return 0;
+    return 1;
 }
 
 __attribute__((noinline))

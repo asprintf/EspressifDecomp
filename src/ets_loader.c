@@ -36,9 +36,9 @@ const void *ets_loader_map_range(ets_loader_map_t *map, uint32_t offset, uint32_
     LOADER_ASSERT((offset & 3u) == 0u, 62);
     LOADER_ASSERT((len & 3u) == 0u, 63);
     LOADER_ASSERT(len <= 0x100000u, 64);
-    uint32_t end = offset + len;
     uint32_t map_offset = map->offset;
     uint32_t map_len = map->len;
+    uint32_t end = offset + len;
 
     if (allow_ram && ets_efuse_secure_boot_enabled()) {
         LOADER_ASSERT(offset < LOADER_STAGING_SIZE && end <= LOADER_STAGING_SIZE, 68);
@@ -46,7 +46,7 @@ const void *ets_loader_map_range(ets_loader_map_t *map, uint32_t offset, uint32_
     }
     if (offset < map->offset || map_offset + map_len < end) {
         map->offset = offset & -(0x10000 >> MMU_Get_Page_Mode());
-        map->len = (offset + len - 1u - map->offset + (0x10000 >> MMU_Get_Page_Mode()))
+        map->len = (offset - map->offset + len + (0x10000 >> MMU_Get_Page_Mode()) - 1u)
                    & -(0x10000 >> MMU_Get_Page_Mode());
         uint32_t autoload = Cache_Suspend_ICache();
         Cache_Invalidate_ICache_All();
@@ -57,7 +57,8 @@ const void *ets_loader_map_range(ets_loader_map_t *map, uint32_t offset, uint32_
         LOADER_ASSERT(err == 0, 83);
         Cache_Enable_ICache(autoload);
     }
-    return (const void *)(0x42000000u + offset - map->offset);
+    const uint8_t *vaddr = (const uint8_t *)(0x42000000u + offset);
+    return vaddr - map->offset;
 }
 
 /* Set up the flash pins, clock and read mode that the image header asks for. */

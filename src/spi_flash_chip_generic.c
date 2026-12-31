@@ -253,6 +253,7 @@ int spi_flash_generic_wait_host_idle(esp_flash_chip_t *chip, uint32_t *timeout_u
     return ESP_OK;
 }
 
+__attribute__((optimize("no-caller-saves")))
 int spi_flash_chip_generic_wait_idle(esp_flash_chip_t *chip, uint32_t timeout_us)
 {
     const rom_spiflash_dummy_t *rom_chip = spi_flash_chip_generic_config_data;
@@ -271,7 +272,8 @@ int spi_flash_chip_generic_wait_idle(esp_flash_chip_t *chip, uint32_t timeout_us
         if (err != ESP_OK) {
             return err;
         }
-        if ((sr & 1u) == 0u) {
+        err = sr & 1u;
+        if (err == 0) {
             if (chip->busy & 1u) {
                 chip->busy &= ~1u;
                 if (sr & 2u) {

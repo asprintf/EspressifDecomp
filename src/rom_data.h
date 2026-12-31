@@ -40,6 +40,8 @@ extern uint32_t s_cache_drom_mmu_size;
 extern uint32_t s_cache_irom_mmu_size;
 extern void *volatile common_mutex;
 extern void *volatile common_recursive_mutex;
+extern void (*_putc1)(char c);
+extern void (*_putc2)(char c);
 extern void (*volatile ets_printf_lock)(void);
 extern void (*volatile ets_printf_unlock)(void);
 extern void *(*flash_mmap_malloc_internal_cb)(uint32_t size);

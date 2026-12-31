@@ -82,7 +82,7 @@ def riscv_cost(rom_toks: list[tuple[str, str]], obj_toks: list[tuple[str, str]])
 
 
 DEF_RE = re.compile(
-    r"^(?!extern\b|typedef\b)[A-Za-z_][^;{}=\n]*?\b(?!__attribute__\b)(\w+)\s*\([^;{}]*?\)\s*\{[ \t]*\n", re.M)
+    r"^(?!extern\b|typedef\b)[A-Za-z_][^;{}=\n]*?\b(?!(?:__attribute__|optimize)\b)(\w+)\s*\([^;{}]*?\)\s*\{[ \t]*\n", re.M)
 
 
 def find_funcs(text: str) -> dict[str, tuple[int, int, int]]:

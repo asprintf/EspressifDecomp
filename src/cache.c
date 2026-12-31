@@ -202,14 +202,13 @@ void Cache_Invalidate_ICache_Items(uint32_t addr, uint32_t items)
     }
 }
 
-void Cache_Op_Addr(uint32_t addr, uint32_t size, uint32_t line_size, uint32_t max_items,
-                   void (*op_fn)(uint32_t, uint32_t))
+int Cache_Op_Addr(uint32_t addr, uint32_t size, uint32_t line_size, uint32_t max_items,
+                  void (*op_fn)(uint32_t, uint32_t))
 {
-    uint32_t align_mask = line_size - 1u;
-    uint32_t offset = addr & align_mask;
-    uint32_t cur = addr - offset;
     uint32_t chunk_max = max_items * line_size;
-    uint32_t remain = (size + align_mask + offset) & ~align_mask;
+    uint32_t offset = addr & (line_size - 1u);
+    uint32_t cur = addr - offset;
+    uint32_t remain = (size + (line_size - 1u) + offset) & ~(line_size - 1u);
 
     if (rom_cache_op_cb && rom_cache_op_cb->start_op) {
         rom_cache_op_cb->start_op();
@@ -227,6 +226,7 @@ void Cache_Op_Addr(uint32_t addr, uint32_t size, uint32_t line_size, uint32_t ma
     if (rom_cache_op_cb && rom_cache_op_cb->end_op) {
         rom_cache_op_cb->end_op();
     }
+    return 0;
 }
 
 void Cache_Lock_ICache_Items(uint32_t addr, uint32_t items)
@@ -344,7 +344,7 @@ int Cache_MSPI_MMU_Set(uint32_t sensitive, uint32_t ext_ram, uint32_t vaddr, uin
         uint32_t next = vaddr + (0x1000000 >> MMU_Get_Page_Mode());
         uint32_t end_vaddr = next & -(0x1000000 >> MMU_Get_Page_Mode());
         int chunk = end_vaddr - vaddr;
-        uint32_t pages = chunk >> shift;
+        int pages = chunk >> shift;
         if (num < pages) {
             pages = num;
         }
@@ -354,8 +354,9 @@ int Cache_MSPI_MMU_Set(uint32_t sensitive, uint32_t ext_ram, uint32_t vaddr, uin
         }
         uint32_t idx_base = (vaddr & ((0x1000000 >> MMU_Get_Page_Mode()) - 1)) >> shift;
         uint32_t i;
-        for (i = 0; i != pages; i++) {
-            REG_WRITE(SPI_MEM_MMU_ITEM_INDEX_REG, i + idx_base);
+        uint32_t idx;
+        for (i = 0; idx = i + idx_base, i != pages; i++) {
+            REG_WRITE(SPI_MEM_MMU_ITEM_INDEX_REG, idx);
             if (fixed == 0u) {
                 REG_WRITE(SPI_MEM_MMU_ITEM_CONTENT_REG, (i + pentry) | sensitive | 0x200u);
             } else {
@@ -458,6 +459,7 @@ void Cache_Travel_Tag_Memory(cache_mode_t *mode, uint32_t tag_addr, void (*cb)(c
     uint32_t autoload = Cache_Suspend_ICache();
     uint32_t way_size = mode->icache_size / mode->dcache_flag;
     uint32_t line_size = mode->icache_ways;
+    uint32_t line = (tag_addr % way_size) / line_size;
     desc.tag_addr = tag_addr;
     REG_WRITE(CACHE_L1_CACHE_OBJECT_CTRL_REG, 16u);
     REG_WRITE(CACHE_L1_CACHE_VADDR_REG, tag_addr);
@@ -465,7 +467,6 @@ void Cache_Travel_Tag_Memory(cache_mode_t *mode, uint32_t tag_addr, void (*cb)(c
         REG_WRITE(CACHE_L1_CACHE_WAY_OBJECT_REG, i);
         desc.tag[i] = REG_READ(CACHE_L1_CACHE_DEBUG_BUS_REG);
     }
-    uint32_t line = (tag_addr % way_size) / line_size;
     uint32_t off = tag_addr % line_size;
     desc.tag_offset = line_size * line + off;
     cb(&desc);

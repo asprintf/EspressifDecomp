@@ -206,7 +206,7 @@ int esp_flash_erase_region(esp_flash_t *chip, uint32_t start, uint32_t len)
         }
         uint64_t protected_mask = 0u;
         err = chip->chip_drv->get_protected_regions(chip, &protected_mask);
-        if (err == ESP_OK && protected_mask != 0u) {
+        if (protected_mask != 0u && err == ESP_OK) {
             for (int i = 0; i < chip->chip_drv->num_protectable_regions && err == ESP_OK; i++) {
                 const esp_flash_region_t *region =
                     &((const esp_flash_region_t *)chip->chip_drv->protectable_regions)[i];
@@ -696,7 +696,6 @@ struct flash_chip_drv {
 
 int detect_spi_flash_chip(detect_chip_t *chip, const struct flash_chip_drv *const *drivers)
 {
-    uint32_t flash_id = chip->chip_id;
     int err;
 
     while (*drivers != NULL && !chip->chip_drv) {
@@ -705,7 +704,7 @@ int detect_spi_flash_chip(detect_chip_t *chip, const struct flash_chip_drv *cons
         if (err != 0) {
             return err;
         }
-        if (chip->chip_drv->probe(chip, flash_id) != 0) {
+        if (chip->chip_drv->probe(chip, chip->chip_id) != 0) {
             chip->chip_drv = NULL;
         }
         drivers++;

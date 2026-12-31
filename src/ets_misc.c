@@ -136,8 +136,8 @@ uint32_t *ets_fatal_exception_handler(uint32_t *frame, uint32_t cause)
             ets_printf((i + 1) % 4 ? "%-8s: 0x%08x  " : "%-8s: 0x%08x\n", sdesc[i], frame[i]);
         }
     }
-    ets_printf("\n\nStack memory:\n");
     uint32_t sp = frame[2];
+    ets_printf("\n\nStack memory:\n");
     for (int i = 0; i < 1024; i += 32) {
         ets_printf("%08x: ", sp + i);
         const uint32_t *words = (const uint32_t *)(sp + i);
@@ -303,6 +303,7 @@ int pthread_setcancelstate(int state, int *oldstate)
     return 0;
 }
 
+__attribute__((optimize("no-tree-ter")))
 void copy_to_hardware(volatile uint32_t *dst, const void *src, uint32_t words)
 {
     if (((uintptr_t)src & 3u) == 0u) {
@@ -315,7 +316,7 @@ void copy_to_hardware(volatile uint32_t *dst, const void *src, uint32_t words)
     do {
         uint32_t word;
         memcpy(&word, p + off, 4u);
-        *(volatile uint32_t *)(off + (uintptr_t)dst) = word;
+        *(volatile uint32_t *)((volatile uint8_t *)dst + off) = word;
         off += 4u;
     } while (off != (words << 2));
 }

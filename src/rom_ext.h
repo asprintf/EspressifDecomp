@@ -149,7 +149,7 @@ void spi_slave_rom_init(void);
 void ets_hmac_enable(void);
 int ets_hmac_calculate_downstream(uint32_t key_block, uint32_t purpose);
 void ets_efuse_clear_program_registers(void);
-bool ets_efuse_program(uint32_t block);
+int ets_efuse_program(uint32_t block);
 void ets_efuse_rs_calculate(const void *data, void *rs_values);
 int ets_efuse_write_key(uint32_t key_block, uint32_t purpose, const void *data, size_t data_len);
 int ets_aes_setkey(int type, const void *key, int bits);

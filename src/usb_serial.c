@@ -43,14 +43,15 @@ int usb_serial_device_tx_one_char(uint8_t ch)
     if (usb_uart_connected != 0u) {
         int retry = 50;
 
-        while ((REG_READ(USB_SERIAL_JTAG_EP1_CONF_REG) & 2u) == 0u) {
-            if (retry-- == 0) {
-                usb_uart_connected = 0u;
-                return 0;
-            }
+        while ((REG_READ(USB_SERIAL_JTAG_EP1_CONF_REG) & 2u) == 0u && retry != 0) {
             ets_ops_table_ptr->delay_us(100u);
+            retry--;
         }
-        REG_WRITE(USB_SERIAL_JTAG_EP1_REG, ch);
+        if (retry != 0) {
+            REG_WRITE(USB_SERIAL_JTAG_EP1_REG, ch);
+        } else {
+            usb_uart_connected = 0u;
+        }
     } else if ((REG_READ(USB_SERIAL_JTAG_EP1_CONF_REG) & 2u) != 0u) {
         usb_uart_connected = 1u;
         REG_WRITE(USB_SERIAL_JTAG_EP1_REG, ch);

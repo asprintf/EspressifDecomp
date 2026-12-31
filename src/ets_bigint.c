@@ -62,6 +62,14 @@ int ets_bigint_getz(uint32_t *out, uint32_t num_words)
     return 0;
 }
 
+/* Copies whole words into peripheral memory. */
+static inline __attribute__((always_inline)) void write_mem(uint32_t reg, const uint32_t *data, int nbytes)
+{
+    for (int i = 0; i < nbytes / 4; i++) {
+        REG_WRITE(reg + i * 4, data[i]);
+    }
+}
+
 int ets_bigint_modcommon(uint32_t start_reg, const uint32_t *x, const uint32_t *y,
                          const uint32_t *m, uint32_t m_dash, const uint32_t *rb,
                          uint32_t const_time, uint32_t num_words)
@@ -72,18 +80,10 @@ int ets_bigint_modcommon(uint32_t start_reg, const uint32_t *x, const uint32_t *
     if (!x || !y || !m || !rb) {
         return 1;
     }
-    for (int i = 0; i != num_words; i++) {
-        REG_WRITE(RSA_X_MEM_REG + i * 4, x[i]);
-    }
-    for (int i = 0; i != num_words; i++) {
-        REG_WRITE(RSA_Y_MEM_REG + i * 4, y[i]);
-    }
-    for (int i = 0; i != num_words; i++) {
-        REG_WRITE(RSA_M_MEM_REG + i * 4, m[i]);
-    }
-    for (int i = 0; i != num_words; i++) {
-        REG_WRITE(RSA_Z_BASE + i * 4, rb[i]);
-    }
+    write_mem(RSA_X_MEM_REG, x, num_words * 4u);
+    write_mem(RSA_Y_MEM_REG, y, num_words * 4u);
+    write_mem(RSA_M_MEM_REG, m, num_words * 4u);
+    write_mem(RSA_Z_BASE, rb, num_words * 4u);
     REG_WRITE(RSA_CONSTANT_TIME_REG, const_time);
     REG_WRITE(RSA_M_PRIME_REG, m_dash);
     REG_WRITE(RSA_MODE_REG, num_words - 1u);
@@ -91,6 +91,7 @@ int ets_bigint_modcommon(uint32_t start_reg, const uint32_t *x, const uint32_t *
     return 0;
 }
 
+__attribute__((optimize("no-tree-dominator-opts")))
 int ets_bigint_multiply(const uint32_t *x, const uint32_t *y, uint32_t num_words)
 {
     if (num_words - 1u > 47u) {
@@ -99,13 +100,8 @@ int ets_bigint_multiply(const uint32_t *x, const uint32_t *y, uint32_t num_words
     if (!x || !y) {
         return 1;
     }
-    uint32_t nbytes = num_words * 4u;
-    for (uint32_t i = 0; i != nbytes; i += 4) {
-        REG_WRITE(RSA_X_MEM_REG + i, *(const uint32_t *)((const uint8_t *)x + i));
-    }
-    for (uint32_t i = 0; i != nbytes; i += 4) {
-        REG_WRITE(RSA_Z_BASE + nbytes + i, *(const uint32_t *)((const uint8_t *)y + i));
-    }
+    write_mem(RSA_X_MEM_REG, x, num_words * 4u);
+    write_mem(RSA_Z_BASE + num_words * 4u, y, num_words * 4u);
     REG_WRITE(RSA_M_PRIME_REG, 0u);
     REG_WRITE(RSA_MODE_REG, (num_words * 2u) - 1u);
     REG_WRITE(RSA_SET_START_MULT_REG, 1u);

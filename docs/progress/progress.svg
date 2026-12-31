@@ -8,10 +8,10 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 642/752 functions byte-matched (85.4%), 66.8% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 643/752 functions byte-matched (85.5%), 66.9% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">720/752 reconstructed, 7 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">642</tspan></text>
-<rect class="f2" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">written, untested <tspan class="m">78</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">643</tspan></text>
+<rect class="f2" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">written, untested <tspan class="m">77</tspan></text>
 <rect class="f3" x="336" y="55" width="11" height="11" rx="2"/><text font-size="12" x="352" y="65">named <tspan class="m">32</tspan></text>
 <g><title>0x004000: 26 of 29 functions reconstructed</title>
 <rect class="f0 sep1" x="21.0" y="88.0" width="72.1" height="93.6"><title>40004C40 MD5Transform, 2312 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -29,7 +29,7 @@
 <rect class="f0 sep1" x="117.4" y="209.6" width="17.8" height="17.1"><title>40005998 tdefl_flush_output_buffer, 104 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f2 sep1" x="117.4" y="226.6" width="17.8" height="11.5"><title>400041CC check_condCOUNTER.4730, 70 bytes, written, untested</title></rect>
 <rect class="f0 sep1" x="135.2" y="188.9" width="15.3" height="12.9"><title>40004124 print_hash, 68 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="150.5" y="188.9" width="15.3" height="12.9"><title>40004B64 crc16_be, 68 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="150.5" y="188.9" width="15.3" height="12.9"><title>40004B64 crc16_be, 68 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="165.9" y="188.9" width="14.9" height="12.9"><title>40004168 check_condCOUNTER.4714, 66 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="135.2" y="201.9" width="14.7" height="13.1"><title>400056A4 md5_vector, 66 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="135.2" y="215.0" width="14.7" height="12.3"><title>40004B26 crc16_le, 62 bytes, written, untested, byte-matched (GCC)</title></rect>

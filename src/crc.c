@@ -49,8 +49,7 @@ uint16_t crc16_be(uint16_t crc, const uint8_t *buf, uint32_t len)
 {
     crc = (uint16_t)~crc;
     for (uint32_t i = 0; i != len; i++) {
-        uint8_t b = buf[i];
-        crc = (uint16_t)(crc16_be_table[(uint8_t)(b ^ (crc >> 8))] ^ (crc << 8));
+        crc = (uint16_t)(crc16_be_table[(crc >> 8) ^ buf[i]] ^ (crc << 8));
     }
     return (uint16_t)~crc;
 }

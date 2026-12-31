@@ -1013,9 +1013,9 @@
       "name": "crc16_be",
       "obj_insns": 24,
       "rom_insns": 24,
-      "score": 0.875,
+      "score": 1.0,
       "src": "src/crc.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x40004BA8": {
       "name": "crc8_le",
@@ -5826,7 +5826,7 @@
       "status": "match"
     }
   },
-  "matched": 651,
+  "matched": 652,
   "target": "esp32h2",
   "total": 730
 }

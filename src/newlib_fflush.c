@@ -8,6 +8,7 @@
 #include <reent.h>
 #include <stdio.h>
 #include <sys/lock.h>
+#include "newlib_nano_printf.h"
 #include "rom_ext.h"
 
 int _fflush_r(struct _reent *ptr, FILE *fp)
@@ -18,19 +19,15 @@ int _fflush_r(struct _reent *ptr, FILE *fp)
         return 0;
     }
 
-    _REENT_SMALL_CHECK_INIT(ptr);
+    CHECK_INIT(ptr, fp);
 
     if (!fp->_flags) {
         return 0;
     }
 
-    if (!(fp->_flags2 & __SNLK)) {
-        _flockfile(fp);
-    }
+    _newlib_flockfile_start(fp);
     ret = __sflush_r(ptr, fp);
-    if (!(fp->_flags2 & __SNLK)) {
-        _funlockfile(fp);
-    }
+    _newlib_flockfile_end(fp);
     return ret;
 }
 

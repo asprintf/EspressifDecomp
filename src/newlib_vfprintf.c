@@ -62,37 +62,6 @@
 
 #include "newlib_nano_printf.h"
 
-#define CHECK_INIT(ptr, fp) \
-    do { \
-        struct _reent *_check_init_ptr = (ptr); \
-        if ((_check_init_ptr) && !(_check_init_ptr)->__sdidinit) \
-            __sinit(_check_init_ptr); \
-        if ((fp) == (FILE *)&__sf_fake_stdin) \
-            (fp) = _stdin_r(_check_init_ptr); \
-        else if ((fp) == (FILE *)&__sf_fake_stdout) \
-            (fp) = _stdout_r(_check_init_ptr); \
-        else if ((fp) == (FILE *)&__sf_fake_stderr) \
-            (fp) = _stderr_r(_check_init_ptr); \
-    } while (0)
-
-#define _newlib_flockfile_start(fp) \
-    { \
-        int __oldfpcancel; \
-        pthread_setcancelstate(PTHREAD_CANCEL_DISABLE, &__oldfpcancel); \
-        if (!(fp->_flags2 & __SNLK)) \
-            _flockfile(fp)
-
-#define _newlib_flockfile_exit(fp) \
-        if (!(fp->_flags2 & __SNLK)) \
-            _funlockfile(fp); \
-        pthread_setcancelstate(__oldfpcancel, &__oldfpcancel);
-
-#define _newlib_flockfile_end(fp) \
-        if (!(fp->_flags2 & __SNLK)) \
-            _funlockfile(fp); \
-        pthread_setcancelstate(__oldfpcancel, &__oldfpcancel); \
-    }
-
 #define cantwrite(ptr, fp) \
     ((((fp)->_flags & __SWR) == 0 || (fp)->_bf._base == NULL) && __swsetup_r(ptr, fp))
 

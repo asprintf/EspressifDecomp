@@ -5027,11 +5027,11 @@
     },
     "0x40017E80": {
       "name": "_fflush_r",
-      "obj_insns": 41,
+      "obj_insns": 62,
       "rom_insns": 62,
-      "score": 0.5243,
+      "score": 1.0,
       "src": "src/newlib_fflush.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x40017F22": {
       "name": "fflush",
@@ -5682,7 +5682,7 @@
       "status": "match"
     }
   },
-  "matched": 648,
+  "matched": 649,
   "target": "esp32h2",
   "total": 712
 }

@@ -8,10 +8,10 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 645/752 functions byte-matched (85.8%), 66.8% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 646/752 functions byte-matched (85.9%), 67.0% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">708/752 reconstructed, 7 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">645</tspan></text>
-<rect class="f2" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">written, untested <tspan class="m">63</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">646</tspan></text>
+<rect class="f2" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">written, untested <tspan class="m">62</tspan></text>
 <rect class="f3" x="336" y="55" width="11" height="11" rx="2"/><text font-size="12" x="352" y="65">named <tspan class="m">44</tspan></text>
 <g><title>0x004000: 26 of 29 functions reconstructed</title>
 <rect class="f0 sep1" x="21.0" y="88.0" width="72.1" height="93.6"><title>40004C40 MD5Transform, 2312 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -787,7 +787,7 @@
 <rect class="f3 sep1" x="763.8" y="400.1" width="3.1" height="2.9"><title>4001CDB0 sha_state_bytes, 3 bytes, named</title></rect>
 </g>
 <g><title>0x016000: 14 of 14 functions reconstructed</title>
-<rect class="f2 sep1" x="768.9" y="347.0" width="30.1" height="15.8"><title>40017E80 _fflush_r, 162 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="768.9" y="347.0" width="30.1" height="15.8"><title>40017E80 _fflush_r, 162 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="768.9" y="362.8" width="15.8" height="20.1"><title>40017FF4 _fwalk_reent, 108 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="784.7" y="362.8" width="14.3" height="20.1"><title>40017F92 _fwalk, 98 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="768.9" y="382.9" width="12.9" height="11.0"><title>40017F62 fprintf, 48 bytes, written, untested, byte-matched (GCC)</title></rect>

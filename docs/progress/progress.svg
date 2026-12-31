@@ -8,10 +8,10 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 545/752 functions byte-matched (72.5%), 45.5% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 547/752 functions byte-matched (72.7%), 45.5% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">658/752 reconstructed, 4 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">545</tspan></text>
-<rect class="f2" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">written, untested <tspan class="m">113</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">547</tspan></text>
+<rect class="f2" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">written, untested <tspan class="m">111</tspan></text>
 <rect class="f3" x="336" y="55" width="11" height="11" rx="2"/><text font-size="12" x="352" y="65">named <tspan class="m">94</tspan></text>
 <g><title>0x004000: 22 of 29 functions reconstructed</title>
 <rect class="f0 sep1" x="21.0" y="88.0" width="72.1" height="93.6"><title>40004C40 MD5Transform, 2312 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -717,10 +717,10 @@
 <rect class="f0 sep1" x="610.2" y="396.6" width="4.6" height="3.8"><title>40019BC8 toascii, 6 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="610.2" y="400.4" width="4.6" height="2.6"><title>40019466 strcoll, 4 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="614.8" y="396.6" width="3.6" height="3.2"><title>400198A4 strtok_r, 4 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="618.4" y="396.6" width="1.8" height="3.2"><title>40018190 itoa, 2 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="618.4" y="396.6" width="1.8" height="3.2"><title>40018190 itoa, 2 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="614.8" y="399.8" width="1.8" height="3.2"><title>400199E8 _strtol_r, 2 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="616.6" y="399.8" width="1.8" height="3.2"><title>40019B46 _strtoul_r, 2 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="618.4" y="399.8" width="1.8" height="3.2"><title>40019C98 utoa, 2 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="618.4" y="399.8" width="1.8" height="3.2"><title>40019C98 utoa, 2 bytes, written, untested, byte-matched (GCC)</title></rect>
 <text class="m" font-size="10" x="502.3" y="243.7">18000  70/76</text>
 </g>
 <g><title>0x000000: 24 of 31 functions reconstructed</title>

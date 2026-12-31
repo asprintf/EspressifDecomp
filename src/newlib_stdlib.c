@@ -9,7 +9,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 
-static char *s_utos(unsigned value, char *str, int base)
+char *__utoa(unsigned value, char *str, int base)
 {
     const char digits[] = "0123456789abcdefghijklmnopqrstuvwxyz";
     int i;
@@ -36,11 +36,6 @@ static char *s_utos(unsigned value, char *str, int base)
         str[i] = c;
     }
     return str;
-}
-
-char *__utoa(unsigned value, char *str, int base)
-{
-    return s_utos(value, str, base);
 }
 
 char *utoa(unsigned value, char *str, int base)

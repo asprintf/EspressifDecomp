@@ -4805,9 +4805,9 @@
       "name": "itoa",
       "obj_insns": 1,
       "rom_insns": 1,
-      "score": 0.0,
+      "score": 1.0,
       "src": "src/newlib_stdlib.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x40018192": {
       "name": "labs",
@@ -5261,12 +5261,12 @@
       "name": "utoa",
       "obj_insns": 1,
       "rom_insns": 1,
-      "score": 0.0,
+      "score": 1.0,
       "src": "src/newlib_stdlib.c",
-      "status": "diff"
+      "status": "match"
     }
   },
-  "matched": 545,
+  "matched": 547,
   "target": "esp32h2",
   "total": 659
 }

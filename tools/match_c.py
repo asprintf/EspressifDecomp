@@ -161,6 +161,13 @@ def load_names() -> dict[str, int]:
         return {r["name"]: int(r["addr"], 16) for r in csv.DictReader(f, delimiter="\t")}
 
 
+def load_rom_funcs_unnamed() -> dict[int, str]:
+    """Code addresses listed in decomp/rom_vars.ld, which the symbol file does not name."""
+    text = (ROOT / "decomp/rom_vars.ld").read_text()
+    found = re.findall(r"^(\w+)\s*=\s*(0x[0-9a-fA-F]+)", text, re.M)
+    return {int(a, 16): n for n, a in found if int(a, 16) < 0x40800000}
+
+
 def load_data_syms() -> dict[str, int]:
     p = ROOT / "decomp/data_syms.tsv"
     if not p.is_file():
@@ -589,6 +596,8 @@ def main(argv=None) -> int:
     addr_names = {a: n for n, a in name_addrs.items()}
     addr_names.update(load_save_restore_syms(tc, prefix, cfg))
     for _a, _n in load_libgcc_sym_addrs(tc, prefix, cfg, rom_data, rom_base).items():
+        addr_names.setdefault(_a, _n)
+    for _a, _n in load_rom_funcs_unnamed().items():
         addr_names.setdefault(_a, _n)
     func_sizes = load_funcs()
     wanted = set(args.names)

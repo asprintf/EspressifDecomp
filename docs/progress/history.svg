@@ -30,11 +30,11 @@
 <polyline class="l s1" points="52.0,254.9 470.0,254.9"/>
 <circle class="f1 sep" cx="52.0" cy="254.9" r="4.5"><title>2026-12-28 tested: 4</title></circle>
 <circle class="f1 sep" cx="470.0" cy="254.9" r="4.5"><title>2026-12-31 tested: 4</title></circle>
-<polyline class="l s0" points="52.0,123.0 470.0,99.5"/>
+<polyline class="l s0" points="52.0,123.0 470.0,98.9"/>
 <circle class="f0 sep" cx="52.0" cy="123.0" r="4.5"><title>2026-12-28 byte-matched: 463</title></circle>
-<circle class="f0 sep" cx="470.0" cy="99.5" r="4.5"><title>2026-12-31 byte-matched: 545</title></circle>
+<circle class="f0 sep" cx="470.0" cy="98.9" r="4.5"><title>2026-12-31 byte-matched: 547</title></circle>
 <text font-size="12" x="480.0" y="44.0">identified <tspan class="m">752</tspan></text>
 <text font-size="12" x="480.0" y="71.0">reconstructed <tspan class="m">658</tspan></text>
-<text font-size="12" x="480.0" y="103.5">byte-matched <tspan class="m">545</tspan></text>
+<text font-size="12" x="480.0" y="102.9">byte-matched <tspan class="m">547</tspan></text>
 <text font-size="12" x="480.0" y="258.9">tested <tspan class="m">4</tspan></text>
 </svg>

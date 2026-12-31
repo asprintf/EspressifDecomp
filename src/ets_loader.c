@@ -51,6 +51,36 @@ const void *ets_loader_map_range(ets_loader_map_t *map, uint32_t offset, uint32_
     return (const void *)(0x42000000u + offset - map->offset);
 }
 
+/* Set up the flash pins, clock and read mode that the image header asks for. */
+void ets_config_flash_by_image_hdr(const ets_image_header_t *hdr, const uint8_t *spiconfig, uint32_t disable_qmode)
+{
+    static const char *const spi_modes[] = {
+        "QIO", "QOUT", "DIO", "DOUT", "FAST_RD", "SLOW_RD", "OPI_STR", "OPI_DTR", "OOUT", "OIO_STR", "OIO_DTR"
+    };
+    uint8_t wp_pin = spiconfig[0];
+
+    ets_printf("SPIWP:0x%02x\n", wp_pin);
+    if (wp_pin != 0xEEu) {
+        esp_rom_spiflash_select_qio_pins(wp_pin, 0u);
+    }
+    SetSpiDrvs(wp_pin, 0u, spiconfig + 1);
+
+    uint32_t mode = hdr->spi_mode;
+    LOADER_ASSERT(mode <= 10u, 132);
+
+    uint8_t clk_div = 1u;
+    if (hdr->spi_speed <= 2u) {
+        clk_div = hdr->spi_speed + 2u;
+    }
+    esp_rom_spiflash_config_clk(clk_div, 0u);
+    esp_rom_spiflash_config_clk(clk_div, 1u);
+    spi_dummy_len_fix(0u, clk_div);
+    spi_dummy_len_fix(1u, clk_div);
+    esp_rom_spiflash_config_readmode(mode, disable_qmode);
+    ets_printf("mode:%s, clock div:%d\n", spi_modes[mode], clk_div);
+    spi_common_set_dummy_output(mode);
+}
+
 void check_cond_direct_boot(void) __asm__("check_condCOUNTER.4694");
 
 // covered: 0x400041AA check_condCOUNTER.4694 as check_cond_direct_boot

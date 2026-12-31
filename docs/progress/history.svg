@@ -24,17 +24,17 @@
 <polyline class="l s3" points="52.0,40.0 470.0,40.0"/>
 <circle class="f3 sep" cx="52.0" cy="40.0" r="4.5"><title>2026-12-28 identified: 752</title></circle>
 <circle class="f3 sep" cx="470.0" cy="40.0" r="4.5"><title>2026-12-31 identified: 752</title></circle>
-<polyline class="l s2" points="52.0,66.7 470.0,54.1"/>
+<polyline class="l s2" points="52.0,66.7 470.0,53.8"/>
 <circle class="f2 sep" cx="52.0" cy="66.7" r="4.5"><title>2026-12-28 reconstructed: 659</title></circle>
-<circle class="f2 sep" cx="470.0" cy="54.1" r="4.5"><title>2026-12-31 reconstructed: 703</title></circle>
+<circle class="f2 sep" cx="470.0" cy="53.8" r="4.5"><title>2026-12-31 reconstructed: 704</title></circle>
 <polyline class="l s1" points="52.0,254.9 470.0,254.0"/>
 <circle class="f1 sep" cx="52.0" cy="254.9" r="4.5"><title>2026-12-28 tested: 4</title></circle>
 <circle class="f1 sep" cx="470.0" cy="254.0" r="4.5"><title>2026-12-31 tested: 7</title></circle>
-<polyline class="l s0" points="52.0,123.0 470.0,72.7"/>
+<polyline class="l s0" points="52.0,123.0 470.0,72.5"/>
 <circle class="f0 sep" cx="52.0" cy="123.0" r="4.5"><title>2026-12-28 byte-matched: 463</title></circle>
-<circle class="f0 sep" cx="470.0" cy="72.7" r="4.5"><title>2026-12-31 byte-matched: 638</title></circle>
+<circle class="f0 sep" cx="470.0" cy="72.5" r="4.5"><title>2026-12-31 byte-matched: 639</title></circle>
 <text font-size="12" x="480.0" y="44.0">identified <tspan class="m">752</tspan></text>
-<text font-size="12" x="480.0" y="58.1">reconstructed <tspan class="m">703</tspan></text>
-<text font-size="12" x="480.0" y="76.7">byte-matched <tspan class="m">638</tspan></text>
+<text font-size="12" x="480.0" y="58.0">reconstructed <tspan class="m">704</tspan></text>
+<text font-size="12" x="480.0" y="76.5">byte-matched <tspan class="m">639</tspan></text>
 <text font-size="12" x="480.0" y="258.0">tested <tspan class="m">7</tspan></text>
 </svg>

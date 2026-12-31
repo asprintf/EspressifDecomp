@@ -897,6 +897,14 @@
       "src": "src/ets_loader.c",
       "status": "diff"
     },
+    "0x400043AC": {
+      "name": "ets_config_flash_by_image_hdr",
+      "obj_insns": 61,
+      "rom_insns": 61,
+      "score": 1.0,
+      "src": "src/ets_loader.c",
+      "status": "match"
+    },
     "0x4000446A": {
       "name": "ets_loader_is_direct_boot_jump",
       "obj_insns": 12,
@@ -5642,7 +5650,7 @@
       "status": "match"
     }
   },
-  "matched": 641,
+  "matched": 642,
   "target": "esp32h2",
-  "total": 707
+  "total": 708
 }

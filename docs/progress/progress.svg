@@ -8,10 +8,10 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 544/752 functions byte-matched (72.3%), 45.2% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 545/752 functions byte-matched (72.5%), 45.5% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">658/752 reconstructed, 4 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">544</tspan></text>
-<rect class="f2" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">written, untested <tspan class="m">114</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">545</tspan></text>
+<rect class="f2" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">written, untested <tspan class="m">113</tspan></text>
 <rect class="f3" x="336" y="55" width="11" height="11" rx="2"/><text font-size="12" x="352" y="65">named <tspan class="m">94</tspan></text>
 <g><title>0x004000: 22 of 29 functions reconstructed</title>
 <rect class="f0 sep1" x="21.0" y="88.0" width="72.1" height="93.6"><title>40004C40 MD5Transform, 2312 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -54,7 +54,7 @@
 <rect class="f2 sep1" x="84.2" y="253.1" width="26.8" height="26.1"><title>4000E970 esp_flash_read, 240 bytes, written, untested</title></rect>
 <rect class="f2 sep1" x="111.0" y="253.1" width="24.1" height="26.1"><title>4000FEB8 spi_flash_phys2cache, 216 bytes, written, untested</title></rect>
 <rect class="f0 sep1" x="135.2" y="253.1" width="22.8" height="26.1"><title>4000FB16 spi_flash_mmap, 204 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="158.0" y="253.1" width="22.8" height="26.1"><title>4000FBE2 spi_flash_munmap, 204 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="158.0" y="253.1" width="22.8" height="26.1"><title>4000FBE2 spi_flash_munmap, 204 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f2 sep1" x="54.5" y="279.2" width="23.5" height="24.6"><title>4000F15E spi_flash_chip_generic_write_encrypted, 198 bytes, written, untested</title></rect>
 <rect class="f2 sep1" x="54.5" y="303.8" width="23.5" height="22.1"><title>4000F3E6 spi_flash_chip_generic_config_host_io_mode, 178 bytes, written, untested</title></rect>
 <rect class="f0 sep1" x="54.5" y="325.9" width="23.5" height="19.9"><title>4000E8D0 esp_flash_set_protected_region, 160 bytes, written, untested, byte-matched (GCC)</title></rect>

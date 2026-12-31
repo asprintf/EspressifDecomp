@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-/* CFLAGS: -Os -msave-restore */
+/* CFLAGS: -Os -msave-restore -fstrict-volatile-bitfields */
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -44,11 +44,18 @@ int spi_flash_mmap_page_num_init(uint32_t page_num)
     s_mmap_page_num = page_num;
     return 0;
 }
+/* Inline copy of ets_efuse_cache_encryption_enabled(), as in the ROM. */
+static inline __attribute__((always_inline)) bool flash_encryption_enabled(void)
+{
+    uint32_t cnt = EFUSE.rd_repeat_data1.spi_boot_crypt_cnt;
+    return (((cnt >> 2) ^ (cnt >> 1) ^ cnt) & 1u) != 0u;
+}
+
 static inline __attribute__((always_inline)) uint32_t read_mmu_entry(uint32_t index)
 {
     SPI_MEM_MMU_ITEM_INDEX = index;
     uint32_t val = SPI_MEM_MMU_ITEM_CONTENT;
-    if (ets_efuse_cache_encryption_enabled()) {
+    if (flash_encryption_enabled()) {
         val &= ~(1u << 10);
     }
     return val;
@@ -62,7 +69,7 @@ void spi_flash_mmap_init(void)
     for (uint32_t i = 0; i < s_mmap_page_num; i++) {
         uint32_t entry = read_mmu_entry(i);
         SPI_MEM_MMU_ITEM_INDEX = i;
-        if ((SPI_MEM_MMU_ITEM_CONTENT & 0x200u) != 0u && (i == IROM_END_PAGE || i == 0u || entry == 0x200u)) {
+        if ((SPI_MEM_MMU_ITEM_CONTENT & 0x200u) != 0u && (IROM_END_PAGE == i || i == 0u || entry != 0x200u)) {
             s_mmap_page_refcnt[i] = 1u;
         } else {
             SPI_MEM_MMU_ITEM_INDEX = i;
@@ -106,7 +113,8 @@ uint32_t spi_flash_mmap_get_free_pages(uint32_t memory)
 uint32_t spi_flash_cache2phys(const void *cached)
 {
     uint32_t addr = (uint32_t)cached;
-    if (addr - 0x42000000u >= 0x500000u) {
+    /* Internal SRAM is never flash-mapped. */
+    if (addr - 0x40800000u < 0x50000u) {
         return 0xFFFFFFFFu;
     }
     int page;
@@ -115,7 +123,7 @@ uint32_t spi_flash_cache2phys(const void *cached)
     } else {
         page = (int)(addr - 0x42000000u) / (int)PAGE_SIZE;
     }
-    if ((uint32_t)page >= (DROM_END_PAGE < IROM_END_PAGE ? IROM_END_PAGE : DROM_END_PAGE)) {
+    if ((uint32_t)page >= (IROM_END_PAGE > DROM_END_PAGE ? IROM_END_PAGE : DROM_END_PAGE)) {
         return 0xFFFFFFFFu;
     }
     uint32_t entry = read_mmu_entry(page);
@@ -138,7 +146,7 @@ uint32_t spi_flash_phys2cache(uint32_t phys_offs, uint32_t memory)
         start = IROM_END_PAGE;
         end = DROM_END_PAGE;
         base_vaddr = 0x42000000u + IROM_END_PAGE * PAGE_SIZE;
-        base_page = IROM_END_PAGE > 0u ? IROM_END_PAGE : 0;
+        base_page = Cache_Get_IROM_MMU_End() > 3u ? IROM_END_PAGE : 0;
     } else {
         start = 0;
         end = IROM_END_PAGE;
@@ -184,26 +192,27 @@ void spi_flash_munmap(uint32_t handle)
     if (g_flash_guard_ops != NULL && g_flash_guard_ops->start != NULL) {
         g_flash_guard_ops->start();
     }
-    mmap_entry_t *it;
-    for (it = s_mmap_entries_head; it != NULL; it = it->next) {
-        if (it->handle != handle) {
-            continue;
-        }
-        uint8_t *refcnt = s_mmap_page_refcnt;
-        for (int i = it->page; i < (int)(it->page + it->count); i++) {
-            if (refcnt[i] == 0u) {
-                __assert_func("spi_flash_mmap.c", 221, "spi_flash_munmap", "s_mmap_page_refcnt[i] > 0");
+    mmap_entry_t *it = s_mmap_entries_head;
+    while (it != NULL) {
+        if (it->handle == handle) {
+            int i = it->page;
+            uint8_t *refcnt = s_mmap_page_refcnt;
+            for (; i < (int)(it->page + it->count); i++) {
+                if (refcnt[i] == 0u) {
+                    __assert_func("spi_flash_mmap.c", 221, "spi_flash_munmap", "s_mmap_page_refcnt[i] > 0");
+                }
+                if (--refcnt[i] == 0u) {
+                    SPI_MEM_MMU_ITEM_INDEX = i;
+                    SPI_MEM_MMU_ITEM_CONTENT = 0u;
+                }
             }
-            if (--refcnt[i] == 0u) {
-                SPI_MEM_MMU_ITEM_INDEX = i;
-                SPI_MEM_MMU_ITEM_CONTENT = 0u;
+            if (it->next != NULL) {
+                it->next->prev = it->prev;
             }
+            *it->prev = it->next;
+            break;
         }
-        if (it->next != NULL) {
-            it->next->prev = it->prev;
-        }
-        *it->prev = it->next;
-        break;
+        it = it->next;
     }
     if (g_flash_guard_ops != NULL && g_flash_guard_ops->end != NULL) {
         g_flash_guard_ops->end();

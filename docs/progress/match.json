@@ -3395,9 +3395,9 @@
     },
     "0x4000F718": {
       "name": "spi_flash_mmap_init",
-      "obj_insns": 40,
+      "obj_insns": 49,
       "rom_insns": 49,
-      "score": 0.2247,
+      "score": 0.9796,
       "src": "src/spi_flash_mmap.c",
       "status": "diff"
     },
@@ -3429,15 +3429,15 @@
       "name": "spi_flash_munmap",
       "obj_insns": 69,
       "rom_insns": 69,
-      "score": 0.8116,
+      "score": 1.0,
       "src": "src/spi_flash_mmap.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000FCAE": {
       "name": "spi_flash_mmap_dump",
-      "obj_insns": 39,
+      "obj_insns": 45,
       "rom_insns": 45,
-      "score": 0.4286,
+      "score": 0.9778,
       "src": "src/spi_flash_mmap.c",
       "status": "diff"
     },
@@ -3451,17 +3451,17 @@
     },
     "0x4000FDAE": {
       "name": "spi_flash_cache2phys",
-      "obj_insns": 71,
+      "obj_insns": 84,
       "rom_insns": 85,
-      "score": 0.2692,
+      "score": 0.6391,
       "src": "src/spi_flash_mmap.c",
       "status": "diff"
     },
     "0x4000FEB8": {
       "name": "spi_flash_phys2cache",
-      "obj_insns": 61,
+      "obj_insns": 70,
       "rom_insns": 70,
-      "score": 0.5802,
+      "score": 0.9714,
       "src": "src/spi_flash_mmap.c",
       "status": "diff"
     },
@@ -5266,7 +5266,7 @@
       "status": "diff"
     }
   },
-  "matched": 544,
+  "matched": 545,
   "target": "esp32h2",
   "total": 659
 }

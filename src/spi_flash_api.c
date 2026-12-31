@@ -112,8 +112,8 @@ uint32_t spi_flash_chip_generic_get_caps(const esp_flash_t *chip)
 
 void spi_flash_mmap_os_func_set(const void *funcs, void *arg)
 {
-    flash_mmap_malloc_internal_cb = funcs;
-    flash_mmap_free_internal_cb = arg;
+    flash_mmap_malloc_internal_cb = (void *(*)(uint32_t))funcs;
+    flash_mmap_free_internal_cb = (void (*)(void *))arg;
 }
 
 int spi_flash_common_write_status_8b_wrsr2(void *chip, uint32_t status)
@@ -190,21 +190,6 @@ bad:
         goto bad;
     }
     *size = 1u << id;
-    return 0;
-}
-
-int spi_flash_mmap_page_num_init(uint32_t page_num)
-{
-    uint32_t (*get_free)(void) = *(uint32_t (*volatile *)(void))G_ROM_MMAP_OS_FUNC_ADDR;
-    void *ptr = (void *)(uintptr_t)get_free();
-    *(void *volatile *)0x4084FF88u = ptr;
-    if (!ptr) {
-        return 0x101;
-    }
-    for (uint32_t i = 0; i < page_num; i++) {
-        ((uint8_t *)ptr)[i] = 0u;
-    }
-    *(volatile uint32_t *)0x4084FF84u = page_num;
     return 0;
 }
 

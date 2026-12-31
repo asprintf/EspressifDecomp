@@ -3395,9 +3395,9 @@
     },
     "0x4000F718": {
       "name": "spi_flash_mmap_init",
-      "obj_insns": 34,
+      "obj_insns": 40,
       "rom_insns": 49,
-      "score": 0.1928,
+      "score": 0.2247,
       "src": "src/spi_flash_mmap.c",
       "status": "diff"
     },
@@ -3411,57 +3411,57 @@
     },
     "0x4000F81A": {
       "name": "spi_flash_mmap_page_num_init",
-      "obj_insns": 18,
+      "obj_insns": 17,
       "rom_insns": 17,
-      "score": 0.2857,
-      "src": "src/spi_flash_api.c",
-      "status": "diff"
+      "score": 1.0,
+      "src": "src/spi_flash_mmap.c",
+      "status": "match"
     },
     "0x4000FB16": {
       "name": "spi_flash_mmap",
-      "obj_insns": 68,
+      "obj_insns": 70,
       "rom_insns": 70,
-      "score": 0.5072,
+      "score": 1.0,
       "src": "src/spi_flash_mmap.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000FBE2": {
       "name": "spi_flash_munmap",
-      "obj_insns": 79,
+      "obj_insns": 69,
       "rom_insns": 69,
-      "score": 0.4054,
+      "score": 0.8116,
       "src": "src/spi_flash_mmap.c",
       "status": "diff"
     },
     "0x4000FCAE": {
       "name": "spi_flash_mmap_dump",
-      "obj_insns": 31,
+      "obj_insns": 39,
       "rom_insns": 45,
-      "score": 0.3947,
+      "score": 0.4286,
       "src": "src/spi_flash_mmap.c",
       "status": "diff"
     },
     "0x4000FD40": {
       "name": "spi_flash_mmap_get_free_pages",
-      "obj_insns": 38,
+      "obj_insns": 39,
       "rom_insns": 39,
-      "score": 0.5714,
+      "score": 1.0,
       "src": "src/spi_flash_mmap.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000FDAE": {
       "name": "spi_flash_cache2phys",
-      "obj_insns": 41,
+      "obj_insns": 71,
       "rom_insns": 85,
-      "score": 0.127,
+      "score": 0.2692,
       "src": "src/spi_flash_mmap.c",
       "status": "diff"
     },
     "0x4000FEB8": {
       "name": "spi_flash_phys2cache",
-      "obj_insns": 41,
+      "obj_insns": 61,
       "rom_insns": 70,
-      "score": 0.2162,
+      "score": 0.5802,
       "src": "src/spi_flash_mmap.c",
       "status": "diff"
     },
@@ -5266,7 +5266,7 @@
       "status": "diff"
     }
   },
-  "matched": 541,
+  "matched": 544,
   "target": "esp32h2",
   "total": 659
 }

@@ -25,14 +25,20 @@ struct ets_ops {
 };
 
 extern const struct ets_ops *ets_ops_table_ptr;
+typedef struct {
+    void (*start)(void);
+    void (*end)(void);
+} spi_flash_guard_funcs_t;
+
+extern const spi_flash_guard_funcs_t *g_flash_guard_ops;
 extern uint32_t s_cache_drom_mmu_size;
 extern uint32_t s_cache_irom_mmu_size;
 extern void *volatile common_mutex;
 extern void *volatile common_recursive_mutex;
 extern void (*volatile ets_printf_lock)(void);
 extern void (*volatile ets_printf_unlock)(void);
-extern const void *volatile flash_mmap_malloc_internal_cb;
-extern void *volatile flash_mmap_free_internal_cb;
+extern void *(*flash_mmap_malloc_internal_cb)(uint32_t size);
+extern void (*flash_mmap_free_internal_cb)(void *ptr);
 extern volatile uint32_t SYSTIMER[];
 
 #ifdef __cplusplus

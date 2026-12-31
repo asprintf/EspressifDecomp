@@ -2899,11 +2899,11 @@
     },
     "0x4000D36E": {
       "name": "spi_cache_mode_switch",
-      "obj_insns": 103,
+      "obj_insns": 99,
       "rom_insns": 99,
-      "score": 0.7921,
+      "score": 1.0,
       "src": "src/spiflash.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000D47A": {
       "name": "spi_common_set_flash_cs_timing",
@@ -5674,7 +5674,7 @@
       "status": "match"
     }
   },
-  "matched": 643,
+  "matched": 644,
   "target": "esp32h2",
   "total": 711
 }

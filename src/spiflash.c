@@ -764,7 +764,7 @@ void spi_cache_mode_switch(uint32_t mode_bits)
     REG_WRITE(SPI0_MEM_RD_STATUS_REG, REG_READ(SPI0_MEM_RD_STATUS_REG) & 0xFF00FFFFu);
     const rom_spiflash_legacy_data_t *data = rom_spiflash_legacy_data;
     uint32_t dummy_len;
-    uint32_t mode_len = 0u;
+    int mode_len = 0;
     if ((mode_bits & 0x01002000u) == 0x01002000u) {
         REG_CLR_BIT(SPI0_MEM_USER_REG, 0x08000000u);
         REG_SET_BIT(SPI0_MEM_USER_REG, 0x70000000u);

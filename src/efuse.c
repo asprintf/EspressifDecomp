@@ -239,6 +239,55 @@ uint32_t ets_efuse_jtag_disabled(void)
     return parity;
 }
 
+/* Key blocks 4 to 9: programs the purpose, then the key, then write and read protection. */
+int ets_efuse_write_key(uint32_t key_block, uint32_t purpose, const void *data, size_t data_len)
+{
+    uint32_t block_data[8] = {0};
+    uint32_t rs_values[3];
+    uint32_t key = key_block - 4;
+
+    if (key > 5 || data_len > sizeof(block_data) || !ets_efuse_key_block_unused(key_block)) {
+        return 1;
+    }
+    efuse_clear_program_registers();
+    switch (key_block) {
+    case 5:
+        REG_SET_FIELD(EFUSE_PGM_DATA2_REG, EFUSE_KEY_PURPOSE_1, purpose);
+        break;
+    case 6:
+        REG_SET_FIELD(EFUSE_PGM_DATA3_REG, EFUSE_KEY_PURPOSE_2, purpose);
+        break;
+    case 7:
+        REG_SET_FIELD(EFUSE_PGM_DATA3_REG, EFUSE_KEY_PURPOSE_3, purpose);
+        break;
+    case 8:
+        REG_SET_FIELD(EFUSE_PGM_DATA3_REG, EFUSE_KEY_PURPOSE_4, purpose);
+        break;
+    case 9:
+        REG_SET_FIELD(EFUSE_PGM_DATA3_REG, EFUSE_KEY_PURPOSE_5, purpose);
+        break;
+    default:
+        REG_SET_FIELD(EFUSE_PGM_DATA2_REG, EFUSE_KEY_PURPOSE_0, purpose);
+        break;
+    }
+    if (ets_efuse_program(0)) {
+        return 1;
+    }
+    memcpy(block_data, data, data_len);
+    ets_efuse_rs_calculate(block_data, rs_values);
+    for (int i = 0; i < 8; i++) {
+        REG_WRITE(EFUSE_PGM_DATA0_REG + i * 4, block_data[i]);
+    }
+    for (int i = 0; i < 3; i++) {
+        REG_WRITE(EFUSE_PGM_CHECK_VALUE0_REG + i * 4, rs_values[i]);
+    }
+    ets_efuse_program(key_block);
+    efuse_clear_program_registers();
+    REG_SET_BIT(EFUSE_PGM_DATA0_REG, (1u << key) << 8);
+    REG_SET_BIT(EFUSE_PGM_DATA0_REG, (1u << key) << 23);
+    return ets_efuse_program(0);
+}
+
 uint8_t * ets_efuse_get_mac(uint8_t *mac)
 {
     uint32_t mac_0 = EFUSE.rd_mac_spi_sys_0.mac_0;

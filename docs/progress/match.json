@@ -209,6 +209,14 @@
       "src": "src/ets_ds.c",
       "status": "match"
     },
+    "0x40001198": {
+      "name": "ets_ds_encrypt_params",
+      "obj_insns": 217,
+      "rom_insns": 217,
+      "score": 0.9585,
+      "src": "src/ets_ds.c",
+      "status": "diff"
+    },
     "0x4000141E": {
       "name": "check_condCOUNTER.3875",
       "obj_insns": 7,
@@ -1280,6 +1288,14 @@
       "score": 1.0,
       "src": "src/efuse.c",
       "status": "match"
+    },
+    "0x40008796": {
+      "name": "ets_efuse_write_key",
+      "obj_insns": 146,
+      "rom_insns": 149,
+      "score": 0.8203,
+      "src": "src/efuse.c",
+      "status": "diff"
     },
     "0x40008954": {
       "name": "ets_efuse_jtag_disabled",
@@ -5756,5 +5772,5 @@
   },
   "matched": 650,
   "target": "esp32h2",
-  "total": 721
+  "total": 723
 }

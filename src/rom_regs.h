@@ -489,6 +489,20 @@ extern volatile efuse_dev_t EFUSE;
 #define PCR_CPU_FREQ_CONF_REG                        0x60096114u
 #define TEE_M0_MODE_CTRL_REG                         0x60098000u
 #define EFUSE_PGM_DATA2_REG                          0x600B0808u
+#define EFUSE_PGM_DATA3_REG                          0x600B080Cu
+/* Key purpose fields of the key blocks, in PGM_DATA2 and PGM_DATA3 */
+#define EFUSE_KEY_PURPOSE_0_V                        0xFu
+#define EFUSE_KEY_PURPOSE_0_S                        24
+#define EFUSE_KEY_PURPOSE_1_V                        0xFu
+#define EFUSE_KEY_PURPOSE_1_S                        28
+#define EFUSE_KEY_PURPOSE_2_V                        0xFu
+#define EFUSE_KEY_PURPOSE_2_S                        0
+#define EFUSE_KEY_PURPOSE_3_V                        0xFu
+#define EFUSE_KEY_PURPOSE_3_S                        4
+#define EFUSE_KEY_PURPOSE_4_V                        0xFu
+#define EFUSE_KEY_PURPOSE_4_S                        8
+#define EFUSE_KEY_PURPOSE_5_V                        0xFu
+#define EFUSE_KEY_PURPOSE_5_S                        12
 #define EFUSE_RD_SYS_PART1_DATA0_REG                 0x600B085Cu
 #define EFUSE_RD_USR_DATA0_REG                       0x600B087Cu
 #define EFUSE_RD_KEY0_DATA0_REG                      0x600B089Cu

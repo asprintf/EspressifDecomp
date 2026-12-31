@@ -8,10 +8,10 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 632/752 functions byte-matched (84.0%), 64.7% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 634/752 functions byte-matched (84.3%), 64.9% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">699/752 reconstructed, 4 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">632</tspan></text>
-<rect class="f2" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">written, untested <tspan class="m">67</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">634</tspan></text>
+<rect class="f2" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">written, untested <tspan class="m">65</tspan></text>
 <rect class="f3" x="336" y="55" width="11" height="11" rx="2"/><text font-size="12" x="352" y="65">named <tspan class="m">53</tspan></text>
 <g><title>0x004000: 25 of 29 functions reconstructed</title>
 <rect class="f0 sep1" x="21.0" y="88.0" width="72.1" height="93.6"><title>40004C40 MD5Transform, 2312 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -74,7 +74,7 @@
 <rect class="f0 sep1" x="165.3" y="299.3" width="15.4" height="19.3"><title>4000E008 memspi_host_read_id_hs, 102 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="78.0" y="318.6" width="16.3" height="17.2"><title>4000EFB4 spi_flash_chip_generic_erase_sector, 96 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="78.0" y="335.7" width="16.3" height="17.2"><title>4000F014 spi_flash_chip_generic_erase_block, 96 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="78.0" y="352.9" width="16.3" height="17.2"><title>4000F2B6 spi_flash_generic_wait_host_idle, 96 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="78.0" y="352.9" width="16.3" height="17.2"><title>4000F2B6 spi_flash_generic_wait_host_idle, 96 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f2 sep1" x="78.0" y="370.1" width="16.3" height="16.5"><title>4000E444 detect_spi_flash_chip, 92 bytes, written, untested</title></rect>
 <rect class="f0 sep1" x="78.0" y="386.5" width="16.3" height="16.5"><title>4000EF58 spi_flash_chip_generic_erase_chip, 92 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="94.3" y="318.6" width="15.1" height="17.7"><title>4000F074 spi_flash_chip_generic_page_program, 92 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -100,7 +100,7 @@
 <rect class="f2 sep1" x="124.5" y="361.9" width="11.6" height="14.0"><title>4000E252 memspi_host_read_data_slicer, 56 bytes, written, untested</title></rect>
 <rect class="f2 sep1" x="124.5" y="375.9" width="11.6" height="13.5"><title>4000E21C memspi_host_write_data_slicer, 54 bytes, written, untested</title></rect>
 <rect class="f0 sep1" x="124.5" y="389.5" width="11.6" height="13.5"><title>4000EE18 spi_flash_common_write_qe_sr.isra.2, 54 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="136.1" y="347.3" width="11.4" height="13.9"><title>4000F328 spi_flash_chip_generic_yield, 54 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="136.1" y="347.3" width="11.4" height="13.9"><title>4000F328 spi_flash_chip_generic_yield, 54 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="147.5" y="347.3" width="11.4" height="13.9"><title>4000F81A spi_flash_mmap_page_num_init, 54 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="158.8" y="347.3" width="11.0" height="13.9"><title>4000E0FC memspi_host_erase_sector, 52 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="169.8" y="347.3" width="11.0" height="13.9"><title>4000E130 memspi_host_erase_block, 52 bytes, written, untested, byte-matched (GCC)</title></rect>

@@ -3547,11 +3547,11 @@
     },
     "0x4000F2B6": {
       "name": "spi_flash_generic_wait_host_idle",
-      "obj_insns": 32,
+      "obj_insns": 33,
       "rom_insns": 33,
-      "score": 0.7692,
+      "score": 1.0,
       "src": "src/spi_flash_chip_generic.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000F316": {
       "name": "spi_flash_chip_generic_read_reg",
@@ -3563,11 +3563,11 @@
     },
     "0x4000F328": {
       "name": "spi_flash_chip_generic_yield",
-      "obj_insns": 23,
+      "obj_insns": 25,
       "rom_insns": 25,
-      "score": 0.875,
+      "score": 1.0,
       "src": "src/spi_flash_chip_generic.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000F35E": {
       "name": "spi_flash_chip_generic_wait_idle",
@@ -5610,7 +5610,7 @@
       "status": "match"
     }
   },
-  "matched": 634,
+  "matched": 636,
   "target": "esp32h2",
   "total": 703
 }

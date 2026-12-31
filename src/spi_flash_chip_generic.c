@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-/* CFLAGS: -Os -msave-restore -fno-guess-branch-probability */
+/* CFLAGS: -Os -msave-restore -fno-guess-branch-probability -fno-tree-fre */
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -240,25 +240,20 @@ int spi_flash_chip_generic_get_write_protect(esp_flash_chip_t *chip, bool *out_w
 
 int spi_flash_generic_wait_host_idle(esp_flash_chip_t *chip, uint32_t *timeout_us)
 {
-    const rom_spiflash_dummy_t *rom_chip = spi_flash_chip_generic_config_data;
-    uint32_t delay = rom_chip->wait_interval_us;
+    uint32_t delay = spi_flash_chip_generic_config_data->wait_interval_us;
     if (delay == 0u) {
         delay = 1u;
     }
-    for (;;) {
-        if (chip->host->driver->host_status(chip->host)) {
-            return ESP_OK;
-        }
-        if (*timeout_us == 0u) {
-            return ESP_OK;
-        }
-        if (*timeout_us <= 1u) {
+    while (!chip->host->driver->host_status(chip->host) && *timeout_us > 0u) {
+        if (*timeout_us > 1u) {
+            uint32_t step = (delay < *timeout_us) ? delay : *timeout_us;
+            chip->os_func->delay_us(chip->os_func_data, step);
+            *timeout_us -= step;
+        } else {
             return ESP_ERR_TIMEOUT;
         }
-        uint32_t step = (delay < *timeout_us) ? delay : *timeout_us;
-        chip->os_func->delay_us(chip->os_func_data, step);
-        *timeout_us -= step;
     }
+    return ESP_OK;
 }
 
 int spi_flash_chip_generic_wait_idle(esp_flash_chip_t *chip, uint32_t timeout_us)
@@ -522,19 +517,18 @@ int spi_flash_chip_generic_read_reg(esp_flash_chip_t *chip, uint32_t reg, uint32
 
 int spi_flash_chip_generic_yield(esp_flash_chip_t *chip, uint32_t wip)
 {
-    const spi_flash_os_func_t *os = (const spi_flash_os_func_t *)chip->os_func;
     int err = 0;
 
-    if (os->check_yield) {
+    if (chip->os_func->check_yield) {
         uint32_t request;
-        err = os->check_yield(chip->os_func_data, wip, &request);
+        err = chip->os_func->check_yield(chip->os_func_data, wip, &request);
         if (err == 0) {
-            if ((request & 1u) && ((const spi_flash_os_func_t *)chip->os_func)->yield) {
+            if ((request & 1u) != 0u && chip->os_func->yield) {
                 uint32_t status;
-                err = ((const spi_flash_os_func_t *)chip->os_func)->yield(chip->os_func_data, &status);
-            } else {
-                err = 0;
+                err = chip->os_func->yield(chip->os_func_data, &status);
             }
+        } else {
+            err = 0;
         }
     }
     return err;

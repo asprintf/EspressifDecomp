@@ -491,6 +491,13 @@ extern volatile efuse_dev_t EFUSE;
 #define SPI_MEM_USR_MISO_DBITLEN_V                   0x3FFu
 #define SPI_MEM_USR_MISO_DBITLEN_S                   0
 
+#define SPI_MEM_FASTRD_MODE_M                        (1u << 13)
+#define SPI_MEM_FREAD_DUAL_M                         (1u << 14)
+#define SPI_MEM_FREAD_QUAD_M                         (1u << 20)
+#define SPI_MEM_FREAD_DIO_M                          (1u << 23)
+#define SPI_MEM_FREAD_QIO_M                          (1u << 24)
+#define SPI_FLASH_CONFIG_CONF_BITS                   (1u << 31)
+
 #define REG_SPI_MEM_BASE(i)                          ((0x60002u + (i)) << 12)
 
 #ifdef __cplusplus

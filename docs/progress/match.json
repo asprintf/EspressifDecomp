@@ -1433,13 +1433,29 @@
       "src": "src/spi_flash_hal.c",
       "status": "match"
     },
+    "0x40008CA0": {
+      "name": "spi_flash_hal_configure_host_io_mode",
+      "obj_insns": 154,
+      "rom_insns": 154,
+      "score": 0.9935,
+      "src": "src/spi_flash_hal.c",
+      "status": "diff"
+    },
+    "0x40008E36": {
+      "name": "spi_flash_hal_common_command",
+      "obj_insns": 84,
+      "rom_insns": 84,
+      "score": 1.0,
+      "src": "src/spi_flash_hal.c",
+      "status": "match"
+    },
     "0x40008F16": {
       "name": "spi_flash_hal_read",
       "obj_insns": 43,
       "rom_insns": 43,
-      "score": 0.9767,
+      "score": 1.0,
       "src": "src/spi_flash_hal.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x40008F84": {
       "name": "spi_flash_hal_erase_chip",
@@ -5594,7 +5610,7 @@
       "status": "match"
     }
   },
-  "matched": 630,
+  "matched": 632,
   "target": "esp32h2",
-  "total": 701
+  "total": 703
 }

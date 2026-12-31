@@ -3,27 +3,54 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-/* CFLAGS: -Os -msave-restore -fno-ivopts -fno-tree-ch -fno-tree-dominator-opts */
+/* CFLAGS: -Os -msave-restore -fstrict-volatile-bitfields -fno-ivopts -fno-tree-ch -fno-tree-dominator-opts */
 
 #include <stdbool.h>
 #include <stdint.h>
 #include <string.h>
+#include <stdlib.h>
 #include "rom_regs.h"
+#include "spi_mem_struct.h"
 
 typedef struct spi_flash_host_inst spi_flash_host_inst_t;
 
+/* Mode used for reading from SPI flash */
+typedef enum {
+    SPI_FLASH_SLOWRD = 0,
+    SPI_FLASH_FASTRD,
+    SPI_FLASH_DOUT,
+    SPI_FLASH_DIO,
+    SPI_FLASH_QOUT,
+    SPI_FLASH_QIO,
+} esp_flash_io_mode_t;
+
 typedef struct {
-    uint8_t pad0[64];
-    void (*sus_res_cb)(spi_flash_host_inst_t *host, uint32_t arg);
+    uint8_t pad0[60];
+    int (*configure_host_io_mode)(spi_flash_host_inst_t *host, uint32_t command, uint32_t addr_bitlen,
+                                  int dummy_cyclelen_base, uint32_t io_mode);
+    void (*poll_cmd_done)(spi_flash_host_inst_t *host, uint32_t check_sus);
     uint8_t pad1[4];
-    void (*poll_cb)(spi_flash_host_inst_t *host);
+    void (*check_suspend)(spi_flash_host_inst_t *host);
 } spi_flash_host_driver_t;
+
+typedef struct {
+    uint8_t flags;
+    uint8_t mosi_len;
+    uint8_t miso_len;
+    uint8_t address_bitlen;
+    uint32_t address;
+    const uint8_t *mosi_data;
+    uint8_t *miso_data;
+    uint32_t mosi_data_val;
+    uint16_t command;
+    uint8_t dummy_bitlen;
+} spi_flash_trans_t;
 
 struct spi_flash_host_inst {
     const spi_flash_host_driver_t *driver;
     volatile uint32_t *spi;
     uint32_t cs_num;
-    uint32_t extra_dummy;
+    uint8_t extra_dummy;
     uint32_t clock_conf;
     uint32_t base_io_mode;
     uint32_t flags;
@@ -33,8 +60,8 @@ struct spi_flash_host_inst {
 void spi_flash_hal_poll_cmd_done(spi_flash_host_inst_t *host, bool check_sus)
 {
     while (host->spi[0] != 0u) {
-        if (host->driver->poll_cb && check_sus) {
-            host->driver->poll_cb(host);
+        if (host->driver->check_suspend && check_sus) {
+            host->driver->check_suspend(host);
         }
     }
 }
@@ -43,7 +70,7 @@ void spi_flash_hal_erase_chip(spi_flash_host_inst_t *host)
 {
     host->spi[0] |= (1u << 22);
     if (!(host->flags & 1u)) {
-        host->driver->sus_res_cb(host, 1u);
+        host->driver->poll_cmd_done(host, 1u);
     }
 }
 
@@ -54,7 +81,7 @@ int spi_flash_hal_set_write_protect(spi_flash_host_inst_t *host, bool wp)
     } else {
         host->spi[0] |= 1u << 30;
     }
-    host->driver->sus_res_cb(host, 0u);
+    host->driver->poll_cmd_done(host, 0u);
     return 0;
 }
 
@@ -117,7 +144,7 @@ void spi_flash_hal_erase_block(spi_flash_host_inst_t *host, uint32_t start_addre
     spi[1] = start_address & 0x00FFFFFFu;
     spi[0] = 0x00820000u;
     if (!(host->flags & 1u)) {
-        host->driver->sus_res_cb(host, 1u);
+        host->driver->poll_cmd_done(host, 1u);
     }
 }
 
@@ -130,7 +157,7 @@ void spi_flash_hal_erase_sector(spi_flash_host_inst_t *host, uint32_t start_addr
     spi[2] = 0u;
     spi[0] = 0x01020000u;
     if (!(host->flags & 1u)) {
-        host->driver->sus_res_cb(host, 1u);
+        host->driver->poll_cmd_done(host, 1u);
     }
 }
 
@@ -159,7 +186,7 @@ void spi_flash_hal_program_page(spi_flash_host_inst_t *host, const void *buffer,
     spi[6] &= ~0x20000000u;
     spimem_flash_ll_set_buffer_data(spi, buffer, length);
     spi[0] |= 0x02000000u;
-    host->driver->sus_res_cb(host, 1u);
+    host->driver->poll_cmd_done(host, 1u);
 }
 
 typedef struct {
@@ -265,19 +292,155 @@ void spimem_flash_ll_get_buffer_data(volatile uint32_t *hw, void *buffer, uint32
     }
 }
 
+void spimem_flash_ll_get_buffer_data(volatile uint32_t *hw, void *buffer, uint32_t read_len);
+
+#define HAL_FORCE_MODIFY_U32_REG_FIELD(base_reg, reg_field, field_val)    \
+    {                                                                     \
+        uint32_t temp_val = base_reg.val;                                 \
+        spi_mem_user2_reg_t temp_reg;                                     \
+        temp_reg.val = temp_val;                                          \
+        temp_reg.reg_field = (field_val);                                 \
+        (base_reg).val = temp_reg.val;                                    \
+    }
+
+static inline void spimem_flash_ll_set_command(spi_mem_dev_t *dev, uint32_t command, uint32_t bitlen)
+{
+    dev->user.usr_command = 1;
+    volatile spi_mem_user2_reg_t user2;
+    user2.val = 0;
+    HAL_FORCE_MODIFY_U32_REG_FIELD(user2, usr_command_value, command);
+    user2.usr_command_bitlen = (bitlen - 1);
+    dev->user2.val = user2.val;
+}
+
+static inline void spimem_flash_ll_set_addr_bitlen(spi_mem_dev_t *dev, uint32_t bitlen)
+{
+    dev->user1.usr_addr_bitlen = (bitlen - 1);
+    dev->user.usr_addr = bitlen ? 1 : 0;
+}
+
+static inline void spimem_flash_ll_set_dummy(spi_mem_dev_t *dev, uint32_t dummy_n)
+{
+    dev->user.usr_dummy = dummy_n ? 1 : 0;
+    dev->user1.usr_dummy_cyclelen = dummy_n - 1;
+}
+
+static inline void spimem_flash_ll_set_miso_bitlen(spi_mem_dev_t *dev, uint32_t bitlen)
+{
+    dev->user.usr_miso = bitlen > 0;
+    dev->miso_dlen.usr_miso_bit_len = bitlen ? (bitlen - 1) : 0;
+}
+
+static inline void spimem_flash_ll_set_mosi_bitlen(spi_mem_dev_t *dev, uint32_t bitlen)
+{
+    dev->user.usr_mosi = bitlen > 0;
+    dev->mosi_dlen.usr_mosi_bit_len = bitlen ? (bitlen - 1) : 0;
+}
+
+static inline void spimem_flash_ll_set_read_mode(spi_mem_dev_t *dev, esp_flash_io_mode_t read_mode)
+{
+    typeof(dev->ctrl) ctrl;
+    ctrl.val = dev->ctrl.val;
+    ctrl.val &= ~(SPI_MEM_FREAD_QIO_M | SPI_MEM_FREAD_QUAD_M | SPI_MEM_FREAD_DIO_M | SPI_MEM_FREAD_DUAL_M);
+    ctrl.val |= SPI_MEM_FASTRD_MODE_M;
+    switch (read_mode) {
+    case SPI_FLASH_FASTRD:
+        break;
+    case SPI_FLASH_QIO:
+        ctrl.fread_qio = 1;
+        break;
+    case SPI_FLASH_QOUT:
+        ctrl.fread_quad = 1;
+        break;
+    case SPI_FLASH_DIO:
+        ctrl.fread_dio = 1;
+        break;
+    case SPI_FLASH_DOUT:
+        ctrl.fread_dual = 1;
+        break;
+    case SPI_FLASH_SLOWRD:
+        ctrl.fastrd_mode = 0;
+        break;
+    default:
+        abort();
+    }
+    dev->ctrl.val = ctrl.val;
+}
+
+int spi_flash_hal_configure_host_io_mode(spi_flash_host_inst_t *host, uint32_t command, uint32_t addr_bitlen,
+                                         int dummy_cyclelen_base, uint32_t io_mode)
+{
+    spi_mem_dev_t *dev = (spi_mem_dev_t *)host->spi;
+    bool is_spi1 = (dev == (spi_mem_dev_t *)DR_REG_SPI1_BASE);
+    uint32_t extra_bits = io_mode & 0xFFFF0000u;
+    io_mode = io_mode & 0xFFFFu;
+
+    bool conf_required = ((extra_bits & SPI_FLASH_CONFIG_CONF_BITS) != 0);
+
+    if (!is_spi1 && io_mode > SPI_FLASH_FASTRD) {
+        return 0x106;
+    }
+
+    /*
+     * Dummy output is not used: the M7-M0 bits are moved into the address phase and sent as ones.
+     */
+    if (conf_required) {
+        int line_width = (io_mode == SPI_FLASH_DIO ? 2 : 4);
+        dummy_cyclelen_base -= 4 / line_width;
+        addr_bitlen += 4;
+    }
+
+    if (command >= 0x100) {
+        spimem_flash_ll_set_command(dev, command, 16);
+    } else {
+        spimem_flash_ll_set_command(dev, command, 8);
+    }
+    spimem_flash_ll_set_addr_bitlen(dev, addr_bitlen);
+    spimem_flash_ll_set_dummy(dev, dummy_cyclelen_base + host->extra_dummy);
+    spimem_flash_ll_set_miso_bitlen(dev, 0);
+    spimem_flash_ll_set_mosi_bitlen(dev, 0);
+    spimem_flash_ll_set_read_mode(dev, (esp_flash_io_mode_t)io_mode);
+    return 0;
+}
+
+int spi_flash_hal_common_command(spi_flash_host_inst_t *host, spi_flash_trans_t *trans)
+{
+    spi_mem_dev_t *dev = (spi_mem_dev_t *)host->spi;
+    uint32_t io_mode = host->base_io_mode;
+    uint16_t command;
+    uint8_t dummy_bitlen;
+
+    command = trans->command;
+    dummy_bitlen = trans->dummy_bitlen;
+
+    host->driver->configure_host_io_mode(host, command, trans->address_bitlen, dummy_bitlen, io_mode);
+
+    dev->addr = trans->address;
+    /* No extra dummy cycles for compensation if no input data */
+    if (trans->miso_len == 0) {
+        spimem_flash_ll_set_dummy(dev, dummy_bitlen);
+    }
+
+    spimem_flash_ll_set_mosi_bitlen(dev, trans->mosi_len * 8);
+    spimem_flash_ll_set_buffer_data((volatile uint32_t *)dev, trans->mosi_data, trans->mosi_len);
+
+    spimem_flash_ll_set_miso_bitlen(dev, trans->miso_len * 8);
+    dev->cmd.usr = 1;
+    host->driver->poll_cmd_done(host, 0);
+    spimem_flash_ll_get_buffer_data((volatile uint32_t *)dev, trans->miso_data, trans->miso_len);
+    return 0;
+}
+
 int spi_flash_hal_read(spi_flash_host_inst_t *host, void *buffer, uint32_t address, uint32_t read_len)
 {
-    volatile uint32_t *spi = host->spi;
-    if ((spi[6] & 0x40000000u) != 0u) {
-        (void)spi[7];
+    spi_mem_dev_t *dev = (spi_mem_dev_t *)host->spi;
+    if (dev->user.usr_addr) {
+        (void)dev->user1.val;
     }
-    spi[1] = address;
-    uint32_t bitlen = read_len * 8u;
-    spi[6] = ((uint32_t)(bitlen != 0u) << 28) | (spi[6] & 0xEFFFFFFFu);
-    uint32_t dlen = (bitlen != 0u) ? ((bitlen - 1u) & 0x3FFu) : 0u;
-    spi[10] = (spi[10] & ~0x3FFu) | dlen;
-    spi[0] |= (1u << 18);
-    host->driver->sus_res_cb(host, 0u);
-    spimem_flash_ll_get_buffer_data(spi, buffer, read_len);
+    dev->addr = address;
+    spimem_flash_ll_set_miso_bitlen(dev, read_len * 8);
+    dev->cmd.usr = 1;
+    host->driver->poll_cmd_done(host, 0);
+    spimem_flash_ll_get_buffer_data((volatile uint32_t *)dev, buffer, read_len);
     return 0;
 }

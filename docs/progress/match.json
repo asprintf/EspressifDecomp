@@ -3369,6 +3369,14 @@
       "src": "src/esp_flash.c",
       "status": "match"
     },
+    "0x4000E598": {
+      "name": "esp_flash_erase_region",
+      "obj_insns": 180,
+      "rom_insns": 181,
+      "score": 0.5817,
+      "src": "src/esp_flash.c",
+      "status": "diff"
+    },
     "0x4000E74C": {
       "name": "esp_flash_get_chip_write_protect",
       "obj_insns": 38,
@@ -5676,5 +5684,5 @@
   },
   "matched": 644,
   "target": "esp32h2",
-  "total": 711
+  "total": 712
 }

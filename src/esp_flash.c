@@ -19,6 +19,7 @@
 #define ESP_ERR_FLASH_BASE          0x6000u
 #define ESP_ERR_FLASH_NOT_INIT      0x6003u
 #define ESP_ERR_FLASH_UNSUPPORTED_CHIP 0x6005u
+#define ESP_ERR_FLASH_PROTECTED     0x6006
 
 typedef struct esp_flash_t esp_flash_t;
 
@@ -32,7 +33,7 @@ typedef struct {
 typedef struct {
     void *pad0;
     void *pad1;
-    int (*check_buffer_in_ram)(void *arg, const void *buf, uint32_t len);
+    int (*region_protected)(void *arg, uint32_t start_addr, uint32_t size);
     void *pad3;
     void *(*get_temp_buffer)(void *arg, uint32_t reqest_size, uint32_t *out_size);
     void (*release_temp_buffer)(void *arg, void *temp_buf);
@@ -60,7 +61,10 @@ typedef struct {
     void *pad0[4];
     int (*detect_size)(esp_flash_t *chip, uint32_t *size);
     int (*erase_chip)(esp_flash_t *chip);
-    void *pad6[4];
+    int (*erase_sector)(esp_flash_t *chip, uint32_t sector_address);
+    int (*erase_block)(esp_flash_t *chip, uint32_t block_address);
+    uint32_t sector_size;
+    uint32_t block_erase_size;
     int (*get_chip_write_protect)(esp_flash_t *chip, bool *out_wp);
     int (*set_chip_write_protect)(esp_flash_t *chip, bool wp);
     uint8_t num_protectable_regions;
@@ -141,8 +145,8 @@ int esp_flash_erase_chip(esp_flash_t *chip)
     if (chip->chip_drv->erase_chip == NULL) {
         return (int)ESP_ERR_FLASH_UNSUPPORTED_CHIP;
     }
-    if (chip->os_func->check_buffer_in_ram != NULL &&
-        chip->os_func->check_buffer_in_ram(chip->os_func_data, 0, chip->size) != 0) {
+    if (chip->os_func->region_protected != NULL &&
+        chip->os_func->region_protected(chip->os_func_data, 0u, chip->size) != 0) {
         return ESP_ERR_INVALID_ARG;
     }
     if (chip->chip_drv->yield != NULL) {
@@ -163,6 +167,102 @@ int esp_flash_erase_chip(esp_flash_t *chip)
         }
     }
     return esp_flash_api_funcs->end(chip, err);
+}
+
+int esp_flash_erase_region(esp_flash_t *chip, uint32_t start, uint32_t len)
+{
+    int err = esp_flash_api_funcs->check_chip_pointer(&chip);
+    if (err != ESP_OK) {
+        return err;
+    }
+    if (chip->chip_drv->erase_sector == NULL || chip->chip_drv->erase_block == NULL) {
+        return (int)ESP_ERR_FLASH_UNSUPPORTED_CHIP;
+    }
+    if (chip->os_func->region_protected != NULL &&
+        chip->os_func->region_protected(chip->os_func_data, start, len) != 0) {
+        return ESP_ERR_INVALID_ARG;
+    }
+
+    uint32_t block_erase_size = chip->chip_drv->erase_block == NULL ? 0u : chip->chip_drv->block_erase_size;
+    if (len == 0u) {
+        return ESP_OK;
+    }
+    uint32_t sector_size = chip->chip_drv->sector_size;
+    if (sector_size == 0u || (block_erase_size % sector_size) != 0u) {
+        return (int)ESP_ERR_FLASH_NOT_INIT;
+    }
+    if (start > chip->size || start + len > chip->size) {
+        return ESP_ERR_INVALID_ARG;
+    }
+    if ((start % sector_size) != 0u || (len % sector_size) != 0u) {
+        return ESP_ERR_INVALID_ARG;
+    }
+
+    if (chip->chip_drv->get_protected_regions != NULL && chip->chip_drv->num_protectable_regions > 0u) {
+        err = esp_flash_api_funcs->start(chip);
+        if (err != ESP_OK) {
+            return err;
+        }
+        uint64_t protected_mask = 0u;
+        err = chip->chip_drv->get_protected_regions(chip, &protected_mask);
+        if (err == ESP_OK && protected_mask != 0u) {
+            for (int i = 0; i < chip->chip_drv->num_protectable_regions && err == ESP_OK; i++) {
+                const esp_flash_region_t *region =
+                    &((const esp_flash_region_t *)chip->chip_drv->protectable_regions)[i];
+                if ((protected_mask & (1ULL << i)) != 0u &&
+                    region->offset < start + len && start < region->offset + region->size) {
+                    err = ESP_ERR_FLASH_PROTECTED;
+                }
+            }
+        }
+        /* Don't hold the bus over the whole erase, which may take very long. */
+        err = esp_flash_api_funcs->end(chip, err);
+        if (err != ESP_OK) {
+            return err;
+        }
+    }
+
+    uint32_t erase_addr = start;
+    uint32_t len_remain = len;
+    bool bus_acquired = false;
+    while (1) {
+        if (chip->chip_drv->yield != NULL) {
+            err = chip->chip_drv->yield(chip, 0u);
+            if (err != ESP_OK) {
+                return err;
+            }
+        }
+        err = esp_flash_api_funcs->start(chip);
+        if (err != ESP_OK) {
+            break;
+        }
+        if (block_erase_size > 0u && len_remain >= block_erase_size && (erase_addr % block_erase_size) == 0u) {
+            err = chip->chip_drv->erase_block(chip, erase_addr);
+            erase_addr += block_erase_size;
+            len_remain -= block_erase_size;
+        } else {
+            err = chip->chip_drv->erase_sector(chip, erase_addr);
+            erase_addr += sector_size;
+            len_remain -= sector_size;
+        }
+        if (err != ESP_OK || len_remain == 0u) {
+            /* The bus is released after the cache has been flushed. */
+            bus_acquired = true;
+            break;
+        }
+        esp_flash_api_funcs->end(chip, ESP_OK);
+    }
+
+    if (chip->host->driver->flush_cache != NULL) {
+        int flush_err = chip->host->driver->flush_cache(chip->host, start, len);
+        if (err == ESP_OK) {
+            err = flush_err;
+        }
+    }
+    if (bus_acquired) {
+        err = esp_flash_api_funcs->end(chip, err);
+    }
+    return err;
 }
 
 int esp_flash_get_chip_write_protect(esp_flash_t *chip, bool *out_write_protected)
@@ -362,8 +462,8 @@ int esp_flash_write(esp_flash_t *chip, const void *buffer, uint32_t address, uin
     if (chip->chip_drv->write == NULL) {
         return (int)ESP_ERR_FLASH_UNSUPPORTED_CHIP;
     }
-    if (chip->os_func->check_buffer_in_ram != NULL &&
-        chip->os_func->check_buffer_in_ram(chip->os_func_data, (const void *)address, length) != 0) {
+    if (chip->os_func->region_protected != NULL &&
+        chip->os_func->region_protected(chip->os_func_data, address, length) != 0) {
         return ESP_ERR_INVALID_ARG;
     }
     if (buffer == NULL || address > chip->size || address + length > chip->size) {

@@ -1,9 +1,10 @@
 /*
+ * SPDX-FileCopyrightText: 2010-2025 Espressif Systems (Shanghai) CO LTD
  * SPDX-FileCopyrightText: 2026 EspressifDecomp contributors
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-/* CFLAGS: -Os -msave-restore */
+/* CFLAGS: -Os -msave-restore -fstrict-volatile-bitfields */
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -15,6 +16,8 @@
 #include "rom_data.h"
 #include "uart_dwnld.h"
 
+#define LLDESC_MAX_NUM_PER_DESC (4096 - 4)
+
 typedef struct lldesc_s {
     volatile uint32_t size : 12;
     volatile uint32_t length : 12;
@@ -22,7 +25,7 @@ typedef struct lldesc_s {
     volatile uint32_t sosf : 1;
     volatile uint32_t eof : 1;
     volatile uint32_t owner : 1;
-    uint32_t buf;
+    volatile const uint8_t *buf;
     struct lldesc_s *empty;
 } lldesc_t;
 
@@ -140,33 +143,38 @@ int spi_slave_rom_txdma_load(volatile uint32_t *spi, void *buf, uint32_t len)
     return 0;
 }
 
+/* Adapted from lldesc_setup_link_constrained() in ESP-IDF (components/soc/lldesc.c) */
 void lldesc_setup(void *desc_ptr, uint32_t len, void *buf_ptr, int is_rx)
 {
     lldesc_t *dmadesc = (lldesc_t *)desc_ptr;
-    uint8_t *buf = (uint8_t *)buf_ptr;
+    const uint8_t *data = (const uint8_t *)buf_ptr;
     int remain = len;
-    uint32_t i = 0;
-    while (remain != 0) {
-        int chunk = (remain > 4092) ? 4092 : remain;
-        uint32_t size;
-        if (is_rx) {
-            size = (chunk + 3) & 0xffc;
-        } else {
-            size = chunk;
+    int n = 0;
+
+    while (remain) {
+        int dmachunklen = remain;
+        if (dmachunklen > LLDESC_MAX_NUM_PER_DESC) {
+            dmachunklen = LLDESC_MAX_NUM_PER_DESC;
         }
-        dmadesc[i].size = size;
-        dmadesc[i].length = size;
-        dmadesc[i].buf = (uint32_t)(uintptr_t)buf;
-        dmadesc[i].eof = 0;
-        dmadesc[i].sosf = 0;
-        dmadesc[i].owner = 1;
-        dmadesc[i].empty = &dmadesc[i + 1];
-        remain -= chunk;
-        buf += chunk;
-        i++;
+        if (is_rx) {
+            /* Receive needs DMA length rounded to next 32-bit boundary */
+            dmadesc[n].size = (dmachunklen + 3) & (~3);
+            dmadesc[n].length = (dmachunklen + 3) & (~3);
+        } else {
+            dmadesc[n].size = dmachunklen;
+            dmadesc[n].length = dmachunklen;
+        }
+        dmadesc[n].buf = data;
+        dmadesc[n].eof = 0;
+        dmadesc[n].sosf = 0;
+        dmadesc[n].owner = 1;
+        dmadesc[n].empty = &dmadesc[n + 1];
+        remain -= dmachunklen;
+        data += dmachunklen;
+        n++;
     }
-    dmadesc[i - 1].empty = 0;
-    dmadesc[i - 1].eof = 1;
+    dmadesc[n - 1].eof = 1;
+    dmadesc[n - 1].empty = NULL;
 }
 
 void spi_slave_rom_isr_handler(void *arg)

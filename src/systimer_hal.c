@@ -145,9 +145,9 @@ static inline uint32_t systimer_ll_get_counter_value_high(systimer_dev_t *dev, u
 static inline void systimer_ll_enable_alarm(systimer_dev_t *dev, uint32_t alarm_id, bool en)
 {
     if (en) {
-        dev->conf |= 1u << (24u - alarm_id);
+        dev->conf |= 1 << (24 - alarm_id);
     } else {
-        dev->conf &= ~(1u << (24u - alarm_id));
+        dev->conf &= ~(1 << (24 - alarm_id));
     }
 }
 

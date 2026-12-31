@@ -1741,9 +1741,9 @@
       "name": "systimer_hal_set_alarm_period",
       "obj_insns": 61,
       "rom_insns": 61,
-      "score": 0.7705,
+      "score": 1.0,
       "src": "src/systimer_hal.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x40009560": {
       "name": "systimer_hal_get_alarm_value",
@@ -3475,11 +3475,11 @@
     },
     "0x4000E598": {
       "name": "esp_flash_erase_region",
-      "obj_insns": 180,
+      "obj_insns": 181,
       "rom_insns": 181,
-      "score": 0.6094,
+      "score": 1.0,
       "src": "src/esp_flash.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000E74C": {
       "name": "esp_flash_get_chip_write_protect",
@@ -3525,25 +3525,25 @@
       "name": "esp_flash_read",
       "obj_insns": 101,
       "rom_insns": 101,
-      "score": 0.5644,
+      "score": 1.0,
       "src": "src/esp_flash.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000EA60": {
       "name": "esp_flash_write",
-      "obj_insns": 122,
+      "obj_insns": 121,
       "rom_insns": 121,
-      "score": 0.7572,
+      "score": 0.7934,
       "src": "src/esp_flash.c",
       "status": "diff"
     },
     "0x4000EB80": {
       "name": "esp_flash_write_encrypted",
-      "obj_insns": 90,
+      "obj_insns": 99,
       "rom_insns": 99,
-      "score": 0.6667,
+      "score": 1.0,
       "src": "src/esp_flash.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000ECA0": {
       "name": "esp_flash_read_encrypted",
@@ -4811,11 +4811,11 @@
     },
     "0x40011692": {
       "name": "lldesc_setup",
-      "obj_insns": 61,
+      "obj_insns": 63,
       "rom_insns": 63,
-      "score": 0.4516,
+      "score": 1.0,
       "src": "src/spi_slave_rom.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x40011752": {
       "name": "spi_slave_rom_intr_enable",
@@ -5826,7 +5826,7 @@
       "status": "match"
     }
   },
-  "matched": 681,
+  "matched": 686,
   "target": "esp32h2",
   "total": 730
 }

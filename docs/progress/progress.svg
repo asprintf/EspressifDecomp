@@ -8,10 +8,10 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">ESP32-H2 BootROM: 679/728 functions byte-matched (93.3%), 81.3% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">ESP32-H2 BootROM: 684/728 functions byte-matched (94.0%), 83.0% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">728/728 reconstructed, 7 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">679</tspan></text>
-<rect class="f2" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">written, untested <tspan class="m">49</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">684</tspan></text>
+<rect class="f2" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">written, untested <tspan class="m">44</tspan></text>
 <g><title>0x004000: 29 of 29 functions reconstructed</title>
 <rect class="f0 sep1" x="21.0" y="88.0" width="75.2" height="93.6"><title>40004C40 MD5Transform, 2312 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="21.0" y="181.6" width="75.2" height="56.5"><title>40005FFA tdefl_start_dynamic_block, 1396 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -46,11 +46,11 @@
 </g>
 <g><title>0x00E000: 83 of 83 functions reconstructed</title>
 <rect class="f2 sep1" x="21.0" y="253.1" width="35.0" height="61.8"><title>4000F850 spi_flash_mmap_pages, 710 bytes, written, untested</title></rect>
-<rect class="f2 sep1" x="21.0" y="314.9" width="35.0" height="38.0"><title>4000E598 esp_flash_erase_region, 436 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="21.0" y="314.9" width="35.0" height="38.0"><title>4000E598 esp_flash_erase_region, 436 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f2 sep1" x="21.0" y="352.9" width="35.0" height="25.1"><title>4000EA60 esp_flash_write, 288 bytes, written, untested</title></rect>
-<rect class="f2 sep1" x="21.0" y="377.9" width="35.0" height="25.1"><title>4000EB80 esp_flash_write_encrypted, 288 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="21.0" y="377.9" width="35.0" height="25.1"><title>4000EB80 esp_flash_write_encrypted, 288 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="56.0" y="253.1" width="31.0" height="26.1"><title>4000FDAE spi_flash_cache2phys, 266 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="87.0" y="253.1" width="28.0" height="26.1"><title>4000E970 esp_flash_read, 240 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="87.0" y="253.1" width="28.0" height="26.1"><title>4000E970 esp_flash_read, 240 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f2 sep1" x="115.0" y="253.1" width="25.2" height="26.1"><title>4000FEB8 spi_flash_phys2cache, 216 bytes, written, untested</title></rect>
 <rect class="f0 sep1" x="140.2" y="253.1" width="23.8" height="26.1"><title>4000FB16 spi_flash_mmap, 204 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="164.0" y="253.1" width="23.8" height="26.1"><title>4000FBE2 spi_flash_munmap, 204 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -398,7 +398,7 @@
 <rect class="f0 sep1" x="520.0" y="221.7" width="26.1" height="29.1"><title>40009BFC tlsf_check, 248 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="546.1" y="131.6" width="31.1" height="22.1"><title>40008E36 spi_flash_hal_common_command, 224 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f2 sep1" x="577.2" y="131.6" width="23.3" height="22.1"><title>400090F8 spi_flash_hal_setup_read_suspend, 168 bytes, written, untested</title></rect>
-<rect class="f2 sep1" x="600.5" y="131.6" width="21.9" height="22.1"><title>400094C2 systimer_hal_set_alarm_period, 158 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="600.5" y="131.6" width="21.9" height="22.1"><title>400094C2 systimer_hal_set_alarm_period, 158 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="622.4" y="131.6" width="20.5" height="22.1"><title>4000942E systimer_hal_set_alarm_target, 148 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="642.9" y="131.6" width="16.6" height="22.1"><title>400093A6 systimer_hal_get_counter_value, 120 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="546.1" y="153.7" width="17.9" height="19.8"><title>400095A2 systimer_hal_counter_value_advance, 116 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -502,7 +502,7 @@
 <rect class="f0 sep1" x="661.6" y="124.2" width="28.3" height="36.1"><title>40011544 ets_fatal_exception_handler, 334 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="661.6" y="160.3" width="28.3" height="28.3"><title>40010780 Cache_MSPI_MMU_Set, 262 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="661.6" y="188.5" width="28.3" height="21.8"><title>40010464 Cache_Config_ICache_Autoload, 202 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="661.6" y="210.4" width="28.3" height="20.7"><title>40011692 lldesc_setup, 192 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="661.6" y="210.4" width="28.3" height="20.7"><title>40011692 lldesc_setup, 192 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f2 sep1" x="661.6" y="231.1" width="28.3" height="19.6"><title>40010B3A spi_slave_rom_isr_handler, 182 bytes, written, untested</title></rect>
 <rect class="f0 sep1" x="689.9" y="124.2" width="20.8" height="19.7"><title>400119C0 spi_slave_rom_txdma_load, 134 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="710.7" y="124.2" width="20.1" height="19.7"><title>40010886 Cache_Travel_Tag_Memory, 130 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -781,8 +781,8 @@
 <text class="m" font-size="11" x="20" y="542">4000BC44</text><text font-size="11" x="86" y="542">UartSecureDwnLdProc</text><rect class="f1" x="250" y="533" width="168.9" height="9" rx="2"/><text font-size="11" x="424.9" y="542">542, 80.8%</text>
 <text class="m" font-size="11" x="20" y="559">4000CF3A</text><text font-size="11" x="86" y="559">SPI_Common_Command</text><rect class="f1" x="250" y="550" width="155.2" height="9" rx="2"/><text font-size="11" x="411.2" y="559">498, 48.8%</text>
 <text class="m" font-size="11" x="20" y="576">40010E92</text><text font-size="11" x="86" y="576">spi_slave_download</text><rect class="f1" x="250" y="567" width="155.2" height="9" rx="2"/><text font-size="11" x="411.2" y="576">498, 60.1%</text>
-<text class="m" font-size="11" x="20" y="593">4000E598</text><text font-size="11" x="86" y="593">esp_flash_erase_region</text><rect class="f1" x="250" y="584" width="135.8" height="9" rx="2"/><text font-size="11" x="391.8" y="593">436, 60.9%</text>
-<text class="m" font-size="11" x="20" y="610">40008CA0</text><text font-size="11" x="86" y="610">spi_flash_hal_configure_ho</text><rect class="f1" x="250" y="601" width="126.5" height="9" rx="2"/><text font-size="11" x="382.5" y="610">406, 99.4%</text>
-<text class="m" font-size="11" x="20" y="627">4000DE4E</text><text font-size="11" x="86" y="627">esp_rom_spiflash_write_enc</text><rect class="f1" x="250" y="618" width="125.9" height="9" rx="2"/><text font-size="11" x="381.9" y="627">404, 66.9%</text>
-<text class="m" font-size="11" x="20" y="644">40009718</text><text font-size="11" x="86" y="644">wdt_hal_init</text><rect class="f1" x="250" y="635" width="120.9" height="9" rx="2"/><text font-size="11" x="376.9" y="644">388, 85.4%</text>
+<text class="m" font-size="11" x="20" y="593">40008CA0</text><text font-size="11" x="86" y="593">spi_flash_hal_configure_ho</text><rect class="f1" x="250" y="584" width="126.5" height="9" rx="2"/><text font-size="11" x="382.5" y="593">406, 99.4%</text>
+<text class="m" font-size="11" x="20" y="610">4000DE4E</text><text font-size="11" x="86" y="610">esp_rom_spiflash_write_enc</text><rect class="f1" x="250" y="601" width="125.9" height="9" rx="2"/><text font-size="11" x="381.9" y="610">404, 66.9%</text>
+<text class="m" font-size="11" x="20" y="627">40009718</text><text font-size="11" x="86" y="627">wdt_hal_init</text><rect class="f1" x="250" y="618" width="120.9" height="9" rx="2"/><text font-size="11" x="376.9" y="627">388, 85.4%</text>
+<text class="m" font-size="11" x="20" y="644">4000BA6C</text><text font-size="11" x="86" y="644">recv_packet</text><rect class="f1" x="250" y="635" width="114.7" height="9" rx="2"/><text font-size="11" x="370.7" y="644">368, 37.7%</text>
 </svg>

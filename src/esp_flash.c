@@ -1,14 +1,18 @@
 /*
+ * SPDX-FileCopyrightText: 2015-2025 Espressif Systems (Shanghai) CO LTD
  * SPDX-FileCopyrightText: 2026 EspressifDecomp contributors
  *
  * SPDX-License-Identifier: Apache-2.0
  */
 /* CFLAGS: -Os -msave-restore */
+/* The read, write and erase functions are adapted from ESP-IDF (components/spi_flash/esp_flash_api.c) */
 
 #include <stdbool.h>
 #include <stdint.h>
 #include <string.h>
 #include "rom_ext.h"
+
+#define MIN(a, b)                   (((a) < (b)) ? (a) : (b))
 
 #define ESP_OK                      0
 #define ESP_ERR_NO_MEM              0x101
@@ -170,6 +174,14 @@ int esp_flash_erase_chip(esp_flash_t *chip)
     return esp_flash_api_funcs->end(chip, err);
 }
 
+/* Whether two flash regions have any byte in common */
+static inline bool regions_overlap(uint32_t a_start, uint32_t a_len, uint32_t b_start, uint32_t b_len)
+{
+    uint32_t a_end = a_start + a_len;
+    uint32_t b_end = b_start + b_len;
+    return (b_start < a_end && a_start < b_end);
+}
+
 int esp_flash_erase_region(esp_flash_t *chip, uint32_t start, uint32_t len)
 {
     int err = esp_flash_api_funcs->check_chip_pointer(&chip);
@@ -199,6 +211,7 @@ int esp_flash_erase_region(esp_flash_t *chip, uint32_t start, uint32_t len)
         return ESP_ERR_INVALID_ARG;
     }
 
+    err = ESP_OK;
     if (chip->chip_drv->get_protected_regions != NULL && chip->chip_drv->num_protectable_regions > 0u) {
         err = esp_flash_api_funcs->start(chip);
         if (err != ESP_OK) {
@@ -206,21 +219,20 @@ int esp_flash_erase_region(esp_flash_t *chip, uint32_t start, uint32_t len)
         }
         uint64_t protected_mask = 0u;
         err = chip->chip_drv->get_protected_regions(chip, &protected_mask);
-        if (protected_mask != 0u && err == ESP_OK) {
+        if (err == ESP_OK && protected_mask != 0u) {
             for (int i = 0; i < chip->chip_drv->num_protectable_regions && err == ESP_OK; i++) {
                 const esp_flash_region_t *region =
                     &((const esp_flash_region_t *)chip->chip_drv->protectable_regions)[i];
                 if ((protected_mask & (1ULL << i)) != 0u &&
-                    region->offset < start + len && start < region->offset + region->size) {
+                    regions_overlap(start, len, region->offset, region->size)) {
                     err = ESP_ERR_FLASH_PROTECTED;
                 }
             }
         }
-        /* Don't hold the bus over the whole erase, which may take very long. */
         err = esp_flash_api_funcs->end(chip, err);
-        if (err != ESP_OK) {
-            return err;
-        }
+    }
+    if (err != ESP_OK) {
+        return err;
     }
 
     uint32_t erase_addr = start;
@@ -413,44 +425,46 @@ int esp_flash_read(esp_flash_t *chip, void *buffer, uint32_t address, uint32_t l
     if (buffer == NULL || address > chip->size || address + length > chip->size) {
         return ESP_ERR_INVALID_ARG;
     }
-    if (length == 0u) {
+    if (length == 0) {
         return ESP_OK;
     }
-    uint32_t max_buf = (length > 0x4000u) ? 0x4000u : length;
-    void *temp_buf = NULL;
-    uint32_t temp_size = max_buf;
-    if (!chip->host->driver->supports_direct_read(chip->host, buffer)) {
-        temp_size = 0u;
-        temp_buf = chip->os_func->get_temp_buffer(chip->os_func_data, max_buf, &temp_size);
-        if (temp_buf == NULL) {
+
+    bool direct_read = chip->host->driver->supports_direct_read(chip->host, buffer);
+    uint8_t *temp_buffer = NULL;
+    size_t read_chunk_size = MIN(0x4000, length);
+
+    if (!direct_read) {
+        uint32_t actual_len = 0;
+        temp_buffer = chip->os_func->get_temp_buffer(chip->os_func_data, read_chunk_size, &actual_len);
+        read_chunk_size = actual_len;
+        if (temp_buffer == NULL) {
             return ESP_ERR_NO_MEM;
         }
     }
-    uint8_t *dst = (uint8_t *)buffer;
-    while (length != 0u) {
+    do {
         err = esp_flash_api_funcs->start(chip);
         if (err != ESP_OK) {
             break;
         }
-        void *read_buf = (temp_buf != NULL) ? temp_buf : dst;
-        uint32_t chunk = (length > temp_size) ? temp_size : length;
-        err = chip->chip_drv->read(chip, read_buf, address, chunk);
+        uint8_t *buffer_to_read = temp_buffer ? temp_buffer : buffer;
+        size_t length_to_read = MIN(read_chunk_size, length);
+        if (err == ESP_OK) {
+            err = chip->chip_drv->read(chip, buffer_to_read, address, length_to_read);
+        }
         if (err != ESP_OK) {
             esp_flash_api_funcs->end(chip, err);
             break;
         }
-        err = esp_flash_api_funcs->end(chip, 0);
-        if (temp_buf != NULL) {
-            memcpy(dst, temp_buf, chunk);
+        err = esp_flash_api_funcs->end(chip, err);
+        if (temp_buffer) {
+            memcpy(buffer, temp_buffer, length_to_read);
         }
-        address += chunk;
-        length -= chunk;
-        dst += chunk;
-        if (err != ESP_OK) {
-            break;
-        }
-    }
-    chip->os_func->release_temp_buffer(chip->os_func_data, temp_buf);
+        address += length_to_read;
+        length -= length_to_read;
+        buffer = (void *)((intptr_t)buffer + length_to_read);
+    } while (err == ESP_OK && length > 0);
+
+    chip->os_func->release_temp_buffer(chip->os_func_data, temp_buffer);
     return err;
 }
 
@@ -470,32 +484,30 @@ int esp_flash_write(esp_flash_t *chip, const void *buffer, uint32_t address, uin
     if (buffer == NULL || address > chip->size || address + length > chip->size) {
         return ESP_ERR_INVALID_ARG;
     }
-    if (length == 0u) {
+    if (length == 0) {
         return ESP_OK;
     }
-    uint32_t total_len = length;
-    uint32_t start_addr = address;
-    const uint8_t *src = (const uint8_t *)buffer;
-    bool direct = chip->host->driver->supports_direct_write(chip->host, buffer);
-    uint8_t stack_buf[32];
 
-    while (length != 0u) {
-        uint32_t chunk = length;
+    bool direct_write = chip->host->driver->supports_direct_write(chip->host, buffer);
+    bool bus_acquired = false;
+    err = ESP_OK;
+    uint32_t write_addr = address;
+    uint32_t len_remain = length;
+    while (1) {
+        uint32_t write_len;
         const void *write_buf;
-        if (direct) {
-            if (chunk > 0x2000u) {
-                chunk = 0x2000u;
-            }
-            write_buf = src;
+        uint32_t temp_buf[8];
+        if (direct_write) {
+            write_len = MIN(len_remain, 0x2000);
+            write_buf = buffer;
         } else {
-            if (chunk > sizeof(stack_buf)) {
-                chunk = sizeof(stack_buf);
-            }
-            memcpy(stack_buf, src, chunk);
-            write_buf = stack_buf;
+            write_len = MIN(len_remain, sizeof(temp_buf));
+            memcpy(temp_buf, buffer, write_len);
+            write_buf = temp_buf;
         }
+
         if (chip->chip_drv->yield != NULL) {
-            err = chip->chip_drv->yield(chip, 0u);
+            err = chip->chip_drv->yield(chip, 0);
             if (err != ESP_OK) {
                 break;
             }
@@ -504,78 +516,85 @@ int esp_flash_write(esp_flash_t *chip, const void *buffer, uint32_t address, uin
         if (err != ESP_OK) {
             break;
         }
-        err = chip->chip_drv->write(chip, write_buf, address, chunk);
-        if (err != ESP_OK) {
-            esp_flash_api_funcs->end(chip, err);
+        err = chip->chip_drv->write(chip, write_buf, write_addr, write_len);
+        len_remain -= write_len;
+        if (err != ESP_OK || len_remain == 0) {
+            bus_acquired = true;
             break;
         }
-        length -= chunk;
-        if (length != 0u) {
-            err = esp_flash_api_funcs->end(chip, 0);
-            if (err != ESP_OK) {
-                break;
-            }
-            address += chunk;
-            src += chunk;
+
+        err = esp_flash_api_funcs->end(chip, err);
+        if (err != ESP_OK) {
+            break;
         }
+
+        write_addr += write_len;
+        buffer = (void *)((intptr_t)buffer + write_len);
     }
+
     if (chip->host->driver->flush_cache != NULL) {
-        int ferr = chip->host->driver->flush_cache(chip->host, start_addr, total_len);
+        int flush_cache_err = chip->host->driver->flush_cache(chip->host, address, length);
         if (err == ESP_OK) {
-            err = ferr;
+            err = flush_cache_err;
         }
     }
-    return esp_flash_api_funcs->end(chip, err);
+    if (bus_acquired) {
+        err = esp_flash_api_funcs->end(chip, err);
+    }
+    return err;
 }
 
 int esp_flash_write_encrypted(esp_flash_t *chip, uint32_t address, const void *buffer, uint32_t length)
 {
-    if (length == 0u) {
+    if (length == 0) {
         return ESP_OK;
     }
     int err = esp_flash_api_funcs->check_chip_pointer(&chip);
-    if (esp_flash_default_chip != chip) {
+    if (chip != esp_flash_default_chip) {
         return ESP_ERR_NOT_SUPPORTED;
     }
     if (err != ESP_OK) {
         return err;
     }
-    if (buffer == NULL || address + length > chip->size || (address & 15u) != 0u) {
+    if (buffer == NULL || address + length > chip->size) {
         return ESP_ERR_INVALID_ARG;
     }
-    if ((length & 15u) != 0u) {
+    if ((address % 16) != 0) {
+        return ESP_ERR_INVALID_ARG;
+    }
+    if ((length % 16) != 0) {
         return ESP_ERR_INVALID_SIZE;
     }
-    const uint8_t *src = (const uint8_t *)buffer;
-    uint32_t written = 0u;
-    while (written < length) {
-        uint8_t buf[64];
-        uint32_t cur_addr = address + written;
-        uint32_t rem = length - written;
-        uint32_t chunk;
-        if ((cur_addr & 63u) == 0u && rem >= 64u) {
-            chunk = 64u;
-        } else if ((cur_addr & 31u) == 0u && rem >= 32u) {
-            chunk = 32u;
+
+    const uint8_t *ssrc = (const uint8_t *)buffer;
+    uint32_t row_size;
+    for (size_t i = 0; i < length; i += row_size) {
+        uint32_t row_addr = address + i;
+        uint8_t encrypt_buf[64] __attribute__((aligned(4)));
+        if ((row_addr % 64) == 0 && (length - i) >= 64) {
+            row_size = 64;
+            memcpy(encrypt_buf, ssrc + i, row_size);
+        } else if ((row_addr % 32) == 0 && (length - i) >= 32) {
+            row_size = 32;
+            memcpy(encrypt_buf, ssrc + i, row_size);
         } else {
-            chunk = 16u;
+            row_size = 16;
+            memcpy(encrypt_buf, ssrc + i, row_size);
         }
-        memcpy(buf, src + written, chunk);
         err = esp_flash_api_funcs->start(chip);
         if (err != ESP_OK) {
             break;
         }
-        err = chip->chip_drv->write_encrypted(chip, buf, cur_addr, chunk);
+        err = chip->chip_drv->write_encrypted(chip, encrypt_buf, row_addr, row_size);
         if (err != ESP_OK) {
             __assert_func("spi_flash_api.c", 717, "esp_flash_write_encrypted", "bus_acquired");
         }
-        err = esp_flash_api_funcs->end(chip, 0);
+        err = esp_flash_api_funcs->end(chip, ESP_OK);
         if (err != ESP_OK) {
             break;
         }
-        written += chunk;
     }
-    return esp_flash_api_funcs->check_yield(chip, (uint32_t)err, 0u, address, length);
+    return esp_flash_api_funcs->check_yield(chip, (uint32_t)err, 0, address, length);
 }
 
 int esp_flash_read_encrypted(esp_flash_t *chip, uint32_t address, void *out_buffer, uint32_t length)

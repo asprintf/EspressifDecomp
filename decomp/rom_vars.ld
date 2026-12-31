@@ -21,3 +21,8 @@ _data_table_end = 0x4001a318;
 _bss_table_start = 0x4001a318;
 _bss_table_end = 0x4001a418;
 __stack = 0x4084f380;
+
+/* Read by the download mode */
+_rom_eco_version = 0x40000014;
+_bss_start_shared_bufs = 0x4083ba78;
+g_uart_dwnld_buf = 0x40847a78;

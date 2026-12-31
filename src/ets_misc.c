@@ -186,13 +186,16 @@ __attribute__((noinline)) void ets_clk_assist_debug_clock_enable(void)
 
 int ets_uart_download(uint32_t *entry)
 {
+    ETS_STATUS status;
+
     if (ets_efuse_download_modes_disabled()) {
-        return 1;
+        status = ETS_FAILED;
+    } else if (!ets_efuse_security_download_modes_enabled()) {
+        status = UartDwnLdProc(g_uart_dwnld_buf, 0x2000u, entry);
+    } else {
+        status = UartSecureDwnLdProc(g_uart_dwnld_buf, 0x2000u);
     }
-    if (!ets_efuse_security_download_modes_enabled()) {
-        return UartDwnLdProc((void *)G_UART_DWNLD_BUF_ADDR, 0x2000u, entry) != 0;
-    }
-    return UartSecureDwnLdProc((void *)G_UART_DWNLD_BUF_ADDR, 0x2000u) != 0;
+    return status != ETS_OK;
 }
 
 void esp_rom_newlib_init_common_mutexes(void **lock_common, void **lock_common_recursive)

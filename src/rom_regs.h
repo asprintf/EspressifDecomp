@@ -225,7 +225,6 @@ extern "C" {
 #define EFUSE_PGM_DATA0_REG          0x600B0800u
 #define EFUSE_PGM_CHECK_VALUE0_REG   0x600B0820u
 #define EFUSE_RD_WR_DIS_REG          0x600B082Cu
-#define ROM_ECO_VERSION_ADDR         0x40000014u /* _rom_eco_version */
 #define EFUSE_RD_REPEAT_DATA0_REG    0x600B0830u
 #define EFUSE_RD_REPEAT_DATA1_REG    0x600B0834u
 #define EFUSE_RD_REPEAT_DATA2_REG    0x600B0838u
@@ -400,7 +399,6 @@ extern volatile efuse_dev_t EFUSE;
 #define INTERRUPT_UART0_REG   0x60010084u
 
 // Registers and ROM RAM globals named after ESP-IDF soc/esp32h2 headers
-#define G_UART_DWNLD_BUF_ADDR                        0x40847A78u
 #define G_UART_DWNLD_STATE_ADDR                      0x4084FF14u
 #define G_SPI_FLASH_HAL_MAX_READ_LEN_ADDR            0x4084FF70u
 #define SPI0_MEM_CTRL_REG                            0x60002008u
@@ -532,7 +530,6 @@ extern volatile efuse_dev_t EFUSE;
 #define PCR_RST_EN                                   (1u << 1)
 #define PCR_READY                                    (1u << 2)
 #define INTMTX_CORE0_SPI_INTR_2_MAP_REG              0x600100ECu
-#define G_UART_FLASH_CTX_ADDR                        0x4083BA78u /* _bss_start_shared_bufs */
 #define G_SPI_SLAVE_DWNLD_BUF_ADDR                   0x4084B378u /* in _bss_start_shared_bufs */
 
 /* Debug assist and RISC-V trigger module */

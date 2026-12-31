@@ -12,6 +12,20 @@
 #include <stdint.h>
 #include "spiflash.h"
 
+typedef enum {
+    ESP_ROM_SPIFLASH_RESULT_OK,
+    ESP_ROM_SPIFLASH_RESULT_ERR,
+    ESP_ROM_SPIFLASH_RESULT_TIMEOUT
+} esp_rom_spiflash_result_t;
+
+typedef enum {
+    ETS_OK = 0,
+    ETS_FAILED = 1,
+    ETS_PENDING = 2,
+    ETS_BUSY = 3,
+    ETS_CANCEL = 4,
+} ETS_STATUS;
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -39,29 +53,29 @@ void uart_serial_rx_isr_handler(void *arg);
 // eFuse / SPI flash / Cache helpers not yet reconstructed
 uint32_t ets_efuse_usb_print_is_disabled(void);
 uint32_t ets_efuse_key_block_unused(uint32_t key_block);
-int Wait_SPI_Idle(void *flashchip);
-int _SPI_write_enable(void *flashchip);
-int esp_rom_spiflash_write_status(void *flashchip, uint32_t status);
-int esp_rom_spiflash_read_user_cmd(uint32_t *status, uint8_t cmd);
-int _esp_rom_spiflash_unlock(void);
-int _esp_rom_spiflash_erase_block(uint32_t block_num);
-int _esp_rom_spiflash_erase_sector(uint32_t sector_num);
-int _esp_rom_spiflash_write(uint32_t dest_addr, const uint32_t *src, int32_t len);
-int _esp_rom_spiflash_read(uint32_t src_addr, uint32_t *dest, int32_t len);
-int esp_rom_spiflash_write_encrypted(uint32_t flash_addr, const uint32_t *data, uint32_t len);
-int esp_rom_spiflash_write(uint32_t dest_addr, const uint32_t *src, int32_t len);
-int esp_rom_spiflash_write_encrypted_dest(uint32_t dest, uint32_t flash_addr, const uint32_t *data,
+esp_rom_spiflash_result_t Wait_SPI_Idle(void *flashchip);
+esp_rom_spiflash_result_t _SPI_write_enable(void *flashchip);
+esp_rom_spiflash_result_t esp_rom_spiflash_write_status(void *flashchip, uint32_t status);
+esp_rom_spiflash_result_t esp_rom_spiflash_read_user_cmd(uint32_t *status, uint8_t cmd);
+esp_rom_spiflash_result_t _esp_rom_spiflash_unlock(void);
+esp_rom_spiflash_result_t _esp_rom_spiflash_erase_block(uint32_t block_num);
+esp_rom_spiflash_result_t _esp_rom_spiflash_erase_sector(uint32_t sector_num);
+esp_rom_spiflash_result_t _esp_rom_spiflash_write(uint32_t dest_addr, const uint32_t *src, int32_t len);
+esp_rom_spiflash_result_t _esp_rom_spiflash_read(uint32_t src_addr, uint32_t *dest, int32_t len);
+esp_rom_spiflash_result_t esp_rom_spiflash_write_encrypted(uint32_t flash_addr, const uint32_t *data, uint32_t len);
+esp_rom_spiflash_result_t esp_rom_spiflash_write(uint32_t dest_addr, const uint32_t *src, int32_t len);
+esp_rom_spiflash_result_t esp_rom_spiflash_write_encrypted_dest(uint32_t dest, uint32_t flash_addr, const uint32_t *data,
                                           uint32_t len, uint32_t use_user_cmd);
 uint32_t MMU_Get_Page_Mode(void);
 uint32_t Cache_Suspend_ICache(void);
 void Cache_Enable_ICache(uint32_t autoload);
 void SelectSpiFunction(int spi_num);
 void SPI_init(uint32_t mode, uint32_t freqdiv);
-int esp_rom_spiflash_config_readmode(uint32_t mode, int disable_qmode);
+esp_rom_spiflash_result_t esp_rom_spiflash_config_readmode(uint32_t mode, int disable_qmode);
 void SPI_WakeUp(void);
-int esp_rom_spiflash_read_statushigh(void *flashchip, uint32_t *status);
-int esp_rom_spiflash_write_status(void *flashchip, uint32_t status_value);
-int _SPIEraseArea(uint32_t start_addr, uint32_t area_len);
+esp_rom_spiflash_result_t esp_rom_spiflash_read_statushigh(void *flashchip, uint32_t *status);
+esp_rom_spiflash_result_t esp_rom_spiflash_write_status(void *flashchip, uint32_t status_value);
+esp_rom_spiflash_result_t _SPIEraseArea(uint32_t start_addr, uint32_t area_len);
 int spi_flash_common_read_qe_sr(void *host, uint8_t cmd, uint32_t *out_status);
 int spi_flash_common_write_qe_sr(void *host, uint8_t cmd, uint32_t bits, uint32_t status);
 int spi_flash_common_set_io_mode(void *chip, void *wrsr_fn, void *rdsr_fn, uint32_t qe_bit);
@@ -69,20 +83,20 @@ int spi_flash_common_write_status_16b_wrsr(void *chip, uint32_t status);
 int spi_flash_common_read_status_16b_rdsr_rdsr2(void *chip, uint32_t *out_status);
 int spi_flash_common_write_status_8b_wrsr2(void *chip, uint32_t status);
 int spi_flash_common_read_status_8b_rdsr2(void *chip, uint32_t *out_status);
-int SPI_Common_Command(void *cmd);
-int UartDwnLdProc(void *buf, uint32_t len, uint32_t *entry);
-int UartSecureDwnLdProc(void *buf, uint32_t len);
+esp_rom_spiflash_result_t SPI_Common_Command(void *cmd);
+ETS_STATUS UartDwnLdProc(void *buf, uint32_t len, uint32_t *entry);
+ETS_STATUS UartSecureDwnLdProc(void *buf, uint32_t len);
 void uart_serial_param_attach(void *rx_buffer);
 int uart_serial_tx_one_char(uint32_t uart_no, uint8_t ch);
 void uart_serial_rx_intr_disable(uint32_t uart_no);
 void uart_serial_rx_intr_enable(uint32_t uart_no);
 void send_packet(const uint8_t *p, int len);
 int read_id_core(void *chip, uint32_t *out_id, int is_chip_id);
-int spi_flash_read_encrypted(uint32_t addr, void *out_buf, uint32_t len);
+esp_rom_spiflash_result_t spi_flash_read_encrypted(uint32_t addr, void *out_buf, uint32_t len);
 uint32_t spi_flash_phys2cache(uint32_t phys_offs, uint32_t memory);
 int spi_flash_mmap(uint32_t src_addr, uint32_t size, uint32_t memory, const void **out_ptr, uint32_t *out_handle);
 void spi_flash_munmap(uint32_t handle);
-int esp_rom_spiflash_read_status(void *flashchip, uint32_t *status);
+esp_rom_spiflash_result_t esp_rom_spiflash_read_status(void *flashchip, uint32_t *status);
 void ets_aes_enable(void);
 uint32_t MMU_Get_Page_Mode(void);
 int Cache_Invalidate_Addr(uint32_t addr, uint32_t size);
@@ -103,8 +117,8 @@ void ets_aes_enable(void);
 void ets_aes_disable(void);
 
 // SPI flash functions defined in src/spiflash.c
-int SPI_write_enable(void *flashchip);
-int SPI_chip_erase(void *flashchip);
+esp_rom_spiflash_result_t SPI_write_enable(void *flashchip);
+esp_rom_spiflash_result_t SPI_chip_erase(void *flashchip);
 
 // Misc ROM helpers not yet reconstructed
 int hmac_start(uint32_t key_purpose, uint32_t key_block);
@@ -131,9 +145,9 @@ void Cache_UnMask_Dram0(void);
 int Cache_MSPI_MMU_Set(uint32_t sensitive, uint32_t ext_ram, uint32_t vaddr, uint32_t paddr, uint32_t psize, uint32_t num, uint32_t fixed);
 uint32_t MMU_Get_Page_Mode(void);
 bool ets_efuse_cache_encryption_enabled(void);
-int SPILock(void *flashchip);
-int esp_rom_spiflash_read(uint32_t src_addr, uint32_t *dest, int32_t len);
-int esp_rom_spiflash_config_param(uint32_t device_id, uint32_t chip_size, uint32_t block_size, uint32_t sector_size,
+esp_rom_spiflash_result_t SPILock(void *flashchip);
+esp_rom_spiflash_result_t esp_rom_spiflash_read(uint32_t src_addr, uint32_t *dest, int32_t len);
+esp_rom_spiflash_result_t esp_rom_spiflash_config_param(uint32_t device_id, uint32_t chip_size, uint32_t block_size, uint32_t sector_size,
                                   uint32_t page_size, uint32_t status_mask);
 void lldesc_setup(void *desc, uint32_t len, void *buf, int is_rx);
 void ets_write_char(char c);
@@ -158,16 +172,16 @@ bool ets_efuse_secure_boot_enabled(void);
 bool ets_efuse_secure_boot_aggressive_revoke_enabled(void);
 uint32_t ets_efuse_get_key_purpose(uint32_t block);
 void ets_waiti0(void);
-int SPIEraseArea(uint32_t start_addr, uint32_t area_len);
+esp_rom_spiflash_result_t SPIEraseArea(uint32_t start_addr, uint32_t area_len);
 void spi_common_set_dummy_output(uint32_t mode);
 void esp_rom_spiflash_select_qio_pins(uint8_t wp_gpio_num, uint32_t spiconfig);
-int esp_rom_spiflash_config_clk(uint8_t freqdiv, uint8_t spi);
+esp_rom_spiflash_result_t esp_rom_spiflash_config_clk(uint8_t freqdiv, uint8_t spi);
 void SetSpiDrvs(uint32_t wp_pin, uint32_t pin_cfg, const uint8_t *drv_cfg);
 void spi_common_set_flash_cs_timing(void);
 void spi_dummy_len_fix(uint8_t spi_num, uint32_t freqdiv);
-int esp_rom_spiflash_unlock(void);
-int esp_rom_spiflash_erase_sector(uint32_t sector_num);
-int esp_rom_spiflash_erase_block(uint32_t block_num);
+esp_rom_spiflash_result_t esp_rom_spiflash_unlock(void);
+esp_rom_spiflash_result_t esp_rom_spiflash_erase_sector(uint32_t sector_num);
+esp_rom_spiflash_result_t esp_rom_spiflash_erase_block(uint32_t block_num);
 void esp_rom_spi_flash_auto_sus_res(uint32_t enable);
 uint32_t spi_flash_get_chip_size(void);
 void ets_sha_enable(void);
@@ -203,9 +217,9 @@ int main(void);
 uint32_t ets_efuse_get_flash_delay_us(void);
 bool ets_efuse_force_send_resume(void);
 void esp_rom_spi_flash_send_resume(void);
-int esp_rom_spiflash_write_disable(void);
+esp_rom_spiflash_result_t esp_rom_spiflash_write_disable(void);
 void esp_rom_spi_flash_update_id(void);
-int SPIMasterReadModeCnfig(uint32_t mode);
+esp_rom_spiflash_result_t SPIMasterReadModeCnfig(uint32_t mode);
 uint32_t ets_get_secure_boot_version(void);
 void print_hash(const char *label, const uint8_t *hash);
 int ets_common_command(const uint32_t *cmd);
@@ -238,6 +252,6 @@ int spi_flash_mmap_pages(const int *pages, uint32_t page_count, uint32_t memory,
                          const void **out_ptr, uint32_t *out_handle);
 void ets_delay_us(uint32_t us);
 void gpio_pad_set_drv(uint32_t gpio_num, uint32_t drv);
-int SPI_page_program(rom_spiflash_chip_t *flashchip, uint32_t addr, const uint32_t *src, int32_t len);
+esp_rom_spiflash_result_t SPI_page_program(rom_spiflash_chip_t *flashchip, uint32_t addr, const uint32_t *src, int32_t len);
 
 #endif

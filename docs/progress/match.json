@@ -411,11 +411,11 @@
     },
     "0x400023C4": {
       "name": "ets_uart_download",
-      "obj_insns": 20,
+      "obj_insns": 19,
       "rom_insns": 19,
-      "score": 0.7179,
+      "score": 1.0,
       "src": "src/ets_misc.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x400023FE": {
       "name": "check_condCOUNTER.6024",
@@ -2587,9 +2587,9 @@
     },
     "0x4000BA6C": {
       "name": "recv_packet",
-      "obj_insns": 110,
+      "obj_insns": 109,
       "rom_insns": 113,
-      "score": 0.3767,
+      "score": 0.4144,
       "src": "src/uart_dwnld.c",
       "status": "diff"
     },
@@ -2619,9 +2619,9 @@
     },
     "0x4000BC44": {
       "name": "UartSecureDwnLdProc",
-      "obj_insns": 188,
+      "obj_insns": 186,
       "rom_insns": 188,
-      "score": 0.8085,
+      "score": 0.9519,
       "src": "src/uart_dwnld.c",
       "status": "diff"
     },
@@ -2635,27 +2635,27 @@
     },
     "0x4000BE84": {
       "name": "UartConnCheck",
-      "obj_insns": 73,
+      "obj_insns": 74,
       "rom_insns": 74,
-      "score": 0.7075,
+      "score": 0.9865,
       "src": "src/uart_dwnld.c",
       "status": "diff"
     },
     "0x4000BF58": {
       "name": "FlashDwnLdStartMsgProc",
-      "obj_insns": 39,
+      "obj_insns": 40,
       "rom_insns": 40,
-      "score": 0.6076,
+      "score": 1.0,
       "src": "src/uart_dwnld.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000BFC8": {
       "name": "FilePacketSendReqMsgProc",
-      "obj_insns": 77,
+      "obj_insns": 73,
       "rom_insns": 73,
-      "score": 0.6,
+      "score": 1.0,
       "src": "src/uart_dwnld.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000C092": {
       "name": "FlashDwnLdStopReqMsgProc",
@@ -2685,9 +2685,9 @@
       "name": "MemPacketSendReqMsgProc",
       "obj_insns": 48,
       "rom_insns": 48,
-      "score": 0.9792,
+      "score": 1.0,
       "src": "src/uart_dwnld.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000C1B0": {
       "name": "MemDwnLdStopReqMsgProc",
@@ -2755,9 +2755,9 @@
     },
     "0x4000C362": {
       "name": "FilePacketSendDeflatedReqMsgProc",
-      "obj_insns": 98,
+      "obj_insns": 97,
       "rom_insns": 97,
-      "score": 0.6974,
+      "score": 0.9794,
       "src": "src/uart_dwnld.c",
       "status": "diff"
     },
@@ -2779,17 +2779,17 @@
     },
     "0x4000C55C": {
       "name": "GetSecurityInfoProc",
-      "obj_insns": 94,
+      "obj_insns": 93,
       "rom_insns": 93,
-      "score": 0.4813,
+      "score": 1.0,
       "src": "src/uart_dwnld.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000C660": {
       "name": "UartDwnLdProc",
-      "obj_insns": 256,
+      "obj_insns": 255,
       "rom_insns": 257,
-      "score": 0.6433,
+      "score": 0.9805,
       "src": "src/uart_dwnld.c",
       "status": "diff"
     },
@@ -2939,9 +2939,9 @@
     },
     "0x4000CF3A": {
       "name": "SPI_Common_Command",
-      "obj_insns": 156,
+      "obj_insns": 158,
       "rom_insns": 164,
-      "score": 0.4875,
+      "score": 0.5093,
       "src": "src/spiflash.c",
       "status": "diff"
     },
@@ -2963,11 +2963,11 @@
     },
     "0x4000D18E": {
       "name": "SPI_page_program",
-      "obj_insns": 101,
+      "obj_insns": 103,
       "rom_insns": 103,
-      "score": 0.6863,
+      "score": 1.0,
       "src": "src/spiflash.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000D2AC": {
       "name": "esp_rom_spiflash_wait_idle",
@@ -5826,7 +5826,7 @@
       "status": "match"
     }
   },
-  "matched": 692,
+  "matched": 698,
   "target": "esp32h2",
   "total": 730
 }

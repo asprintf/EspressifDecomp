@@ -16,7 +16,8 @@ extern "C" {
 #endif
 
 typedef struct {
-    uint16_t cmd;
+    uint8_t direction;
+    uint8_t command;
     uint16_t size;
     uint32_t value;
     uint32_t p0;
@@ -86,24 +87,24 @@ typedef struct {
     tinfl_decompressor inflator;
 } flash_dwnld_ctx_t;
 
-int MemDwnLdStopReqMsgProc(const uart_dwnld_pkt_t *pkt, uint32_t *err, uart_dwnld_ctx_t *ctx, uint32_t *entry);
-int FlashDwnLdParamCfgMsgProc(const uart_dwnld_pkt_t *pkt, uint32_t *err);
-int UartSpiReadProc(const uart_dwnld_pkt_t *pkt, uint32_t *err, void *out_buf);
-int FlashDwnLdStopDeflatedReqMsgProc(const uart_dwnld_pkt_t *pkt, uint32_t *err, uart_dwnld_ctx_t *ctx);
-int MemDwnLdStartMsgProc(const uart_dwnld_pkt_t *pkt, uint32_t *err, uart_dwnld_ctx_t *ctx);
-int FlashDwnLdStopReqMsgProc(const uart_dwnld_pkt_t *pkt, uint32_t *err, uart_dwnld_ctx_t *ctx);
-int GetSecurityInfoProc(const void *pkt, uint32_t *err, void *out_buf);
-int FlashDwnLdStartMsgProc(const uart_dwnld_pkt_t *pkt, uint32_t *err, flash_dwnld_ctx_t *ctx);
-int FlashDwnLdDeflatedStartMsgProc(const uart_dwnld_pkt_t *pkt, uint32_t *err, flash_dwnld_ctx_t *ctx);
-int MemPacketSendReqMsgProc(const uart_dwnld_pkt_t *pkt, uint32_t *err, uart_dwnld_ctx_t *ctx);
-int FilePacketSendReqMsgProc(const uart_dwnld_pkt_t *pkt, uint32_t *err, flash_dwnld_ctx_t *ctx);
-int FilePacketSendDeflatedReqMsgProc(uart_dwnld_pkt_t *pkt, uint32_t *err, flash_dwnld_ctx_t *ctx);
-int VerifyFlashMd5Proc(const uart_dwnld_pkt_t *pkt, uint32_t *err, uint8_t *out_hex);
-int UartRegReadProc(const uart_dwnld_pkt_t *pkt, uint32_t *err, uint32_t *out_val);
-int UartRegWriteProc(const uart_dwnld_pkt_t *pkt, uint32_t *err);
-int UartConnectProc(const uart_dev_info_t *dev, uint32_t *out_zero, uint32_t *out_baud);
-int UartSpiAttachProc(const uart_cmd_info_t *dev, uint32_t *out_zero);
-int UartSetBaudProc(const uart_cmd_info_t *dev, uint32_t *out_zero, uint32_t *out_baud);
+ETS_STATUS MemDwnLdStopReqMsgProc(const uart_dwnld_pkt_t *pkt, uint32_t *err, uart_dwnld_ctx_t *ctx, uint32_t *entry);
+ETS_STATUS FlashDwnLdParamCfgMsgProc(const uart_dwnld_pkt_t *pkt, uint32_t *err);
+ETS_STATUS UartSpiReadProc(const uart_dwnld_pkt_t *pkt, uint32_t *err, void *out_buf);
+ETS_STATUS FlashDwnLdStopDeflatedReqMsgProc(const uart_dwnld_pkt_t *pkt, uint32_t *err, uart_dwnld_ctx_t *ctx);
+ETS_STATUS MemDwnLdStartMsgProc(const uart_dwnld_pkt_t *pkt, uint32_t *err, uart_dwnld_ctx_t *ctx);
+ETS_STATUS FlashDwnLdStopReqMsgProc(const uart_dwnld_pkt_t *pkt, uint32_t *err, uart_dwnld_ctx_t *ctx);
+ETS_STATUS GetSecurityInfoProc(const void *pkt, uint32_t *err, void *out_buf);
+ETS_STATUS FlashDwnLdStartMsgProc(const uart_dwnld_pkt_t *pkt, uint32_t *err, flash_dwnld_ctx_t *ctx);
+ETS_STATUS FlashDwnLdDeflatedStartMsgProc(const uart_dwnld_pkt_t *pkt, uint32_t *err, flash_dwnld_ctx_t *ctx);
+ETS_STATUS MemPacketSendReqMsgProc(const uart_dwnld_pkt_t *pkt, uint32_t *err, uart_dwnld_ctx_t *ctx);
+ETS_STATUS FilePacketSendReqMsgProc(const uart_dwnld_pkt_t *pkt, uint32_t *err, flash_dwnld_ctx_t *ctx);
+ETS_STATUS FilePacketSendDeflatedReqMsgProc(uart_dwnld_pkt_t *pkt, uint32_t *err, flash_dwnld_ctx_t *ctx);
+ETS_STATUS VerifyFlashMd5Proc(const uart_dwnld_pkt_t *pkt, uint32_t *err, uint8_t *out_hex);
+ETS_STATUS UartRegReadProc(const uart_dwnld_pkt_t *pkt, uint32_t *err, uint32_t *out_val);
+ETS_STATUS UartRegWriteProc(const uart_dwnld_pkt_t *pkt, uint32_t *err);
+ETS_STATUS UartConnectProc(const uart_dev_info_t *dev, uint32_t *out_zero, uint32_t *out_baud);
+ETS_STATUS UartSpiAttachProc(const uart_cmd_info_t *dev, uint32_t *out_zero);
+ETS_STATUS UartSetBaudProc(const uart_cmd_info_t *dev, uint32_t *out_zero, uint32_t *out_baud);
 
 #ifdef __cplusplus
 }

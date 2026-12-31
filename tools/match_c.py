@@ -196,7 +196,8 @@ def load_data_syms() -> dict[str, int]:
     for ld in lds:
         for m in re.finditer(r"^\s*(?:PROVIDE\s*\(\s*)?(\w+)\s*=\s*(0x[0-9a-fA-F]+)", ld.read_text(), re.M):
             addr = int(m.group(2), 16)
-            if addr >= 0x40800000:
+            # RAM and peripherals, plus the version words ahead of the ROM jump table
+            if addr >= 0x40800000 or addr < 0x40000018:
                 out.setdefault(m.group(1), addr)
     return out
 

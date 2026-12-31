@@ -437,13 +437,11 @@ int Wait_SPI_Idle(void *flashchip)
 
 void esp_rom_spi_flash_update_id(void)
 {
-    uint32_t *chip = (uint32_t *)rom_spiflash_legacy_data;
-    const uint8_t *chip_b = (const uint8_t *)chip;
-    uint8_t dummy = chip_b[25];
+    uint32_t dummy = rom_spiflash_legacy_data->dummy_len_plus[1];
     volatile uint32_t *spi = (volatile uint32_t *)DR_REG_SPI1_BASE;
     if (dummy != 0u) {
         spi[6] |= 0x20000000u;
-        spi[7] = (spi[7] & ~0x3Fu) | ((dummy - 1u) & 0x3Fu);
+        spi[7] = rom_spiflash_legacy_data->dummy_len_plus[1] - 1u;
     } else {
         spi[6] &= ~0x20000000u;
     }
@@ -452,8 +450,7 @@ void esp_rom_spi_flash_update_id(void)
     while (spi[0] != 0u) {
     }
     uint32_t raw = spi[22];
-    uint32_t v = raw & 0x00FFFFFFu;
-    chip[0] = ((v << 16) & 0x00FF0000u) | (raw & 0x0000FF00u) | (v >> 16);
+    rom_spiflash_legacy_data->chip.device_id = ((raw & 0xFFu) << 16) | (raw & 0xFF00u) | ((raw & 0xFF0000u) >> 16);
 }
 
 bool spi_flash_check_and_flush_cache(uint32_t addr, uint32_t size)

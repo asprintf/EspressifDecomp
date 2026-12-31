@@ -146,17 +146,13 @@ int memspi_host_write_data_slicer(spi_flash_host_inst_t *host, uint32_t address,
 {
     (void)host;
     uint32_t aligned = address & ~15u;
-    uint32_t end = (address + len + 15u) & ~15u;
+    uint32_t slice = (len + 15u + address - aligned) & ~15u;
     *align_address = aligned;
-    uint32_t slice = end - aligned;
     if (slice > 64u) {
         slice = 64u;
     }
     uint32_t to_page_end = ((aligned / page_size) + 1u) * page_size - aligned;
-    if (to_page_end < slice) {
-        slice = to_page_end;
-    }
-    return (int)slice;
+    return (int)(to_page_end < slice ? to_page_end : slice);
 }
 
 int memspi_host_read_data_slicer(spi_flash_host_inst_t *host, uint32_t address, uint32_t len, uint32_t *align_address,
@@ -165,16 +161,13 @@ int memspi_host_read_data_slicer(spi_flash_host_inst_t *host, uint32_t address, 
     (void)host;
     uint32_t aligned = address & ~15u;
     uint32_t slice = (len + 15u + address - aligned) & ~15u;
-    *align_address = aligned;
     uint32_t max_len = *(const uint8_t *)G_SPI_FLASH_HAL_MAX_READ_LEN_ADDR;
     if (slice > max_len) {
         slice = max_len;
     }
+    *align_address = aligned;
     uint32_t to_page_end = ((aligned / page_size) + 1u) * page_size - aligned;
-    if (to_page_end < slice) {
-        slice = to_page_end;
-    }
-    return (int)slice;
+    return (int)(to_page_end < slice ? to_page_end : slice);
 }
 
 void memspi_host_set_max_read_len(uint8_t max_len)

@@ -36,20 +36,14 @@ void ets_delay_us(uint32_t us)
 uint32_t ets_clk_get_cpu_freq(void)
 {
     uint32_t sel = (REG_READ(PCR_SYSCLK_FREQ_QUERY_REG) >> 16) & 3u;
-    uint32_t freq;
-    switch (sel) {
-    case 0u:
-        freq = 1000000u * ((REG_READ(PCR_SYSCLK_FREQ_QUERY_REG) >> 24) & 0x7Fu);
-        break;
-    case 1u:
-        freq = 96000000u;
-        break;
-    case 2u:
-        freq = 8000000u;
-        break;
-    default:
-        freq = 64000000u;
-        break;
+
+    if (sel == 0u) {
+        return (1000000u * ((REG_READ(PCR_SYSCLK_FREQ_QUERY_REG) >> 24) & 0x7Fu))
+               / ((REG_READ(PCR_CPU_FREQ_CONF_REG) & 0xFFu) + 1u);
+    } else if (sel == 1u) {
+        return 96000000u / ((REG_READ(PCR_CPU_FREQ_CONF_REG) & 0xFFu) + 1u);
+    } else if (sel == 2u) {
+        return 8000000u / ((REG_READ(PCR_CPU_FREQ_CONF_REG) & 0xFFu) + 1u);
     }
-    return freq / ((REG_READ(PCR_CPU_FREQ_CONF_REG) & 0xFFu) + 1u);
+    return 64000000u / ((REG_READ(PCR_CPU_FREQ_CONF_REG) & 0xFFu) + 1u);
 }

@@ -845,7 +845,7 @@
       "name": "ets_clk_get_cpu_freq",
       "obj_insns": 38,
       "rom_insns": 35,
-      "score": 0.274,
+      "score": 0.4384,
       "src": "src/ets_sys.c",
       "status": "diff"
     },
@@ -1331,11 +1331,11 @@
     },
     "0x40008A2A": {
       "name": "ets_efuse_usb_download_mode_disabled",
-      "obj_insns": 18,
+      "obj_insns": 16,
       "rom_insns": 16,
-      "score": 0.4118,
+      "score": 1.0,
       "src": "src/efuse.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x40008A54": {
       "name": "ets_efuse_usb_device_disabled",
@@ -2931,9 +2931,9 @@
     },
     "0x4000D626": {
       "name": "esp_rom_spi_flash_update_id",
-      "obj_insns": 43,
+      "obj_insns": 38,
       "rom_insns": 40,
-      "score": 0.1687,
+      "score": 0.2821,
       "src": "src/spiflash.c",
       "status": "diff"
     },
@@ -3261,15 +3261,15 @@
       "name": "memspi_host_write_data_slicer",
       "obj_insns": 16,
       "rom_insns": 16,
-      "score": 0.4375,
+      "score": 1.0,
       "src": "src/memspi_host.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000E252": {
       "name": "memspi_host_read_data_slicer",
       "obj_insns": 17,
       "rom_insns": 17,
-      "score": 0.2941,
+      "score": 0.9412,
       "src": "src/memspi_host.c",
       "status": "diff"
     },
@@ -5682,7 +5682,7 @@
       "status": "match"
     }
   },
-  "matched": 645,
+  "matched": 647,
   "target": "esp32h2",
   "total": 712
 }

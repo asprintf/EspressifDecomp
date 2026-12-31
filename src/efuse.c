@@ -57,12 +57,10 @@ bool ets_efuse_usb_download_mode_disabled(uint32_t mode)
 {
     bool ret = true;
 
-    if (mode == 3u && !EFUSE.rd_repeat_data0.dis_usb_serial_jtag) {
-        bool usb = EFUSE.rd_repeat_data3.dis_usb_serial_jtag_download_mode;
-
-        ret = EFUSE.rd_repeat_data3.dis_download_mode || usb;
+    if (mode == 3u && (EFUSE.rd_repeat_data0.val & (1u << 11)) == 0u) {
+        ret = EFUSE.rd_repeat_data3.dis_usb_serial_jtag_download_mode;
     }
-    return ret;
+    return EFUSE.rd_repeat_data3.dis_download_mode || ret;
 }
 
 bool ets_efuse_usb_device_disabled(void)

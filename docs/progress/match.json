@@ -2421,9 +2421,9 @@
       "name": "uart_tx_one_char2",
       "obj_insns": 23,
       "rom_insns": 23,
-      "score": 0.7391,
+      "score": 1.0,
       "src": "src/uart.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000B85E": {
       "name": "uart_tx_one_char3",
@@ -5682,7 +5682,7 @@
       "status": "match"
     }
   },
-  "matched": 644,
+  "matched": 645,
   "target": "esp32h2",
   "total": 712
 }

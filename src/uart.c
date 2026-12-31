@@ -190,7 +190,7 @@ int uart_tx_one_char2(uint8_t ch)
         return ret;
     }
     if (chan <= 1u) {
-        uart_serial_tx_one_char(chan, ch);
+        return uart_serial_tx_one_char(chan, ch);
     }
     return 0;
 }

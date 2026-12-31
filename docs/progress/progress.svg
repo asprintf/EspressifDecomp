@@ -8,10 +8,10 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 641/752 functions byte-matched (85.2%), 66.4% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 642/752 functions byte-matched (85.4%), 66.5% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">708/752 reconstructed, 7 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">641</tspan></text>
-<rect class="f2" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">written, untested <tspan class="m">67</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">642</tspan></text>
+<rect class="f2" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">written, untested <tspan class="m">66</tspan></text>
 <rect class="f3" x="336" y="55" width="11" height="11" rx="2"/><text font-size="12" x="352" y="65">named <tspan class="m">44</tspan></text>
 <g><title>0x004000: 26 of 29 functions reconstructed</title>
 <rect class="f0 sep1" x="21.0" y="88.0" width="72.1" height="93.6"><title>40004C40 MD5Transform, 2312 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -244,7 +244,7 @@
 <rect class="f0 sep1" x="325.3" y="330.9" width="15.5" height="13.6"><title>4000BA24 uart_buff_switch, 72 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="276.7" y="344.5" width="13.4" height="15.3"><title>4000B7D6 uart_tx_one_char, 70 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="276.7" y="359.8" width="13.4" height="14.8"><title>4000AE7E assert_valid_block, 68 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="276.7" y="374.6" width="13.4" height="14.4"><title>4000B81C uart_tx_one_char2, 66 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="276.7" y="374.6" width="13.4" height="14.4"><title>4000B81C uart_tx_one_char2, 66 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="276.7" y="389.0" width="13.4" height="14.0"><title>4000AFD0 multi_heap_get_next_block, 64 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="290.1" y="344.5" width="15.2" height="11.2"><title>4000AF96 multi_heap_get_first_block, 58 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="305.2" y="344.5" width="13.6" height="11.2"><title>4000B584 uart_serial_intr_config, 52 bytes, written, untested, byte-matched (GCC)</title></rect>

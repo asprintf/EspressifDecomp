@@ -1782,7 +1782,7 @@
       "obj_insns": 16,
       "rom_insns": 16,
       "score": 1.0,
-      "src": "src/tlsf_api.c",
+      "src": "src/third_party/heap_tlsf.c",
       "status": "match"
     },
     "0x40009B3C": {
@@ -1790,7 +1790,7 @@
       "obj_insns": 1,
       "rom_insns": 1,
       "score": 1.0,
-      "src": "src/tlsf_api.c",
+      "src": "src/third_party/heap_tlsf.c",
       "status": "match"
     },
     "0x40009B3E": {
@@ -1798,7 +1798,7 @@
       "obj_insns": 23,
       "rom_insns": 23,
       "score": 1.0,
-      "src": "src/tlsf_api.c",
+      "src": "src/third_party/heap_tlsf.c",
       "status": "match"
     },
     "0x40009B7C": {
@@ -1806,7 +1806,7 @@
       "obj_insns": 6,
       "rom_insns": 6,
       "score": 1.0,
-      "src": "src/tlsf_api.c",
+      "src": "src/third_party/heap_tlsf.c",
       "status": "match"
     },
     "0x40009B8A": {
@@ -1814,7 +1814,7 @@
       "obj_insns": 11,
       "rom_insns": 11,
       "score": 1.0,
-      "src": "src/tlsf_api.c",
+      "src": "src/third_party/heap_tlsf.c",
       "status": "match"
     },
     "0x40009BAA": {
@@ -1822,7 +1822,7 @@
       "obj_insns": 2,
       "rom_insns": 2,
       "score": 1.0,
-      "src": "src/tlsf_api.c",
+      "src": "src/third_party/heap_tlsf.c",
       "status": "match"
     },
     "0x40009BAE": {
@@ -1830,7 +1830,7 @@
       "obj_insns": 2,
       "rom_insns": 2,
       "score": 1.0,
-      "src": "src/tlsf_api.c",
+      "src": "src/third_party/heap_tlsf.c",
       "status": "match"
     },
     "0x40009BB4": {
@@ -1838,7 +1838,7 @@
       "obj_insns": 2,
       "rom_insns": 2,
       "score": 1.0,
-      "src": "src/tlsf_api.c",
+      "src": "src/third_party/heap_tlsf.c",
       "status": "match"
     },
     "0x40009BB8": {
@@ -1846,7 +1846,7 @@
       "obj_insns": 22,
       "rom_insns": 22,
       "score": 1.0,
-      "src": "src/tlsf_api.c",
+      "src": "src/third_party/heap_tlsf.c",
       "status": "match"
     },
     "0x40009BF6": {
@@ -1854,47 +1854,79 @@
       "obj_insns": 2,
       "rom_insns": 2,
       "score": 1.0,
-      "src": "src/tlsf_api.c",
+      "src": "src/third_party/heap_tlsf.c",
       "status": "match"
     },
     "0x40009BFC": {
       "name": "tlsf_check",
-      "obj_insns": 80,
+      "obj_insns": 85,
       "rom_insns": 87,
-      "score": 0.2395,
-      "src": "src/tlsf_api.c",
+      "score": 0.7442,
+      "src": "src/third_party/heap_tlsf.c",
       "status": "diff"
     },
     "0x40009CF4": {
       "name": "tlsf_add_pool",
-      "obj_insns": 82,
+      "obj_insns": 83,
       "rom_insns": 83,
-      "score": 0.5333,
-      "src": "src/tlsf_api.c",
-      "status": "diff"
+      "score": 1.0,
+      "src": "src/third_party/heap_tlsf.c",
+      "status": "match"
     },
     "0x40009DF6": {
       "name": "tlsf_create_with_pool",
       "obj_insns": 13,
       "rom_insns": 13,
       "score": 1.0,
-      "src": "src/tlsf_api.c",
+      "src": "src/third_party/heap_tlsf.c",
+      "status": "match"
+    },
+    "0x40009E1C": {
+      "name": "tlsf_malloc",
+      "obj_insns": 241,
+      "rom_insns": 241,
+      "score": 1.0,
+      "src": "src/third_party/heap_tlsf.c",
       "status": "match"
     },
     "0x4000A10A": {
       "name": "tlsf_remove_pool",
-      "obj_insns": 91,
+      "obj_insns": 86,
       "rom_insns": 86,
-      "score": 0.6554,
-      "src": "src/tlsf_api.c",
-      "status": "diff"
+      "score": 1.0,
+      "src": "src/third_party/heap_tlsf.c",
+      "status": "match"
+    },
+    "0x4000A21C": {
+      "name": "tlsf_memalign_offs",
+      "obj_insns": 394,
+      "rom_insns": 394,
+      "score": 1.0,
+      "src": "src/third_party/heap_tlsf.c",
+      "status": "match"
     },
     "0x4000A6E8": {
       "name": "tlsf_memalign",
       "obj_insns": 4,
       "rom_insns": 4,
       "score": 1.0,
-      "src": "src/tlsf_api.c",
+      "src": "src/third_party/heap_tlsf.c",
+      "status": "match"
+    },
+    "0x4000A6F6": {
+      "name": "tlsf_free",
+      "obj_insns": 268,
+      "rom_insns": 268,
+      "score": 1.0,
+      "src": "src/third_party/heap_tlsf.c",
+      "status": "match"
+    },
+    "0x4000AA5E": {
+      "name": "tlsf_realloc",
+      "obj_insns": 311,
+      "rom_insns": 311,
+      "score": 1.0,
+      "src": "src/third_party/heap_tlsf.c",
       "status": "match"
     },
     "0x4000AE10": {
@@ -1902,7 +1934,7 @@
       "obj_insns": 2,
       "rom_insns": 2,
       "score": 1.0,
-      "src": "src/tlsf_api.c",
+      "src": "src/third_party/heap_tlsf.c",
       "status": "match"
     },
     "0x4000AE14": {
@@ -1910,7 +1942,7 @@
       "obj_insns": 3,
       "rom_insns": 3,
       "score": 1.0,
-      "src": "src/tlsf_api.c",
+      "src": "src/third_party/heap_tlsf.c",
       "status": "match"
     },
     "0x4000AE1E": {
@@ -1918,7 +1950,7 @@
       "obj_insns": 3,
       "rom_insns": 3,
       "score": 1.0,
-      "src": "src/tlsf_api.c",
+      "src": "src/third_party/heap_tlsf.c",
       "status": "match"
     },
     "0x4000AE28": {
@@ -1926,7 +1958,7 @@
       "obj_insns": 2,
       "rom_insns": 2,
       "score": 1.0,
-      "src": "src/tlsf_api.c",
+      "src": "src/third_party/heap_tlsf.c",
       "status": "match"
     },
     "0x4000AE2E": {
@@ -1934,7 +1966,7 @@
       "obj_insns": 2,
       "rom_insns": 2,
       "score": 1.0,
-      "src": "src/tlsf_api.c",
+      "src": "src/third_party/heap_tlsf.c",
       "status": "match"
     },
     "0x4000AE32": {
@@ -1942,7 +1974,7 @@
       "obj_insns": 15,
       "rom_insns": 15,
       "score": 1.0,
-      "src": "src/tlsf_api.c",
+      "src": "src/multi_heap.c",
       "status": "match"
     },
     "0x4000AE52": {
@@ -1950,23 +1982,23 @@
       "obj_insns": 13,
       "rom_insns": 13,
       "score": 1.0,
-      "src": "src/tlsf_api.c",
+      "src": "src/multi_heap.c",
       "status": "match"
     },
     "0x4000AE7E": {
       "name": "assert_valid_block",
       "obj_insns": 22,
       "rom_insns": 22,
-      "score": 0.7273,
-      "src": "src/tlsf_api.c",
-      "status": "diff"
+      "score": 1.0,
+      "src": "src/multi_heap.c",
+      "status": "match"
     },
     "0x4000AEC2": {
       "name": "multi_heap_get_block_address_impl",
       "obj_insns": 2,
       "rom_insns": 2,
       "score": 1.0,
-      "src": "src/tlsf_api.c",
+      "src": "src/multi_heap.c",
       "status": "match"
     },
     "0x4000AEC6": {
@@ -1974,23 +2006,23 @@
       "obj_insns": 7,
       "rom_insns": 7,
       "score": 1.0,
-      "src": "src/tlsf_api.c",
+      "src": "src/multi_heap.c",
       "status": "match"
     },
     "0x4000AEDC": {
       "name": "multi_heap_register_impl",
-      "obj_insns": 35,
+      "obj_insns": 39,
       "rom_insns": 39,
-      "score": 0.5946,
-      "src": "src/tlsf_api.c",
-      "status": "diff"
+      "score": 1.0,
+      "src": "src/multi_heap.c",
+      "status": "match"
     },
     "0x4000AF50": {
       "name": "multi_heap_set_lock",
       "obj_insns": 2,
       "rom_insns": 2,
       "score": 1.0,
-      "src": "src/tlsf_api.c",
+      "src": "src/multi_heap.c",
       "status": "match"
     },
     "0x4000AF54": {
@@ -1998,7 +2030,7 @@
       "obj_insns": 3,
       "rom_insns": 3,
       "score": 1.0,
-      "src": "src/tlsf_api.c",
+      "src": "src/multi_heap.c",
       "status": "match"
     },
     "0x4000AF5E": {
@@ -2006,7 +2038,7 @@
       "obj_insns": 10,
       "rom_insns": 10,
       "score": 1.0,
-      "src": "src/tlsf_api.c",
+      "src": "src/multi_heap.c",
       "status": "match"
     },
     "0x4000AF7A": {
@@ -2014,7 +2046,7 @@
       "obj_insns": 10,
       "rom_insns": 10,
       "score": 1.0,
-      "src": "src/tlsf_api.c",
+      "src": "src/multi_heap.c",
       "status": "match"
     },
     "0x4000AF96": {
@@ -2022,23 +2054,23 @@
       "obj_insns": 17,
       "rom_insns": 17,
       "score": 1.0,
-      "src": "src/tlsf_api.c",
+      "src": "src/multi_heap.c",
       "status": "match"
     },
     "0x4000AFD0": {
       "name": "multi_heap_get_next_block",
       "obj_insns": 21,
       "rom_insns": 21,
-      "score": 0.9524,
-      "src": "src/tlsf_api.c",
-      "status": "diff"
+      "score": 1.0,
+      "src": "src/multi_heap.c",
+      "status": "match"
     },
     "0x4000B010": {
       "name": "multi_heap_is_free",
       "obj_insns": 3,
       "rom_insns": 3,
       "score": 1.0,
-      "src": "src/tlsf_api.c",
+      "src": "src/multi_heap.c",
       "status": "match"
     },
     "0x4000B016": {
@@ -2046,7 +2078,7 @@
       "obj_insns": 37,
       "rom_insns": 37,
       "score": 1.0,
-      "src": "src/tlsf_api.c",
+      "src": "src/multi_heap.c",
       "status": "match"
     },
     "0x4000B076": {
@@ -2054,7 +2086,7 @@
       "obj_insns": 32,
       "rom_insns": 32,
       "score": 1.0,
-      "src": "src/tlsf_api.c",
+      "src": "src/multi_heap.c",
       "status": "match"
     },
     "0x4000B0C8": {
@@ -2062,7 +2094,7 @@
       "obj_insns": 54,
       "rom_insns": 54,
       "score": 1.0,
-      "src": "src/tlsf_api.c",
+      "src": "src/multi_heap.c",
       "status": "match"
     },
     "0x4000B15C": {
@@ -2070,7 +2102,7 @@
       "obj_insns": 47,
       "rom_insns": 47,
       "score": 1.0,
-      "src": "src/tlsf_api.c",
+      "src": "src/multi_heap.c",
       "status": "match"
     },
     "0x4000B1D2": {
@@ -2078,7 +2110,7 @@
       "obj_insns": 4,
       "rom_insns": 4,
       "score": 1.0,
-      "src": "src/tlsf_api.c",
+      "src": "src/multi_heap.c",
       "status": "match"
     },
     "0x4000B1E0": {
@@ -2086,7 +2118,7 @@
       "obj_insns": 30,
       "rom_insns": 30,
       "score": 1.0,
-      "src": "src/tlsf_api.c",
+      "src": "src/multi_heap.c",
       "status": "match"
     },
     "0x4000B240": {
@@ -2094,7 +2126,7 @@
       "obj_insns": 29,
       "rom_insns": 29,
       "score": 1.0,
-      "src": "src/tlsf_api.c",
+      "src": "src/multi_heap.c",
       "status": "match"
     },
     "0x4000B2A0": {
@@ -2102,7 +2134,7 @@
       "obj_insns": 5,
       "rom_insns": 5,
       "score": 1.0,
-      "src": "src/tlsf_api.c",
+      "src": "src/multi_heap.c",
       "status": "match"
     },
     "0x4000B2AA": {
@@ -2110,16 +2142,16 @@
       "obj_insns": 5,
       "rom_insns": 5,
       "score": 1.0,
-      "src": "src/tlsf_api.c",
+      "src": "src/multi_heap.c",
       "status": "match"
     },
     "0x4000B2B4": {
       "name": "multi_heap_get_info_impl",
       "obj_insns": 49,
       "rom_insns": 49,
-      "score": 0.7755,
-      "src": "src/tlsf_api.c",
-      "status": "diff"
+      "score": 1.0,
+      "src": "src/multi_heap.c",
+      "status": "match"
     },
     "0x4000B34E": {
       "name": "usb_serial_device_tx_one_char",
@@ -5530,7 +5562,7 @@
       "status": "match"
     }
   },
-  "matched": 601,
+  "matched": 611,
   "target": "esp32h2",
-  "total": 692
+  "total": 696
 }

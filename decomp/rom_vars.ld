@@ -6,6 +6,8 @@ dmadesc_rx = 0x4084FDB0;
 s_intr_handlers = 0x4084FDE0;
 heap_tlsf_table_ptr = 0x4084FFD8;
 
+__udivdi3 = 0x40013CB6;
+__umoddi3 = 0x40014014;
 __itoa = 0x40018148;
 __utoa = 0x40019C04;
 __errno = 0x40019E8A;

@@ -11,6 +11,29 @@
 #include "rom_regs.h"
 #include "rom_data.h"
 
+/* Format val in the given radix into buf, and return the number of characters written. */
+int _cvt(unsigned long long val, char *buf, long radix, const char *digits)
+{
+    char temp[32];
+    char *cp = temp;
+    int length = 0;
+
+    if (val == 0) {
+        *cp++ = '0';
+    } else {
+        while (val) {
+            *cp++ = digits[val % radix];
+            val /= radix;
+        }
+    }
+    while (cp != temp) {
+        *buf++ = *--cp;
+        length++;
+    }
+    *buf = '\0';
+    return length;
+}
+
 void ets_write_char(char c)
 {
     void (*putc1)(char) = *(void (*volatile *)(char))G_PUTC1_ADDR;

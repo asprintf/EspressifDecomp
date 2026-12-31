@@ -433,6 +433,14 @@
       "src": "src/ets_printf.c",
       "status": "match"
     },
+    "0x40002968": {
+      "name": "_cvt",
+      "obj_insns": 48,
+      "rom_insns": 48,
+      "score": 1.0,
+      "src": "src/ets_printf.c",
+      "status": "match"
+    },
     "0x40002D70": {
       "name": "ets_install_lock",
       "obj_insns": 5,
@@ -5634,7 +5642,7 @@
       "status": "match"
     }
   },
-  "matched": 640,
+  "matched": 641,
   "target": "esp32h2",
-  "total": 706
+  "total": 707
 }

@@ -457,6 +457,14 @@
       "src": "src/ets_printf.c",
       "status": "match"
     },
+    "0x400029EE": {
+      "name": "ets_vprintf",
+      "obj_insns": 276,
+      "rom_insns": 291,
+      "score": 0.1481,
+      "src": "src/ets_printf.c",
+      "status": "diff"
+    },
     "0x40002D70": {
       "name": "ets_install_lock",
       "obj_insns": 5,
@@ -5780,5 +5788,5 @@
   },
   "matched": 650,
   "target": "esp32h2",
-  "total": 724
+  "total": 725
 }

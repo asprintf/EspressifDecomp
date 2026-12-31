@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <stdarg.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -136,7 +137,7 @@ int esp_rom_spiflash_config_param(uint32_t device_id, uint32_t chip_size, uint32
                                   uint32_t page_size, uint32_t status_mask);
 void lldesc_setup(void *desc, uint32_t len, void *buf, int is_rx);
 void ets_write_char(char c);
-int ets_vprintf(void (*putc)(char), const char *fmt, void *ap);
+int ets_vprintf(void (*putc)(char), const char *fmt, va_list ap);
 void spi_cache_mode_switch(uint32_t mode);
 int UartConnCheck(uint32_t ch);
 bool ets_efuse_usb_download_mode_disabled(uint32_t mode);

@@ -121,3 +121,161 @@ int ets_printf(const char *fmt, ...)
     va_end(ap);
     return ret;
 }
+
+/*
+ * %[-][0][width][.precision][l|ll](c|d|u|x|X|p|s|%). The converted text and its length are
+ * kept between conversions, so "%%" and unknown conversions print what is left of the last one.
+ */
+int ets_vprintf(void (*putc_fn)(char c), const char *fmt, va_list ap)
+{
+    char buf[32];
+    const char *str = buf;
+    int length = 0;
+    long long val = 0;
+    int res = 0;
+
+    while (*fmt != '\0') {
+        unsigned char c = *fmt;
+        if (c == '%') {
+
+        int left = 0;
+        int zero_pad = 0;
+        int width = 0;
+        int is_long_long = 0;
+        int sign = 0;
+
+        c = fmt[1];
+        if (c == '-') {
+            left = 1;
+            c = fmt[2];
+            fmt += 3;
+        } else {
+            fmt += 2;
+        }
+        if (c == '0') {
+            zero_pad = 1;
+            c = *fmt++;
+        }
+        while ((unsigned char)(c - '0') <= 9) {
+            width = width * 10 + c - '0';
+            c = *fmt++;
+        }
+        if (c == '.') {
+            zero_pad++;
+            c = *fmt++;
+            while ((unsigned char)(c - '0') <= 9) {
+                c = *fmt++;
+            }
+        }
+        if (c == 'l') {
+            c = *fmt++;
+            if (c == 'l') {
+                c = *fmt++;
+                is_long_long = 1;
+            }
+        }
+
+        if (c == 'd' || c == 'D' || c == 'u' || c == 'U' || c == 'x' || c == 'X' || c == 'p') {
+            if (is_long_long) {
+                val = va_arg(ap, long long);
+            } else {
+                val = va_arg(ap, long);
+            }
+            if ((c & 0xDF) == 'D') {
+                if (val < 0) {
+                    val = -val;
+                    sign = '-';
+                }
+            } else if (!is_long_long) {
+                val = (uint32_t)val;
+            }
+        }
+
+        switch (c) {
+        case 'c':
+        case 'C':
+            putc_fn((unsigned char)va_arg(ap, int));
+            res++;
+            continue;
+        case '%':
+            putc_fn('%');
+            break;
+        case 's':
+        case 'S':
+            str = va_arg(ap, const char *);
+            if (str == NULL) {
+                str = "<null>";
+            }
+            for (length = 0; str[length] != '\0'; length++) {
+            }
+            break;
+        case 'p':
+            putc_fn('0');
+            putc_fn('x');
+            zero_pad = 1;
+            width = 8;
+            length = _cvt(val, buf, 16, "0123456789abcdef");
+            str = buf;
+            break;
+        case 'd':
+        case 'D':
+        case 'u':
+        case 'U':
+            length = _cvt(val, buf, 10, "0123456789");
+            str = buf;
+            break;
+        case 'x':
+            length = _cvt(val, buf, 16, "0123456789abcdef");
+            str = buf;
+            break;
+        case 'X':
+            length = _cvt(val, buf, 16, "0123456789ABCDEF");
+            str = buf;
+            break;
+        default:
+            putc_fn('%');
+            putc_fn(c);
+            res += 2;
+            break;
+        }
+
+        width -= length;
+        if (sign) {
+            width--;
+        }
+        int pad = ' ';
+        if (zero_pad) {
+            if (sign) {
+                putc_fn(sign);
+                res++;
+            }
+            pad = '0';
+        }
+        if (!left) {
+            while (width-- > 0) {
+                putc_fn(pad);
+                res++;
+            }
+        }
+        if (sign && !zero_pad) {
+            putc_fn(sign);
+            res++;
+        }
+        while (length-- > 0) {
+            putc_fn(*str++);
+            res++;
+        }
+        if (left) {
+            while (width-- > 0) {
+                putc_fn(' ');
+                res++;
+            }
+        }
+        } else {
+            fmt++;
+            putc_fn(c);
+            res++;
+        }
+    }
+    return res;
+}

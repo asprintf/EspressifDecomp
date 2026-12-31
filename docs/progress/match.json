@@ -3885,7 +3885,7 @@
       "name": "spi_flash_mmap_pages",
       "obj_insns": 234,
       "rom_insns": 234,
-      "score": 0.9444,
+      "score": 0.9829,
       "src": "src/spi_flash_mmap.c",
       "status": "diff"
     },
@@ -4459,9 +4459,9 @@
     },
     "0x40010E92": {
       "name": "spi_slave_download",
-      "obj_insns": 162,
+      "obj_insns": 159,
       "rom_insns": 161,
-      "score": 0.6006,
+      "score": 0.6625,
       "src": "src/spi_slave_rom.c",
       "status": "diff"
     },

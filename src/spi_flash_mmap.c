@@ -167,7 +167,6 @@ uint32_t spi_flash_phys2cache(uint32_t phys_offs, uint32_t memory)
 
 
 /* Maps the given flash pages into a free (or compatible) run of MMU entries, as in ESP-IDF 4.4. */
-__attribute__((optimize("no-tree-dominator-opts")))
 int spi_flash_mmap_pages(const int *pages, uint32_t page_count, uint32_t memory, const void **out_ptr,
                          uint32_t *out_handle)
 {
@@ -176,8 +175,8 @@ int spi_flash_mmap_pages(const int *pages, uint32_t page_count, uint32_t memory,
     if (page_count == 0) {
         return 0x102;
     }
-    for (uint32_t i = 0; i < page_count; i++) {
-        if (pages[i] < 0 || PAGE_SIZE * pages[i] >= spi_flash_get_chip_size()) {
+    for (int i = 0; i < page_count; i++) {
+        if (pages[i] < 0 || pages[i] * PAGE_SIZE >= spi_flash_get_chip_size()) {
             return 0x102;
         }
     }

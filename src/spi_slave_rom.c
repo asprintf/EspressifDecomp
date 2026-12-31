@@ -4,7 +4,7 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-/* CFLAGS: -Os -msave-restore -fstrict-volatile-bitfields */
+/* CFLAGS: -Os -msave-restore -fbuiltin -fstrict-volatile-bitfields */
 
 #include <stdbool.h>
 #include <stdint.h>

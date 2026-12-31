@@ -9,16 +9,18 @@
 #include "ets_intr.h"
 #include "rom_regs.h"
 
+uint32_t ets_intr_count;
+
 void ets_intr_lock(void)
 {
     uint32_t tmp;
     __asm__ volatile ("csrrci %0, mstatus, 8" : "=r"(tmp));
-    (*(volatile uint32_t *)G_INTR_LOCK_NEST_ADDR)++;
+    ets_intr_count++;
 }
 
 void ets_intr_unlock(void)
 {
-    if (--(*(volatile uint32_t *)G_INTR_LOCK_NEST_ADDR) == 0) {
+    if (--ets_intr_count == 0) {
         uint32_t tmp;
         __asm__ volatile ("csrrsi %0, mstatus, 8" : "=r"(tmp));
     }

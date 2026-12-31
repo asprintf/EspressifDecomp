@@ -176,6 +176,7 @@ def load_data_syms() -> dict[str, int]:
     cfg = build.load_config()
     lds = sorted((ROOT / cfg["ld_dir"]).glob("*.ld"))
     lds += sorted((ROOT / "esp-idf/components/soc" / cfg["target"] / "ld").glob("*.ld"))
+    lds.append(ROOT / "decomp/rom_vars.ld")
     for ld in lds:
         for m in re.finditer(r"^\s*(?:PROVIDE\s*\(\s*)?(\w+)\s*=\s*(0x[0-9a-fA-F]+)", ld.read_text(), re.M):
             addr = int(m.group(2), 16)
@@ -210,6 +211,27 @@ def c_functions(path: Path, name_addrs: dict[str, int]) -> list[tuple[str, int]]
     return [(m.group(1), name_addrs[m.group(1)]) for m in pat.finditer(text) if m.group(1) in name_addrs]
 
 
+def load_anchor_syms(tc_bin: Path, prefix: str, obj: Path) -> dict[str, str]:
+    """Map GCC section anchors (.LANCHORn) to the object defined at the same place.
+
+    Globals defined in the translation unit are addressed through an anchor, which
+    the linker resolves to the variable's own address.
+    """
+    res = subprocess.run([str(tc_bin / f"{prefix}objdump"), "-t", str(obj)], capture_output=True, text=True)
+    anchors: dict[str, tuple[str, int]] = {}
+    objects: dict[tuple[str, int], str] = {}
+    for line in res.stdout.splitlines():
+        m = re.match(r"^([0-9a-f]{8}) .{7} (\S+)\s+[0-9a-f]{8}\s+(?:\.hidden\s+)?(\S+)$", line)
+        if not m:
+            continue
+        where = (m.group(2), int(m.group(1), 16))
+        if m.group(3).startswith(".LANCHOR"):
+            anchors[m.group(3)] = where
+        elif " O " in line:
+            objects[where] = m.group(3)
+    return {a: objects[w] for a, w in anchors.items() if w in objects}
+
+
 def parse_objdump_section(
     tc_bin: Path,
     prefix: str,
@@ -236,6 +258,7 @@ def parse_objdump_section(
             capture_output=True,
             text=True,
         )
+    anchor_syms = load_anchor_syms(tc_bin, prefix, obj)
     insns: list[tuple[int, str, str]] = []
     relocs: dict[int, tuple[str, str]] = {}
     in_func = False
@@ -253,7 +276,8 @@ def parse_objdump_section(
         if rm:
             if rm.group(2) == "R_RISCV_RELAX":
                 continue
-            relocs[int(rm.group(1), 16)] = (rm.group(2), rm.group(3))
+            anchor, plus, addend = rm.group(3).partition("+")
+            relocs[int(rm.group(1), 16)] = (rm.group(2), anchor_syms.get(anchor, anchor) + plus + addend)
             continue
         im = INSN_RE.match(line)
         if im:

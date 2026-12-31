@@ -3,154 +3,318 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-/* CFLAGS: -Os -msave-restore */
+/* CFLAGS: -Os -msave-restore -fstrict-volatile-bitfields */
 
 #include <stdbool.h>
 #include <stdint.h>
 #include "rom_data.h"
 
-#define SYSTIMER_BASE           ((volatile uint32_t *)0x6000B000u)
-#define SYSTIMER_CLK_EN         (1u << 31)
-#define SYSTIMER_UPDATE         (1u << 30)
-#define SYSTIMER_VALUE_VALID    (1u << 29)
-#define SYSTIMER_VALUE_HI_MASK  0x000FFFFFu
-#define SYSTIMER_PERIOD_MASK    0x03FFFFFFu
-#define SYSTIMER_TARGET_MODE    (1u << 30)
-#define SYSTIMER_TARGET_UNIT_BIT 31
+typedef struct {
+    union {
+        struct {
+            uint32_t target0_hi : 20;
+            uint32_t reserved20 : 12;
+        };
+        uint32_t val;
+    } hi;
+    uint32_t lo;
+} systimer_time_reg_t;
 
 typedef struct {
-    volatile uint32_t *dev;
-    uint64_t (*us_to_ticks)(uint64_t us);
+    uint32_t hi : 20;
+    uint32_t reserved20 : 12;
+    uint32_t lo;
+} systimer_load_reg_t;
+
+typedef union {
+    struct {
+        uint32_t period : 26;
+        uint32_t reserved26 : 4;
+        uint32_t period_mode : 1;
+        uint32_t unit_sel : 1;
+    };
+    uint32_t val;
+} systimer_target_conf_reg_t;
+
+typedef union {
+    struct {
+        uint32_t reserved0 : 29;
+        uint32_t value_valid : 1;
+        uint32_t update : 1;
+        uint32_t reserved31 : 1;
+    };
+    uint32_t val;
+} systimer_unit_op_reg_t;
+
+typedef struct {
+    uint32_t hi : 20;
+    uint32_t reserved20 : 12;
+    uint32_t lo;
+} systimer_value_reg_t;
+
+typedef volatile struct {
+    uint32_t conf;                              /* 0x00 */
+    systimer_unit_op_reg_t unit0_op;            /* 0x04 */
+    systimer_unit_op_reg_t unit1_op;            /* 0x08 */
+    systimer_load_reg_t unit0_load;             /* 0x0c */
+    systimer_load_reg_t unit1_load;             /* 0x14 */
+    systimer_load_reg_t target0;                /* 0x1c */
+    systimer_load_reg_t target1;                /* 0x24 */
+    systimer_load_reg_t target2;                /* 0x2c */
+    systimer_target_conf_reg_t target0_conf;    /* 0x34 */
+    systimer_target_conf_reg_t target1_conf;    /* 0x38 */
+    systimer_target_conf_reg_t target2_conf;    /* 0x3c */
+    systimer_value_reg_t unit0_value;           /* 0x40 */
+    systimer_value_reg_t unit1_value;           /* 0x48 */
+    uint32_t comp0_load;                        /* 0x50 */
+    uint32_t comp1_load;                        /* 0x54 */
+    uint32_t comp2_load;                        /* 0x58 */
+    uint32_t unit0_load_apply;                  /* 0x5c */
+    uint32_t unit1_load_apply;                  /* 0x60 */
+} systimer_dev_t;
+
+typedef struct {
+    systimer_dev_t *dev;
     uint64_t (*ticks_to_us)(uint64_t ticks);
+    uint64_t (*us_to_ticks)(uint64_t us);
 } systimer_hal_context_t;
+
+typedef union {
+    struct {
+        uint32_t lo;
+        uint32_t hi : 20;
+        uint32_t reserved52 : 12;
+    };
+    uint64_t val;
+} systimer_counter_value_t;
+
+#define SYSTIMER_DEV            ((systimer_dev_t *)SYSTIMER)
+#define SYSTIMER_CLK_EN         (1u << 31)
+#define SYSTIMER_VALUE_HI_MASK  0x000FFFFFu
+
+static inline void systimer_ll_enable_counter(systimer_dev_t *dev, uint32_t counter_id)
+{
+    dev->conf |= 1u << (30u - counter_id);
+}
+
+static inline void systimer_ll_counter_snapshot(systimer_dev_t *dev, uint32_t counter_id)
+{
+    if (counter_id == 0) {
+        dev->unit0_op.update = 1;
+    } else if (counter_id == 1) {
+        dev->unit1_op.update = 1;
+    }
+}
+
+static inline bool systimer_ll_is_counter_value_valid(systimer_dev_t *dev, uint32_t counter_id)
+{
+    if (counter_id == 0) {
+        return dev->unit0_op.value_valid;
+    } else if (counter_id == 1) {
+        return dev->unit1_op.value_valid;
+    }
+    return false;
+}
+
+static inline uint32_t systimer_ll_get_counter_value_low(systimer_dev_t *dev, uint32_t counter_id)
+{
+    if (counter_id == 0) {
+        return dev->unit0_value.lo;
+    } else if (counter_id == 1) {
+        return dev->unit1_value.lo;
+    }
+    return 0;
+}
+
+static inline uint32_t systimer_ll_get_counter_value_high(systimer_dev_t *dev, uint32_t counter_id)
+{
+    if (counter_id == 0) {
+        return dev->unit0_value.hi;
+    } else if (counter_id == 1) {
+        return dev->unit1_value.hi;
+    }
+    return 0;
+}
+
+static inline void systimer_ll_enable_alarm(systimer_dev_t *dev, uint32_t alarm_id, bool en)
+{
+    if (en) {
+        dev->conf |= 1u << (24u - alarm_id);
+    } else {
+        dev->conf &= ~(1u << (24u - alarm_id));
+    }
+}
+
+static inline void systimer_ll_set_alarm_target(systimer_dev_t *dev, uint32_t alarm_id, uint64_t value)
+{
+    systimer_counter_value_t alarm = { .val = value };
+
+    if (alarm_id == 0) {
+        dev->target0.hi = alarm.hi;
+        dev->target0.lo = alarm.lo;
+    } else if (alarm_id == 1) {
+        dev->target1.hi = alarm.hi;
+        dev->target1.lo = alarm.lo;
+    } else if (alarm_id == 2) {
+        dev->target2.hi = alarm.hi;
+        dev->target2.lo = alarm.lo;
+    }
+}
+
+static inline void systimer_ll_set_alarm_period(systimer_dev_t *dev, uint32_t alarm_id, uint32_t period)
+{
+    if (alarm_id == 0) {
+        dev->target0_conf.period = period;
+    } else {
+        switch (alarm_id) {
+        case 1:
+            dev->target1_conf.period = period;
+            break;
+        case 2:
+            dev->target2_conf.period = period;
+            break;
+        }
+    }
+}
+
+static inline void systimer_ll_apply_alarm_value(systimer_dev_t *dev, uint32_t alarm_id)
+{
+    if (alarm_id == 0) {
+        dev->comp0_load = 1;
+    } else {
+        switch (alarm_id) {
+        case 1:
+            dev->comp1_load = 1;
+            break;
+        case 2:
+            dev->comp2_load = 1;
+            break;
+        }
+    }
+}
+
+static inline void systimer_ll_set_period_mode(systimer_dev_t *dev, uint32_t alarm_id, uint32_t mode)
+{
+    if (alarm_id == 0) {
+        dev->target0_conf.period_mode = mode;
+    } else {
+        switch (alarm_id) {
+        case 1:
+            dev->target1_conf.period_mode = mode;
+            break;
+        case 2:
+            dev->target2_conf.period_mode = mode;
+            break;
+        }
+    }
+}
+
+static inline void systimer_ll_set_unit_sel(systimer_dev_t *dev, uint32_t alarm_id, uint32_t counter_id)
+{
+    if (alarm_id == 0) {
+        dev->target0_conf.unit_sel = counter_id;
+    } else {
+        switch (alarm_id) {
+        case 1:
+            dev->target1_conf.unit_sel = counter_id;
+            break;
+        case 2:
+            dev->target2_conf.unit_sel = counter_id;
+            break;
+        }
+    }
+}
+
+static inline void systimer_ll_counter_can_stall_by_cpu(systimer_dev_t *dev, uint32_t counter_id, uint32_t cpu_id, bool can)
+{
+    uint32_t mask = 1u << ((28u - counter_id * 2) - cpu_id);
+
+    if (can) {
+        dev->conf |= mask;
+    } else {
+        dev->conf &= ~mask;
+    }
+}
+
+static inline void systimer_ll_set_counter_value(systimer_dev_t *dev, uint32_t counter_id, uint64_t value)
+{
+    systimer_counter_value_t cnt = { .val = value };
+
+    if (counter_id == 0) {
+        dev->unit0_load.hi = cnt.hi;
+        dev->unit0_load.lo = cnt.lo;
+    } else if (counter_id == 1) {
+        dev->unit1_load.hi = cnt.hi;
+        dev->unit1_load.lo = cnt.lo;
+    }
+}
+
+static inline void systimer_ll_apply_counter_value(systimer_dev_t *dev, uint32_t counter_id)
+{
+    if (counter_id == 0) {
+        dev->unit0_load_apply = 1;
+    } else if (counter_id == 1) {
+        dev->unit1_load_apply = 1;
+    }
+}
 
 void systimer_hal_init(systimer_hal_context_t *hal)
 {
-    hal->dev = SYSTIMER;
-    hal->dev[0] |= SYSTIMER_CLK_EN;
+    hal->dev = SYSTIMER_DEV;
+    hal->dev->conf |= SYSTIMER_CLK_EN;
 }
 
 void systimer_hal_deinit(systimer_hal_context_t *hal)
 {
-    hal->dev[0] &= ~SYSTIMER_CLK_EN;
+    hal->dev->conf &= ~SYSTIMER_CLK_EN;
     hal->dev = 0;
 }
 
 uint64_t systimer_hal_get_counter_value(systimer_hal_context_t *hal, uint32_t counter_id)
 {
-    volatile uint32_t *dev = hal->dev;
     uint32_t lo;
+    uint32_t lo_start;
     uint32_t hi;
-    uint32_t hi_prev;
 
-    if (counter_id == 0u) {
-        dev[1] |= SYSTIMER_UPDATE;
-    } else if (counter_id == 1u) {
-        dev[2] |= SYSTIMER_UPDATE;
+    systimer_ll_counter_snapshot(hal->dev, counter_id);
+    while (!systimer_ll_is_counter_value_valid(hal->dev, counter_id)) {
     }
 
-    for (;;) {
-        uint32_t op = 0u;
-        if (counter_id == 0u) {
-            op = dev[1];
-        } else if (counter_id == 1u) {
-            op = dev[2];
-        } else {
-            continue;
-        }
-        if ((op & SYSTIMER_VALUE_VALID) != 0u) {
-            break;
-        }
-    }
-
-    if (counter_id == 0u) {
-        hi_prev = dev[17];
-    } else if (counter_id == 1u) {
-        hi_prev = dev[19];
-    } else {
-        hi_prev = 0u;
-    }
-
+    lo_start = systimer_ll_get_counter_value_low(hal->dev, counter_id);
     do {
-        if (counter_id == 0u) {
-            lo = dev[16] & SYSTIMER_VALUE_HI_MASK;
-            hi = dev[17];
-        } else if (counter_id == 1u) {
-            lo = dev[18] & SYSTIMER_VALUE_HI_MASK;
-            hi = dev[19];
-        } else {
-            lo = 0u;
-            hi = 0u;
-        }
-        if (hi_prev == hi) {
-            break;
-        }
-        hi_prev = hi;
-    } while (1);
+        lo = lo_start;
+        hi = systimer_ll_get_counter_value_high(hal->dev, counter_id);
+        lo_start = systimer_ll_get_counter_value_low(hal->dev, counter_id);
+    } while (lo_start != lo);
 
-    return ((uint64_t)(hi & SYSTIMER_VALUE_HI_MASK) << 32) | lo;
+    systimer_counter_value_t result;
+
+    result.lo = lo;
+    result.hi = hi;
+    return result.val;
 }
 
 void systimer_hal_set_alarm_target(systimer_hal_context_t *hal, uint32_t alarm_id, uint64_t target)
 {
-    uint64_t ticks = hal->us_to_ticks(target);
-    volatile uint32_t *dev = hal->dev;
-    uint32_t mask = 1u << (24u - alarm_id);
+    systimer_counter_value_t alarm = { .val = hal->us_to_ticks(target) };
 
-    dev[0] &= ~mask;
-
-    uint32_t lo = (uint32_t)ticks;
-    uint32_t hi = (uint32_t)(ticks >> 32) & SYSTIMER_VALUE_HI_MASK;
-
-    if (alarm_id == 0u) {
-        dev[7] = (dev[7] & ~SYSTIMER_VALUE_HI_MASK) | hi;
-        dev[8] = lo;
-        dev[20] = 1u;
-    } else if (alarm_id == 1u) {
-        dev[9] = (dev[9] & ~SYSTIMER_VALUE_HI_MASK) | hi;
-        dev[10] = lo;
-        dev[21] = 1u;
-    } else if (alarm_id == 2u) {
-        dev[11] = (dev[11] & ~SYSTIMER_VALUE_HI_MASK) | hi;
-        dev[12] = lo;
-        dev[22] = 1u;
-    }
-
-    dev[0] |= mask;
+    systimer_ll_enable_alarm(hal->dev, alarm_id, false);
+    systimer_ll_set_alarm_target(hal->dev, alarm_id, alarm.val);
+    systimer_ll_apply_alarm_value(hal->dev, alarm_id);
+    systimer_ll_enable_alarm(hal->dev, alarm_id, true);
 }
 
 void systimer_hal_set_alarm_period(systimer_hal_context_t *hal, uint32_t alarm_id, uint32_t period)
 {
-    volatile uint32_t *dev = hal->dev;
-    uint32_t mask = 1u << (24u - alarm_id);
-
-    dev[0] &= ~mask;
-
-    uint32_t ticks = (uint32_t)hal->us_to_ticks(period) & SYSTIMER_PERIOD_MASK;
-
-    if (alarm_id == 0u) {
-        dev[13] = (dev[13] & ~SYSTIMER_PERIOD_MASK) | ticks;
-    } else if (alarm_id == 1u) {
-        dev[14] = (dev[14] & ~SYSTIMER_PERIOD_MASK) | ticks;
-    } else if (alarm_id == 2u) {
-        dev[15] = (dev[15] & ~SYSTIMER_PERIOD_MASK) | ticks;
-    }
-
-    dev = hal->dev;
-    if (alarm_id == 0u) {
-        dev[20] = 1u;
-    } else if (alarm_id == 1u) {
-        dev[21] = 1u;
-    } else if (alarm_id == 2u) {
-        dev[22] = 1u;
-    }
-
-    dev[0] |= mask;
+    systimer_ll_enable_alarm(hal->dev, alarm_id, false);
+    systimer_ll_set_alarm_period(hal->dev, alarm_id, hal->us_to_ticks(period));
+    systimer_ll_apply_alarm_value(hal->dev, alarm_id);
+    systimer_ll_enable_alarm(hal->dev, alarm_id, true);
 }
 
 uint64_t systimer_hal_get_alarm_value(systimer_hal_context_t *hal, uint32_t alarm_id)
 {
-    volatile uint32_t *dev = hal->dev;
+    volatile uint32_t *dev = (volatile uint32_t *)hal->dev;
     uint32_t lo;
     uint32_t hi;
 
@@ -172,75 +336,37 @@ uint64_t systimer_hal_get_alarm_value(systimer_hal_context_t *hal, uint32_t alar
 
 void systimer_hal_counter_value_advance(systimer_hal_context_t *hal, uint32_t counter_id, int64_t time_us)
 {
-    uint64_t cur = systimer_hal_get_counter_value(hal, counter_id);
-    uint64_t val = cur + hal->us_to_ticks((uint64_t)time_us);
-    volatile uint32_t *dev = hal->dev;
-    uint32_t hi = (uint32_t)(val >> 32) & SYSTIMER_VALUE_HI_MASK;
-    uint32_t lo = (uint32_t)val;
+    systimer_counter_value_t new_count = {
+        .val = systimer_hal_get_counter_value(hal, counter_id) + hal->us_to_ticks(time_us),
+    };
 
-    if (counter_id == 0u) {
-        dev[3] = (dev[3] & ~SYSTIMER_VALUE_HI_MASK) | hi;
-        dev[4] = lo;
-        dev[23] = 1u;
-    } else if (counter_id == 1u) {
-        dev[5] = (dev[5] & ~SYSTIMER_VALUE_HI_MASK) | hi;
-        dev[6] = lo;
-        dev[24] = 1u;
-    }
+    systimer_ll_set_counter_value(hal->dev, counter_id, new_count.val);
+    systimer_ll_apply_counter_value(hal->dev, counter_id);
 }
 
 void systimer_hal_enable_counter(systimer_hal_context_t *hal, uint32_t counter_id)
 {
-    hal->dev[0] |= 1u << (30u - counter_id);
+    systimer_ll_enable_counter(hal->dev, counter_id);
 }
 
 void systimer_hal_select_alarm_mode(systimer_hal_context_t *hal, uint32_t alarm_id, uint32_t mode)
 {
-    if (mode == 0u) {
-        volatile uint32_t *dev = hal->dev;
-        if (alarm_id == 0u) {
-            dev[13] &= ~SYSTIMER_TARGET_MODE;
-        } else if (alarm_id == 1u) {
-            dev[14] &= ~SYSTIMER_TARGET_MODE;
-        } else if (alarm_id == 2u) {
-            dev[15] &= ~SYSTIMER_TARGET_MODE;
-        }
-    } else if (mode == 1u) {
-        volatile uint32_t *dev = hal->dev;
-        if (alarm_id == 0u) {
-            dev[13] |= SYSTIMER_TARGET_MODE;
-        } else if (alarm_id == 1u) {
-            dev[14] |= SYSTIMER_TARGET_MODE;
-        } else if (alarm_id == 2u) {
-            dev[15] |= SYSTIMER_TARGET_MODE;
-        }
+    switch (mode) {
+    case 0:
+        systimer_ll_set_period_mode(hal->dev, alarm_id, 0);
+        break;
+    case 1:
+        systimer_ll_set_period_mode(hal->dev, alarm_id, 1);
+        break;
     }
 }
 
 void systimer_hal_connect_alarm_counter(systimer_hal_context_t *hal, uint32_t alarm_id, uint32_t counter_id)
 {
-    volatile uint32_t *dev = hal->dev;
-    uint32_t bit = counter_id << SYSTIMER_TARGET_UNIT_BIT;
-    uint32_t mask = ~(1u << SYSTIMER_TARGET_UNIT_BIT);
-
-    if (alarm_id == 0u) {
-        dev[13] = (dev[13] & mask) | bit;
-    } else if (alarm_id == 1u) {
-        dev[14] = (dev[14] & mask) | bit;
-    } else if (alarm_id == 2u) {
-        dev[15] = (dev[15] & mask) | bit;
-    }
+    systimer_ll_set_unit_sel(hal->dev, alarm_id, counter_id);
 }
 
 void systimer_hal_counter_can_stall_by_cpu(systimer_hal_context_t *hal, uint32_t counter_id, uint32_t cpu_id, bool can)
 {
-    volatile uint32_t *dev = hal->dev;
-    uint32_t shift = (28u - cpu_id) - 2u * counter_id;
-    uint32_t mask = 1u << shift;
-
-    if (can) {
-        dev[0] |= mask;
-    } else {
-        dev[0] &= ~mask;
-    }
+    systimer_ll_counter_can_stall_by_cpu(hal->dev, counter_id, cpu_id, can);
 }

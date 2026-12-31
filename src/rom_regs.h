@@ -215,14 +215,109 @@ extern "C" {
 typedef struct {
     uint32_t pgm_data[8];
     uint32_t pgm_check_value[3];
-    uint32_t rd_wr_dis;
-    uint32_t rd_repeat_data0;
-    uint32_t rd_repeat_data1;
-    uint32_t rd_repeat_data2;
-    uint32_t rd_repeat_data3;
+    union {
+        struct {
+            uint32_t wr_dis: 32;
+        };
+        uint32_t val;
+    } rd_wr_dis;
+    union {
+        struct {
+            uint32_t rd_dis: 7;
+            uint32_t reserved7: 1;
+            uint32_t dis_icache: 1;
+            uint32_t dis_usb_jtag: 1;
+            uint32_t powerglitch_en: 1;
+            uint32_t dis_usb_serial_jtag: 1;
+            uint32_t dis_force_download: 1;
+            uint32_t spi_download_mspi_dis: 1;
+            uint32_t dis_twai: 1;
+            uint32_t jtag_sel_enable: 1;
+            uint32_t soft_dis_jtag: 3;
+            uint32_t dis_pad_jtag: 1;
+            uint32_t reserved20: 12;
+        };
+        uint32_t val;
+    } rd_repeat_data0;
+    union {
+        struct {
+            uint32_t reserved0: 16;
+            uint32_t wdt_delay_sel: 2;
+            uint32_t spi_boot_crypt_cnt: 3;
+            uint32_t secure_boot_key_revoke0: 1;
+            uint32_t secure_boot_key_revoke1: 1;
+            uint32_t secure_boot_key_revoke2: 1;
+            uint32_t key_purpose_0: 4;
+            uint32_t key_purpose_1: 4;
+        };
+        uint32_t val;
+    } rd_repeat_data1;
+    union {
+        struct {
+            uint32_t key_purpose_2: 4;
+            uint32_t key_purpose_3: 4;
+            uint32_t key_purpose_4: 4;
+            uint32_t key_purpose_5: 4;
+            uint32_t sec_dpa_level: 2;
+            uint32_t reserved18: 1;
+            uint32_t crypt_dpa_enable: 1;
+            uint32_t secure_boot_en: 1;
+            uint32_t secure_boot_aggressive_revoke: 1;
+            uint32_t powerglitch_en1: 5;
+            uint32_t reserved27: 1;
+            uint32_t flash_tpuw: 4;
+        };
+        uint32_t val;
+    } rd_repeat_data2;
+    union {
+        struct {
+            uint32_t dis_download_mode: 1;
+            uint32_t dis_direct_boot: 1;
+            uint32_t dis_usb_serial_jtag_rom_print: 1;
+            uint32_t reserved3: 1;
+            uint32_t dis_usb_serial_jtag_download_mode: 1;
+            uint32_t enable_security_download: 1;
+            uint32_t uart_print_control: 2;
+            uint32_t force_send_resume: 1;
+            uint32_t secure_version: 16;
+            uint32_t secure_boot_disable_fast_wake: 1;
+            uint32_t hys_en_pad0: 6;
+        };
+        uint32_t val;
+    } rd_repeat_data3;
     uint32_t rd_repeat_data4;
-    uint32_t rd_mac_spi_sys_0;
-    uint32_t rd_mac_spi_sys_1;
+    union {
+        struct {
+            uint32_t mac_0: 32;
+        };
+        uint32_t val;
+    } rd_mac_spi_sys_0;
+    union {
+        struct {
+            uint32_t mac_1: 16;
+            uint32_t mac_ext: 16;
+        };
+        uint32_t val;
+    } rd_mac_spi_sys_1;
+    uint32_t reserved04c[96];
+    union {
+        struct {
+            uint32_t op_code: 16;
+            uint32_t cfg_ecdsa_blk: 4;
+            uint32_t reserved20: 12;
+        };
+        uint32_t val;
+    } conf;
+    uint32_t status;
+    union {
+        struct {
+            uint32_t read_cmd: 1;
+            uint32_t pgm_cmd: 1;
+            uint32_t blk_num: 4;
+            uint32_t reserved6: 26;
+        };
+        uint32_t val;
+    } cmd;
 } efuse_dev_t;
 
 extern volatile efuse_dev_t EFUSE;

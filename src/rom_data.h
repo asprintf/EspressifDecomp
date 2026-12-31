@@ -14,6 +14,17 @@
 extern "C" {
 #endif
 
+struct rom_cache_op_cb;
+struct rom_cache_if;
+
+extern struct rom_cache_op_cb *rom_cache_internal_table_ptr;
+extern struct rom_cache_if *rom_cache_op_cb;
+/* ROM operations table; only the first slot is used so far. */
+struct ets_ops {
+    void (*delay_us)(uint32_t us);
+};
+
+extern const struct ets_ops *ets_ops_table_ptr;
 extern uint32_t s_cache_drom_mmu_size;
 extern uint32_t s_cache_irom_mmu_size;
 extern void *volatile common_mutex;

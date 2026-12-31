@@ -14,11 +14,12 @@ typedef struct {
     void *arg;
 } intr_handler_item_t;
 
+static intr_handler_item_t s_intr_handlers[32];
+
 void intr_handler_set(int int_no, void (*fn)(void *), void *arg)
 {
-    intr_handler_item_t *table = (intr_handler_item_t *)G_INTR_HANDLER_TBL;
-    table[int_no].handler = fn;
-    table[int_no].arg = arg;
+    s_intr_handlers[int_no].handler = fn;
+    s_intr_handlers[int_no].arg = arg;
 }
 
 void esprv_intc_int_enable(int int_no)
@@ -62,7 +63,7 @@ void esprv_intc_int_set_threshold(int threshold)
 
 void _global_interrupt_handler(int mcause)
 {
-    intr_handler_item_t *entry = &((intr_handler_item_t *)G_INTR_HANDLER_TBL)[mcause];
+    intr_handler_item_t *entry = &s_intr_handlers[mcause];
     if (entry->handler != 0) {
         entry->handler(entry->arg);
     }

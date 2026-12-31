@@ -23,7 +23,7 @@ typedef struct {
     uint8_t ways;
 } cache_layout_t;
 
-typedef struct {
+typedef struct rom_cache_op_cb {
     uint16_t (*get_size_cb)(void);
     uint32_t (*addr_through_cache)(uint32_t addr);
     void *pad1;
@@ -38,10 +38,16 @@ typedef struct {
                    void (*op_fn)(uint32_t, uint32_t));
 } rom_cache_op_cb_t;
 
-typedef struct {
+typedef struct rom_cache_if {
     void (*start_op)(void);
     void (*end_op)(void);
 } rom_cache_if_t;
+
+/* Defined here so that GCC addresses them through section anchors, as the ROM does. */
+rom_cache_op_cb_t *rom_cache_internal_table_ptr;
+rom_cache_if_t *rom_cache_op_cb;
+uint32_t s_cache_drom_mmu_size;
+uint32_t s_cache_irom_mmu_size;
 
 uint32_t Cache_Get_ICache_Line_Size(void)
 {
@@ -51,8 +57,7 @@ uint32_t Cache_Get_ICache_Line_Size(void)
 void Cache_Get_Mode(cache_mode_t *mode)
 {
     mode->icache_size = 0x4000u;
-    rom_cache_op_cb_t *cb = *(rom_cache_op_cb_t *volatile *)G_ROM_CACHE_OP_CB_ADDR;
-    mode->icache_ways = cb->get_size_cb();
+    mode->icache_ways = rom_cache_internal_table_ptr->get_size_cb();
     mode->dcache_flag = 8u;
 }
 
@@ -78,8 +83,7 @@ uint32_t Cache_Address_Through_Cache(uint32_t addr)
 
 void Cache_Invalidate_ICache_All(void)
 {
-    rom_cache_op_cb_t *cb = *(rom_cache_op_cb_t *volatile *)G_ROM_CACHE_OP_CB_ADDR;
-    cb->invalidate_addr(0u, 0u);
+    rom_cache_internal_table_ptr->invalidate_addr(0u, 0u);
 }
 
 void Cache_Mask_All(void)
@@ -99,8 +103,7 @@ uint32_t Cache_ICache_Preload_Done(void)
 
 void Cache_End_ICache_Preload(void)
 {
-    rom_cache_op_cb_t *cb = *(rom_cache_op_cb_t *volatile *)G_ROM_CACHE_OP_CB_ADDR;
-    cb->preload_end();
+    rom_cache_internal_table_ptr->preload_end();
 }
 
 void Cache_Enable_ICache_Autoload(void)
@@ -156,14 +159,14 @@ uint32_t Cache_Set_IDROM_MMU_Size(uint32_t irom_size, uint32_t drom_size)
     if ((irom_size | drom_size) & 3u) {
         return 1u;
     }
-    REG_WRITE(G_IROM_MMU_END_ADDR, irom_size);
-    REG_WRITE(G_DROM_MMU_SIZE_ADDR, drom_size);
+    s_cache_irom_mmu_size = irom_size;
+    s_cache_drom_mmu_size = drom_size;
     return 0u;
 }
 
 uint32_t Cache_Get_IROM_MMU_End(void)
 {
-    return REG_READ(G_IROM_MMU_END_ADDR);
+    return s_cache_irom_mmu_size;
 }
 
 uint32_t Cache_Get_DROM_MMU_End(void)
@@ -206,9 +209,8 @@ void Cache_Op_Addr(uint32_t addr, uint32_t size, uint32_t line_size, uint32_t ma
     uint32_t chunk_max = max_items * line_size;
     uint32_t remain = (size + align_mask + offset) & ~align_mask;
 
-    rom_cache_if_t *iface = *(rom_cache_if_t *volatile *)G_ROM_CACHE_IF_PTR_ADDR;
-    if (iface && iface->start_op) {
-        iface->start_op();
+    if (rom_cache_op_cb && rom_cache_op_cb->start_op) {
+        rom_cache_op_cb->start_op();
     }
     while (remain != 0u) {
         uint32_t boundary = (cur + chunk_max) & -chunk_max;
@@ -220,8 +222,8 @@ void Cache_Op_Addr(uint32_t addr, uint32_t size, uint32_t line_size, uint32_t ma
         cur += step;
         remain -= step;
     }
-    if (iface && iface->end_op) {
-        iface->end_op();
+    if (rom_cache_op_cb && rom_cache_op_cb->end_op) {
+        rom_cache_op_cb->end_op();
     }
 }
 
@@ -259,12 +261,11 @@ void Cache_Freeze_ICache_Enable(uint32_t mode)
 
 int Cache_Invalidate_Addr(uint32_t addr, uint32_t size)
 {
-    rom_cache_op_cb_t *cb = *(rom_cache_op_cb_t *volatile *)G_ROM_CACHE_OP_CB_ADDR;
-    if (!cb->addr_through_cache(addr) || !cb->addr_through_cache(addr + size - 1u)) {
+    if (!rom_cache_internal_table_ptr->addr_through_cache(addr) || !rom_cache_internal_table_ptr->addr_through_cache(addr + size - 1u)) {
         return 1;
     }
-    uint32_t line_size = cb->get_size_cb();
-    return cb->op_addr(addr, size, line_size, 0x800000u, cb->invalidate_addr);
+    uint32_t line_size = rom_cache_internal_table_ptr->get_size_cb();
+    return rom_cache_internal_table_ptr->op_addr(addr, size, line_size, 0x800000u, rom_cache_internal_table_ptr->invalidate_addr);
 }
 
 void Cache_Disable_ICache_Autoload(void)
@@ -278,22 +279,20 @@ void Cache_Disable_ICache_Autoload(void)
 
 int Cache_Lock_Addr(uint32_t addr, uint32_t size)
 {
-    rom_cache_op_cb_t *cb = *(rom_cache_op_cb_t *volatile *)G_ROM_CACHE_OP_CB_ADDR;
-    if (!cb->addr_through_cache(addr) || !cb->addr_through_cache(addr + size - 1u)) {
+    if (!rom_cache_internal_table_ptr->addr_through_cache(addr) || !rom_cache_internal_table_ptr->addr_through_cache(addr + size - 1u)) {
         return 1;
     }
-    uint32_t line_size = cb->get_size_cb();
-    return cb->op_addr(addr, size, line_size, 0x8000u, cb->lock_addr);
+    uint32_t line_size = rom_cache_internal_table_ptr->get_size_cb();
+    return rom_cache_internal_table_ptr->op_addr(addr, size, line_size, 0x8000u, rom_cache_internal_table_ptr->lock_addr);
 }
 
 int Cache_Unlock_Addr(uint32_t addr, uint32_t size)
 {
-    rom_cache_op_cb_t *cb = *(rom_cache_op_cb_t *volatile *)G_ROM_CACHE_OP_CB_ADDR;
-    if (!cb->addr_through_cache(addr) || !cb->addr_through_cache(addr + size - 1u)) {
+    if (!rom_cache_internal_table_ptr->addr_through_cache(addr) || !rom_cache_internal_table_ptr->addr_through_cache(addr + size - 1u)) {
         return 1;
     }
-    uint32_t line_size = cb->get_size_cb();
-    return cb->op_addr(addr, size, line_size, 0x8000u, cb->unlock_addr);
+    uint32_t line_size = rom_cache_internal_table_ptr->get_size_cb();
+    return rom_cache_internal_table_ptr->op_addr(addr, size, line_size, 0x8000u, rom_cache_internal_table_ptr->unlock_addr);
 }
 
 uint32_t Cache_Disable_ICache(void)
@@ -304,22 +303,20 @@ uint32_t Cache_Disable_ICache(void)
     }
     while (!(REG_READ(CACHE_L1_INV_CTRL_REG) & 16u)) {
     }
-    rom_cache_op_cb_t *const volatile *cb_p = (rom_cache_op_cb_t *const volatile *)G_ROM_CACHE_OP_CB_ADDR;
-    uint32_t val = (*cb_p)->disable_preload(0u);
-    (*cb_p)->resume_preload(val);
-    (*cb_p)->invalidate_addr(0u, 0u);
+    uint32_t val = rom_cache_internal_table_ptr->disable_preload(0u);
+    rom_cache_internal_table_ptr->resume_preload(val);
+    rom_cache_internal_table_ptr->invalidate_addr(0u, 0u);
     return autoload;
 }
 
 uint32_t Cache_Suspend_ICache(void)
 {
     REG_SET_BIT(CACHE_L1_CACHE_BUS_CTRL_REG, 3u);
-    rom_cache_op_cb_t *cb = *(rom_cache_op_cb_t *volatile *)G_ROM_CACHE_OP_CB_ADDR;
-    uint32_t autoload = cb->suspend_autoload();
+    uint32_t autoload = rom_cache_internal_table_ptr->suspend_autoload();
     while (!(REG_READ(CACHE_L1_PRELOAD_CTRL_REG) & 2u)) {
     }
-    uint32_t val = cb->disable_preload(0u);
-    cb->resume_preload(val);
+    uint32_t val = rom_cache_internal_table_ptr->disable_preload(0u);
+    rom_cache_internal_table_ptr->resume_preload(val);
     return autoload;
 }
 
@@ -378,8 +375,7 @@ void Cache_MSPI_MMU_Set(uint32_t ext_ram, uint32_t vaddr, uint32_t paddr, uint32
 
 uint32_t Cache_Start_ICache_Preload(uint32_t addr, uint32_t size, uint32_t order)
 {
-    rom_cache_op_cb_t *cb = *(rom_cache_op_cb_t *volatile *)G_ROM_CACHE_OP_CB_ADDR;
-    uint32_t autoload = cb->suspend_autoload();
+    uint32_t autoload = rom_cache_internal_table_ptr->suspend_autoload();
     REG_WRITE(0x600C80DCu, addr);
     if (order != 0u) {
         REG_SET_BIT(0x600C80D8u, 4u);

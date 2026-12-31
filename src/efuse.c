@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-/* CFLAGS: -Os -msave-restore */
+/* CFLAGS: -Os -msave-restore -fstrict-volatile-bitfields */
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -34,77 +34,75 @@ uint32_t ets_efuse_count_unused_key_blocks(void)
 
 bool ets_efuse_download_modes_disabled(void)
 {
-    return (EFUSE.rd_repeat_data3 & 1u) != 0u;
+    return EFUSE.rd_repeat_data3.dis_download_mode;
 }
 
 bool ets_efuse_direct_boot_mode_disabled(void)
 {
-    return ((EFUSE.rd_repeat_data3 >> 1) & 1u) != 0u;
+    return EFUSE.rd_repeat_data3.dis_direct_boot;
 }
 
 uint32_t ets_efuse_get_uart_print_control(void)
 {
-    return (EFUSE.rd_repeat_data3 >> 6) & 3u;
+    return EFUSE.rd_repeat_data3.uart_print_control;
 }
 
 uint32_t ets_efuse_usb_print_is_disabled(void)
 {
-    return ((EFUSE.rd_repeat_data3 >> 2) & 1u) || ((EFUSE.rd_repeat_data0 >> 11) & 1u);
+    return EFUSE.rd_repeat_data3.dis_usb_serial_jtag_rom_print || EFUSE.rd_repeat_data0.dis_usb_serial_jtag;
 }
 
 bool ets_efuse_usb_download_mode_disabled(uint32_t mode)
 {
-    if (mode == 3u && ((EFUSE.rd_repeat_data0 >> 11) & 1u) == 0u) {
-        if ((EFUSE.rd_repeat_data3 >> 4) & 1u) {
-            return true;
-        }
-        return (EFUSE.rd_repeat_data3 & 1u) != 0u;
+    bool ret = true;
+
+    if (mode == 3u && !EFUSE.rd_repeat_data0.dis_usb_serial_jtag) {
+        bool usb = EFUSE.rd_repeat_data3.dis_usb_serial_jtag_download_mode;
+
+        ret = EFUSE.rd_repeat_data3.dis_download_mode || usb;
     }
-    return true;
+    return ret;
 }
 
 bool ets_efuse_usb_device_disabled(void)
 {
-    return ((EFUSE.rd_repeat_data0 >> 11) & 1u) != 0u;
+    return EFUSE.rd_repeat_data0.dis_usb_serial_jtag;
 }
 
 bool ets_efuse_force_send_resume(void)
 {
-    return ((EFUSE.rd_repeat_data3 >> 8) & 1u) != 0u;
+    return EFUSE.rd_repeat_data3.force_send_resume;
 }
 
 bool ets_efuse_security_download_modes_enabled(void)
 {
-    if ((EFUSE.rd_repeat_data3 >> 5) & 1u) {
-        return !(EFUSE.rd_repeat_data3 & 1u);
-    }
-    return false;
+    return EFUSE.rd_repeat_data3.enable_security_download && !EFUSE.rd_repeat_data3.dis_download_mode;
 }
 
 bool ets_efuse_secure_boot_enabled(void)
 {
-    return ((EFUSE.rd_repeat_data2 >> 20) & 1u) != 0u;
+    return EFUSE.rd_repeat_data2.secure_boot_en;
 }
 
 bool ets_efuse_secure_boot_aggressive_revoke_enabled(void)
 {
-    return ((EFUSE.rd_repeat_data2 >> 21) & 1u) != 0u;
+    return EFUSE.rd_repeat_data2.secure_boot_aggressive_revoke;
 }
 
 bool ets_efuse_secure_boot_fast_wake_enabled(void)
 {
-    return !((EFUSE.rd_repeat_data3 >> 25) & 1u);
+    return !EFUSE.rd_repeat_data3.secure_boot_disable_fast_wake;
 }
 
 bool ets_efuse_cache_encryption_enabled(void)
 {
-    uint32_t cnt = (EFUSE.rd_repeat_data1 >> 18) & 7u;
+    uint32_t cnt = EFUSE.rd_repeat_data1.spi_boot_crypt_cnt;
     return (((cnt >> 2) ^ (cnt >> 1) ^ cnt) & 1u) != 0u;
 }
 
 uint32_t ets_efuse_get_flash_delay_us(void)
 {
-    uint32_t val = (EFUSE.rd_repeat_data2 >> 28);
+    uint32_t val = EFUSE.rd_repeat_data2.flash_tpuw;
     if (val == 15u) {
         val = 30u;
     }
@@ -118,33 +116,33 @@ static const uint32_t s_efuse_block_addrs[10] = {
 
 int ets_efuse_read(void)
 {
-    REG_WRITE(EFUSE_CONF_REG, (REG_READ(EFUSE_CONF_REG) & 0xFFFF0000u) | 0x5AA5u);
-    REG_SET_BIT(EFUSE_CMD_REG, 1u);
-    while (REG_READ(EFUSE_CMD_REG) & 1u) {
+    EFUSE.conf.op_code = 0x5AA5u;
+    EFUSE.cmd.read_cmd = 1;
+    while (EFUSE.cmd.read_cmd) {
     }
-    while (REG_READ(EFUSE_CMD_REG) & 1u) {
+    while (EFUSE.cmd.read_cmd) {
     }
     return 0;
 }
 
 void ets_efuse_clear_program_registers(void)
 {
-    for (uint32_t addr = EFUSE_PGM_DATA0_REG; addr <= 0x600B081Cu; addr += 4u) {
-        REG_WRITE(addr, 0u);
+    for (volatile uint32_t *p = &EFUSE.pgm_data[0]; p <= &EFUSE.pgm_data[7]; p++) {
+        *p = 0;
     }
-    for (uint32_t addr = EFUSE_PGM_CHECK_VALUE0_REG; addr <= 0x600B0828u; addr += 4u) {
-        REG_WRITE(addr, 0u);
+    for (volatile uint32_t *p = &EFUSE.pgm_check_value[0]; p <= &EFUSE.pgm_check_value[2]; p++) {
+        *p = 0;
     }
 }
 
-bool ets_efuse_program(uint32_t block)
+__attribute__((noinline)) bool ets_efuse_program(uint32_t block)
 {
     if (block > 10u) {
         return true;
     }
-    REG_WRITE(EFUSE_CONF_REG, 0x5A5Au);
-    REG_WRITE(EFUSE_CMD_REG, (block << 2) | 2u);
-    while (REG_READ(EFUSE_CMD_REG) & 2u) {
+    EFUSE.conf.val = 0x5A5Au;
+    EFUSE.cmd.val = (block << 2) | 2u;
+    while (EFUSE.cmd.pgm_cmd) {
     }
     ets_efuse_clear_program_registers();
     return ets_efuse_read() != 0;
@@ -162,17 +160,17 @@ uint32_t ets_efuse_get_key_purpose(uint32_t block)
 {
     switch (block) {
     case 4u:
-        return (EFUSE.rd_repeat_data1 >> 24) & 0xFu;
+        return EFUSE.rd_repeat_data1.key_purpose_0;
     case 5u:
-        return (EFUSE.rd_repeat_data1 >> 28) & 0xFu;
+        return EFUSE.rd_repeat_data1.key_purpose_1;
     case 6u:
-        return EFUSE.rd_repeat_data2 & 0xFu;
+        return EFUSE.rd_repeat_data2.key_purpose_2;
     case 7u:
-        return (EFUSE.rd_repeat_data2 >> 4) & 0xFu;
+        return EFUSE.rd_repeat_data2.key_purpose_3;
     case 8u:
-        return (EFUSE.rd_repeat_data2 >> 8) & 0xFu;
+        return EFUSE.rd_repeat_data2.key_purpose_4;
     case 9u:
-        return (EFUSE.rd_repeat_data2 >> 12) & 0xFu;
+        return EFUSE.rd_repeat_data2.key_purpose_5;
     default:
         return 12u;
     }
@@ -202,13 +200,13 @@ uint32_t ets_efuse_key_block_unused(uint32_t block)
         return 0u;
     }
     uint32_t bit = 1u << (block - 4u);
-    if ((EFUSE.rd_repeat_data0 & 0x7Fu & bit) != 0u) {
+    if ((EFUSE.rd_repeat_data0.rd_dis & bit) != 0u) {
         return 0u;
     }
-    if ((EFUSE.rd_wr_dis & (bit << 23)) != 0u) {
+    if ((EFUSE.rd_wr_dis.val & (bit << 23)) != 0u) {
         return 0u;
     }
-    if ((EFUSE.rd_wr_dis & (bit << 8)) != 0u) {
+    if ((EFUSE.rd_wr_dis.val & (bit << 8)) != 0u) {
         return 0u;
     }
     uint32_t base = s_efuse_block_addrs[block];
@@ -222,14 +220,11 @@ uint32_t ets_efuse_key_block_unused(uint32_t block)
 
 uint32_t ets_efuse_jtag_disabled(void)
 {
-    uint32_t data0 = EFUSE.rd_repeat_data0;
-    if ((data0 & 0x80000u) != 0u) {
-        if ((data0 & 0x200u) != 0u) {
-            return 1u;
-        }
+    if (EFUSE.rd_repeat_data0.dis_pad_jtag && EFUSE.rd_repeat_data0.dis_usb_jtag) {
+        return 1u;
     }
     uint32_t parity = 0u;
-    for (uint32_t val = (data0 >> 16) & 7u; val != 0u; val >>= 1) {
+    for (uint32_t val = EFUSE.rd_repeat_data0.soft_dis_jtag; val != 0u; val >>= 1) {
         if ((val & 1u) != 0u) {
             parity ^= 1u;
         }
@@ -237,18 +232,20 @@ uint32_t ets_efuse_jtag_disabled(void)
     return parity;
 }
 
-uint8_t *ets_efuse_get_mac(uint8_t *mac)
+uint8_t * ets_efuse_get_mac(uint8_t *mac)
 {
-    uint32_t r0 = EFUSE.rd_mac_spi_sys_0;
-    uint32_t r1 = EFUSE.rd_mac_spi_sys_1;
-    mac[5] = (uint8_t)r0;
-    mac[4] = (uint8_t)(r0 >> 8);
-    mac[3] = (uint8_t)(r0 >> 16);
-    mac[2] = (uint8_t)(r0 >> 24);
-    mac[1] = (uint8_t)r1;
-    mac[0] = (uint8_t)(r1 >> 8);
-    mac[7] = (uint8_t)(r1 >> 16);
-    mac[6] = (uint8_t)(r1 >> 24);
+    uint32_t mac_0 = EFUSE.rd_mac_spi_sys_0.mac_0;
+    uint32_t mac_1 = EFUSE.rd_mac_spi_sys_1.mac_1;
+    uint32_t mac_ext = EFUSE.rd_mac_spi_sys_1.mac_ext;
+
+    mac[5] = (uint8_t)(mac_0);
+    mac[4] = (uint8_t)(mac_0 >> 8);
+    mac[3] = (uint8_t)(mac_0 >> 16);
+    mac[2] = (uint8_t)(mac_0 >> 24);
+    mac[1] = (uint8_t)(mac_1);
+    mac[0] = (uint8_t)(mac_1 >> 8);
+    mac[7] = (uint8_t)(mac_ext);
+    mac[6] = (uint8_t)(mac_ext >> 8);
     return mac;
 }
 

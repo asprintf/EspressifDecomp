@@ -15,8 +15,10 @@
 #define ETS_SHA_CTX_SIZE  216u
 #define ETS_SHA_ERR_PARAM 258
 
-static const uint8_t s_sha_digest_len[3] = { 20, 28, 32 };
-static const uint8_t s_sha_block_len[3] = { 64, 64, 64 };
+/* Per type (SHA-1, SHA-224, SHA-256). SHA-224 keeps 32 bytes of state but outputs 28. */
+static const uint8_t sha_state_bytes[3] = { 20, 32, 32 };
+static const uint8_t sha_result_bytes[3] = { 20, 28, 32 };
+static const uint8_t sha_block_bytes[3] = { 64, 64, 64 };
 
 void ets_sha_enable(void)
 {
@@ -59,7 +61,7 @@ void ets_sha_get_state(ets_sha_ctx_t *ctx)
 {
     while (REG_READ(SHA_BUSY_REG) != 0) {
     }
-    uint32_t len = s_sha_digest_len[ctx->mode] & 0xFCu;
+    uint32_t len = sha_state_bytes[ctx->mode] & 0xFCu;
     uint32_t offset = 0;
     while (offset != len) {
         *(uint32_t *)((uint8_t *)ctx->state + offset) = REG_READ(SHA_H_BASE + offset);
@@ -80,7 +82,7 @@ void ets_sha_clone(ets_sha_ctx_t *dst, const ets_sha_ctx_t *src)
 void ets_sha_process(ets_sha_ctx_t *ctx, const uint8_t *block)
 {
     uint32_t mode = ctx->mode;
-    uint32_t block_len = s_sha_block_len[mode] & 0xFCu;
+    uint32_t block_len = sha_block_bytes[mode] & 0xFCu;
     REG_WRITE(SHA_MODE_REG, mode);
     for (uint32_t i = 0; i != block_len; i += 4u) {
         REG_WRITE(SHA_M_MEM_REG + i, *(const uint32_t *)(block + i));
@@ -88,7 +90,7 @@ void ets_sha_process(ets_sha_ctx_t *ctx, const uint8_t *block)
     while (REG_READ(SHA_BUSY_REG) != 0u) {
     }
     if (ctx->state_flag != 0u && ctx->cached == 0u) {
-        uint32_t state_len = s_sha_digest_len[mode] & 0xFCu;
+        uint32_t state_len = sha_state_bytes[mode] & 0xFCu;
         for (uint32_t i = 0; i != state_len; i += 4u) {
             REG_WRITE(SHA_H_BASE + i, *(const uint32_t *)((const uint8_t *)ctx->state + i));
         }
@@ -107,7 +109,7 @@ void ets_sha_update(void *ctx_ptr, const void *input_ptr, uint32_t ilen, int kee
 {
     ets_sha_ctx_t *ctx = (ets_sha_ctx_t *)ctx_ptr;
     const uint8_t *input = (const uint8_t *)input_ptr;
-    uint32_t bsize = s_sha_block_len[ctx->mode];
+    uint32_t bsize = sha_block_bytes[ctx->mode];
     uint32_t left = (ctx->total[0] >> 3) & (bsize - 1u);
     uint32_t bits = ilen * 8u;
     ctx->total[0] += bits;
@@ -128,9 +130,9 @@ void ets_sha_update(void *ctx_ptr, const void *input_ptr, uint32_t ilen, int kee
             left = 0u;
         }
     }
-    while (ilen >= s_sha_block_len[ctx->mode]) {
+    while (ilen >= sha_block_bytes[ctx->mode]) {
         ets_sha_process(ctx, input);
-        uint32_t step = s_sha_block_len[ctx->mode];
+        uint32_t step = sha_block_bytes[ctx->mode];
         input += step;
         ilen -= step;
     }
@@ -155,10 +157,10 @@ int ets_sha_finish(void *ctx_ptr, uint8_t *output)
     uint32_t msg_len[2];
     msg_len[0] = sha_bswap32(ctx->total[1]);
     msg_len[1] = sha_bswap32(ctx->total[0]);
-    uint8_t last = (uint8_t)((ctx->total[0] >> 3) & (s_sha_block_len[ctx->mode] - 1u));
+    uint8_t last = (uint8_t)((ctx->total[0] >> 3) & (sha_block_bytes[ctx->mode] - 1u));
     uint8_t padn = (last < 56u) ? (uint8_t)(56u - last) : (uint8_t)(120u - last);
     ets_sha_update(ctx, s_sha_padding, padn, 0);
     ets_sha_update(ctx, msg_len, 8u, 1);
-    memcpy(output, ctx->state, s_sha_digest_len[ctx->mode]);
+    memcpy(output, ctx->state, sha_result_bytes[ctx->mode]);
     return 0;
 }

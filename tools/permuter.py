@@ -6,6 +6,7 @@ Adapted from NspireDecomp/tools/arm_permuter.py:
   - Applies clean, idiomatic C mutations (commutative swaps, comparison flips,
     statement/decl swaps, assign forms, literal u-suffix, local signedness,
     ternary/if swaps).
+  - Compiles candidates in parallel and never compiles the same body twice.
   - Scores directly via tools/match_c.py with a RISC-V-aware instruction cost:
       0   = exact normalized match
       12  = same mnemonic + immediate/reloc family, register-only diff
@@ -14,16 +15,18 @@ Adapted from NspireDecomp/tools/arm_permuter.py:
   - Optional --diag tests common GCC optimization flags (diagnostic only).
 
 usage:
-  tools/permuter.py FUNC [-t SECS] [--diag] [--seed N]
+  tools/permuter.py FUNC [-t SECS] [-j JOBS] [--diag] [--seed N]
 """
 import argparse
 import difflib
+import os
 import random
 import re
 import subprocess
 import sys
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -97,6 +100,29 @@ def find_func_file(name: str) -> Path | None:
     return None
 
 
+RETYPE = {
+    "int": ("uint32_t",), "uint32_t": ("int", "size_t"), "size_t": ("uint32_t",), "int32_t": ("uint32_t",),
+    "uint8_t": ("uint32_t", "int"), "uint16_t": ("uint32_t",), "bool": ("int", "uint32_t"),
+}
+# (pattern, replacement) pairs. Some change behaviour in corner cases: review a match before keeping it.
+EXTRA_MUTATIONS = [
+    # local type
+    (r"^([ \t]+)(int|uint32_t|size_t|int32_t|uint8_t|uint16_t|bool)(?= \w+\s*[=;])",
+     lambda m, rng: m[1] + rng.choice(RETYPE[m[2]])),
+    # split a declaration from its initialiser
+    (r"^([ \t]+)(int|uint32_t|size_t|uint8_t|uint16_t|bool) (\w+) = ([^;]+);",
+     lambda m, rng: f"{m[1]}{m[2]} {m[3]};\n{m[1]}{m[3]} = {m[4]};"),
+    # test against zero
+    (r"\bif \((\w+(?:->\w+|\.\w+)*) != 0u?\)", lambda m, rng: f"if ({m[1]})"),
+    (r"\bif \((\w+(?:->\w+|\.\w+)*)\)", lambda m, rng: f"if ({m[1]} != 0)"),
+    # invert an if / else with single-level blocks
+    (r"^([ \t]+)if \(([^\n]+)\) \{\n((?:\1    [^\n]*\n)+)\1\} else \{\n((?:\1    [^\n]*\n)+)\1\}",
+     lambda m, rng: f"{m[1]}if (!({m[2]})) {{\n{m[4]}{m[1]}}} else {{\n{m[3]}{m[1]}}}"),
+    # loop condition
+    (r"(?<=; )(\w+) < (\w+)(?=;)", lambda m, rng: f"{m[1]} != {m[2]}"),
+]
+
+
 def mutate_body(body: str, rng: random.Random) -> str:
     ops = []
     # 1. Flip comparison operand order: (a < b) -> (b > a)
@@ -120,9 +146,17 @@ def mutate_body(body: str, rng: random.Random) -> str:
     if re.search(r"\b(\w+)\s*([+|&^])\s*(\w+)\b", body):
         ops.append("comm_swap")
 
+    extra = [(m, repl) for pattern, make in EXTRA_MUTATIONS for m in re.finditer(pattern, body, re.M)
+             for repl in [make(m, rng)]]
+    if extra:
+        ops += ["extra"] * 3
+
     if not ops:
         return body
     choice = rng.choice(ops)
+    if choice == "extra":
+        m, repl = rng.choice(extra)
+        return body[: m.start()] + repl + body[m.end() :]
     if choice == "cmp_flip":
         matches = list(re.finditer(r"\b(\w+)\s*(==|!=|<=|>=|<|>)\s*(\w+)\b", body))
         m = rng.choice(matches)
@@ -165,6 +199,8 @@ def compile_and_score(
     func_name: str,
     rom_toks: list[tuple[str, str]],
     extra_opt: list[str] | None = None,
+    data_syms: dict[str, int] | None = None,
+    src_dir: Path = ROOT / "src",
 ) -> tuple[int | None, list[tuple[str, str]]]:
     gcc = tc_bin / f"{prefix}gcc"
     with tempfile.TemporaryDirectory() as td:
@@ -173,11 +209,11 @@ def compile_and_score(
         cfile.write_text(src_text)
         opt = extra_opt if extra_opt is not None else cfg.get("default_opt", ["-Os"])
         cflags = opt + list(cfg.get("base_cflags", []))
-        res = subprocess.run([str(gcc)] + cflags + ["-I", str(ROOT / "src"), "-c", str(cfile), "-o", str(ofile)],
+        res = subprocess.run([str(gcc), "-pipe"] + cflags + ["-I", str(ROOT / "src"), "-iquote", str(src_dir), "-c", str(cfile), "-o", str(ofile)],
                              capture_output=True, text=True)
         if res.returncode != 0:
             return None, []
-        obj_toks = match_c.parse_objdump_section(tc_bin, prefix, ofile, func_name)
+        obj_toks = match_c.parse_objdump_section(tc_bin, prefix, ofile, func_name, data_syms)
         return riscv_cost(rom_toks, obj_toks), obj_toks
 
 
@@ -185,6 +221,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("func")
     ap.add_argument("-t", "--time", type=float, default=15.0)
+    ap.add_argument("-j", "--jobs", type=int, default=os.cpu_count() or 1)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--diag", action="store_true")
     args = ap.parse_args(argv)
@@ -196,12 +233,19 @@ def main(argv=None) -> int:
 
     name_addrs = match_c.load_names()
     addr_names = {a: n for n, a in name_addrs.items()}
+    addr_names.update(match_c.load_save_restore_syms(tc, prefix, cfg))
+    data_syms = match_c.load_data_syms()
     func_sizes = match_c.load_funcs()
     if args.func not in name_addrs:
         sys.exit(f"permuter: unknown function {args.func} in decomp/names.tsv")
     addr = name_addrs[args.func]
     size = func_sizes.get(addr, 0)
     rom_data = (ROOT / cfg["rom_path"]).read_bytes()[: int(cfg["rom_size"], 16)]
+    rom_base = int(cfg["rom_base"], 16)
+    for a, n in match_c.load_libgcc_sym_addrs(tc, prefix, cfg, rom_data, rom_base).items():
+        addr_names.setdefault(a, n)
+    for a, n in match_c.load_rom_funcs_unnamed().items():
+        addr_names.setdefault(a, n)
     rom_toks = match_c.parse_rom_slice(tc, prefix, rom_data, int(cfg["rom_base"], 16), addr, size, addr_names)
 
     src_path = find_func_file(args.func)
@@ -213,14 +257,16 @@ def main(argv=None) -> int:
     b_start, b_end = span
 
     file_opt = build.file_cflags(src_path, cfg)[: -len(cfg.get("base_cflags", []))] if cfg.get("base_cflags") else cfg.get("default_opt", ["-Os"])
-    base_cost, _ = compile_and_score(tc, prefix, cfg, orig_text, args.func, rom_toks, extra_opt=file_opt)
+    def score(text: str, opt: list[str]) -> int | None:
+        return compile_and_score(tc, prefix, cfg, text, args.func, rom_toks, opt, data_syms, src_path.parent)[0]
+
+    base_cost = score(orig_text, file_opt)
     print(f"permuter: {args.func} @ 0x{addr:08X} ({src_path.relative_to(ROOT)}) baseline cost={base_cost}")
 
     if args.diag:
         print("diag: testing optimization flags (diagnostic only):")
         for fl in DIAG_FLAGS:
-            c, _ = compile_and_score(tc, prefix, cfg, orig_text, args.func, rom_toks, extra_opt=fl)
-            print(f"  {' '.join(fl):45s} cost={c}")
+            print(f"  {' '.join(fl):45s} cost={score(orig_text, fl)}")
 
     if base_cost == 0:
         print("permuter: already a 0-cost exact match!")
@@ -230,24 +276,38 @@ def main(argv=None) -> int:
     best_cost = base_cost if base_cost is not None else 10**9
     best_body = orig_text[b_start:b_end]
     cur_body = best_body
+    seen = {best_body}
     iters = 0
+    stale = 0
     deadline = time.monotonic() + args.time
-    while time.monotonic() < deadline:
-        iters += 1
-        cand_body = mutate_body(cur_body if rng.random() < 0.7 else best_body, rng)
-        cand_text = orig_text[:b_start] + cand_body + orig_text[b_end:]
-        c, _ = compile_and_score(tc, prefix, cfg, cand_text, args.func, rom_toks, extra_opt=file_opt)
-        if c is None:
-            continue
-        if c < best_cost:
-            best_cost = c
-            best_body = cand_body
-            cur_body = cand_body
-            print(f"  [iter {iters}] NEW BEST cost={best_cost}")
-            if best_cost == 0:
-                break
-        elif c <= best_cost + 25:
-            cur_body = cand_body
+    with ThreadPoolExecutor(args.jobs) as pool:
+        while time.monotonic() < deadline and best_cost != 0 and stale < 200:
+            batch: list[str] = []
+            for _ in range(args.jobs * 20):
+                body = mutate_body(cur_body if rng.random() < 0.7 else best_body, rng)
+                if body not in seen:
+                    seen.add(body)
+                    batch.append(body)
+                if len(batch) == args.jobs:
+                    break
+            if not batch:
+                # Every neighbour was tried: walk away from the current body, then give up.
+                stale += 1
+                cur_body = mutate_body(mutate_body(cur_body, rng), rng)
+                continue
+            stale = 0
+            texts = [orig_text[:b_start] + body + orig_text[b_end:] for body in batch]
+            for body, c in zip(batch, pool.map(lambda t: score(t, file_opt), texts)):
+                iters += 1
+                if c is None:
+                    continue
+                if c < best_cost:
+                    best_cost = c
+                    best_body = body
+                    cur_body = body
+                    print(f"  [iter {iters}] NEW BEST cost={best_cost}")
+                elif c <= best_cost + 25:
+                    cur_body = body
 
     print(f"permuter: finished {iters} iters, best cost={best_cost}")
     if best_body != orig_text[b_start:b_end]:

@@ -3429,25 +3429,25 @@
       "name": "spi_flash_chip_generic_erase_chip",
       "obj_insns": 39,
       "rom_insns": 39,
-      "score": 0.9487,
+      "score": 1.0,
       "src": "src/spi_flash_chip_generic.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000EFB4": {
       "name": "spi_flash_chip_generic_erase_sector",
       "obj_insns": 41,
       "rom_insns": 41,
-      "score": 0.9512,
+      "score": 1.0,
       "src": "src/spi_flash_chip_generic.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000F014": {
       "name": "spi_flash_chip_generic_erase_block",
       "obj_insns": 41,
       "rom_insns": 41,
-      "score": 0.9512,
+      "score": 1.0,
       "src": "src/spi_flash_chip_generic.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000F074": {
       "name": "spi_flash_chip_generic_page_program",
@@ -3579,9 +3579,9 @@
     },
     "0x4000F59E": {
       "name": "spi_flash_common_set_io_mode",
-      "obj_insns": 60,
+      "obj_insns": 61,
       "rom_insns": 60,
-      "score": 0.65,
+      "score": 0.7769,
       "src": "src/spi_flash_chip_generic.c",
       "status": "diff"
     },
@@ -5530,7 +5530,7 @@
       "status": "match"
     }
   },
-  "matched": 586,
+  "matched": 589,
   "target": "esp32h2",
   "total": 692
 }

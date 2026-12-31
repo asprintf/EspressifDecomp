@@ -5,6 +5,7 @@
  */
 /* CFLAGS: -Os -msave-restore -fno-expensive-optimizations */
 
+#include <stddef.h>
 #include <stdint.h>
 #include <string.h>
 #include "rom_ext.h"
@@ -157,6 +158,17 @@ int GetSecurityInfoProc(const void *pkt, uint32_t *err, void *out_buf)
     return 0;
 }
 
+/* The start of miniz's inflator state: tinfl_init() only has to clear m_state. */
+typedef struct {
+    uint32_t m_state;
+} tinfl_decompressor;
+
+#define TINFL_FLAG_PARSE_ZLIB_HEADER    1u
+#define TINFL_FLAG_HAS_MORE_INPUT       2u
+
+int tinfl_decompress(tinfl_decompressor *r, const uint8_t *in_next, size_t *in_size, uint8_t *out_start,
+                     uint8_t *out_next, size_t *out_size, uint32_t flags);
+
 typedef struct {
     uint32_t remain_size;
     uint32_t total_size;
@@ -169,7 +181,7 @@ typedef struct {
     uint8_t pad[3];
     uint8_t *buf_ptr;
     uint8_t buf[32768];
-    uint32_t inflated_size;
+    tinfl_decompressor inflator;
 } flash_dwnld_ctx_t;
 
 int FlashDwnLdStartMsgProc(const uart_dwnld_pkt_t *pkt, uint32_t *err, flash_dwnld_ctx_t *ctx)
@@ -217,7 +229,7 @@ int FlashDwnLdDeflatedStartMsgProc(const uart_dwnld_pkt_t *pkt, uint32_t *err, f
     ctx->written_size = 0u;
     ctx->start_addr = 0u;
     ctx->encrypted = 0u;
-    ctx->inflated_size = 0u;
+    ctx->inflator.m_state = 0u;
     ctx->buf_ptr = ctx->buf;
     if (SPIEraseArea(pkt->p3, pkt->p0) != 0) {
         *err = 6u;
@@ -250,6 +262,106 @@ int MemPacketSendReqMsgProc(const uart_dwnld_pkt_t *pkt, uint32_t *err, uart_dwn
     memcpy((void *)(uintptr_t)ctx->entry_addr, data, pkt->p0);
     ctx->start_addr += pkt->p0;
     ctx->entry_addr += pkt->p0;
+    return 0;
+}
+
+int FilePacketSendReqMsgProc(const uart_dwnld_pkt_t *pkt, uint32_t *err, flash_dwnld_ctx_t *ctx)
+{
+    if (pkt->size > 0x1810u) {
+        *err = 5u;
+        return 1;
+    }
+    if (pkt->p1 != ctx->written_size || ctx->block_size < pkt->p0 || (pkt->p0 & 3u) != 0u) {
+        *err = 5u;
+        return 1;
+    }
+    ctx->written_size = pkt->p1 + 1u;
+    uint8_t expect = (uint8_t)pkt->value;
+    uint32_t *data = (uint32_t *)&pkt->p4;
+    uint8_t csum = 0xEFu;
+    for (int i = 0; i < (int)pkt->p0; i++) {
+        csum ^= ((const uint8_t *)data)[i];
+    }
+    if (expect != csum) {
+        *err = 7u;
+        return 1;
+    }
+    if (ctx->encrypted) {
+        if (((ctx->entry_addr | pkt->p0) & 15u) != 0u) {
+            *err = 100u;
+            return 1;
+        }
+        esp_rom_spiflash_write_encrypted(ctx->entry_addr, data, pkt->p0);
+    } else {
+        esp_rom_spiflash_write(ctx->entry_addr, data, pkt->p0);
+        /* Read the block back over the packet and check it again. */
+        esp_rom_spiflash_read(ctx->entry_addr, data, pkt->p0);
+        csum = 0xEFu;
+        for (int i = 0; i < (int)pkt->p0; i++) {
+            csum ^= ((const uint8_t *)data)[i];
+        }
+        if (expect != csum) {
+            *err = 8u;
+            return 1;
+        }
+    }
+    ctx->start_addr += pkt->p0;
+    ctx->entry_addr += pkt->p0;
+    return 0;
+}
+
+int FilePacketSendDeflatedReqMsgProc(uart_dwnld_pkt_t *pkt, uint32_t *err, flash_dwnld_ctx_t *ctx)
+{
+    size_t in_bytes = 0u;
+    size_t out_bytes = 0u;
+
+    if (pkt->size > 0x1810u) {
+        *err = 5u;
+        return 1;
+    }
+    if (pkt->p1 != ctx->written_size || ctx->block_size < pkt->p0) {
+        *err = 5u;
+        return 1;
+    }
+    uint32_t next_seq = pkt->p1 + 1u;
+    uint8_t expect = (uint8_t)pkt->value;
+    ctx->written_size = next_seq;
+    const uint8_t *data = (const uint8_t *)&pkt->p4;
+    uint8_t csum = 0xEFu;
+    for (int i = 0; i < (int)pkt->p0; i++) {
+        csum ^= data[i];
+    }
+    if (expect != csum) {
+        *err = 7u;
+        return 1;
+    }
+
+    uint32_t flags = TINFL_FLAG_PARSE_ZLIB_HEADER | TINFL_FLAG_HAS_MORE_INPUT;
+    if (next_seq == ctx->total_size) {
+        flags = TINFL_FLAG_PARSE_ZLIB_HEADER;
+    }
+    do {
+        in_bytes = pkt->p0;
+        out_bytes = sizeof(ctx->buf) - (ctx->buf_ptr - ctx->buf);
+        int status = tinfl_decompress(&ctx->inflator, data, &in_bytes, ctx->buf, ctx->buf_ptr, &out_bytes, flags);
+        if (status < 0) {
+            *err = 10 - status;
+            return 1;
+        }
+        data += in_bytes;
+        pkt->p0 -= in_bytes;
+        ctx->buf_ptr += out_bytes;
+        if (ctx->buf_ptr == ctx->buf + sizeof(ctx->buf)) {
+            esp_rom_spiflash_write(ctx->entry_addr, (const uint32_t *)ctx->buf, sizeof(ctx->buf));
+            ctx->entry_addr += sizeof(ctx->buf);
+            ctx->buf_ptr = ctx->buf;
+        }
+    } while (pkt->p0 != 0u);
+
+    if (next_seq == ctx->total_size) {
+        esp_rom_spiflash_write(ctx->entry_addr, (const uint32_t *)ctx->buf, (ctx->buf_ptr - ctx->buf + 3) & ~3);
+    }
+    ctx->start_addr += pkt->p0;
     return 0;
 }
 

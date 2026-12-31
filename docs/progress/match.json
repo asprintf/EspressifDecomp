@@ -2569,6 +2569,14 @@
       "src": "src/uart_dwnld.c",
       "status": "diff"
     },
+    "0x4000BFC8": {
+      "name": "FilePacketSendReqMsgProc",
+      "obj_insns": 77,
+      "rom_insns": 73,
+      "score": 0.5867,
+      "src": "src/uart_dwnld.c",
+      "status": "diff"
+    },
     "0x4000C092": {
       "name": "FlashDwnLdStopReqMsgProc",
       "obj_insns": 22,
@@ -2664,6 +2672,14 @@
       "score": 1.0,
       "src": "src/uart_dwnld.c",
       "status": "match"
+    },
+    "0x4000C362": {
+      "name": "FilePacketSendDeflatedReqMsgProc",
+      "obj_insns": 98,
+      "rom_insns": 97,
+      "score": 0.6974,
+      "src": "src/uart_dwnld.c",
+      "status": "diff"
     },
     "0x4000C468": {
       "name": "FlashDwnLdStopDeflatedReqMsgProc",
@@ -5660,5 +5676,5 @@
   },
   "matched": 643,
   "target": "esp32h2",
-  "total": 709
+  "total": 711
 }

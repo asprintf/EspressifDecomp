@@ -21,7 +21,13 @@ typedef struct {
     uint32_t status_mask;
 } rom_spiflash_chip_t;
 
-extern rom_spiflash_chip_t *rom_spiflash_legacy_data;
+typedef struct {
+    rom_spiflash_chip_t chip;
+    uint8_t dummy_len_plus[3];
+    uint8_t sig_matrix;
+} rom_spiflash_legacy_data_t;
+
+extern rom_spiflash_legacy_data_t *rom_spiflash_legacy_data;
 
 #ifdef __cplusplus
 }

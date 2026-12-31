@@ -129,7 +129,7 @@ typedef struct {
 typedef struct {
     uint8_t dummy_len_plus[6];
     uint8_t page_size_shift;
-} rom_spiflash_chip_t;
+} rom_spiflash_dummy_t;
 
 int spi_flash_chip_gd_set_io_mode(esp_flash_chip_t *chip)
 {
@@ -363,7 +363,7 @@ int spi_flash_chip_generic_get_write_protect(esp_flash_chip_t *chip, bool *out_w
 
 int spi_flash_generic_wait_host_idle(esp_flash_chip_t *chip, uint32_t *timeout_us)
 {
-    const rom_spiflash_chip_t *rom_chip = *(const rom_spiflash_chip_t *volatile *)G_ROM_SPIFLASH_CHIP_ADDR;
+    const rom_spiflash_dummy_t *rom_chip = *(const rom_spiflash_dummy_t *volatile *)G_ROM_SPIFLASH_CHIP_ADDR;
     uint32_t delay = rom_chip->page_size_shift;
     if (delay == 0u) {
         delay = 1u;
@@ -386,7 +386,7 @@ int spi_flash_generic_wait_host_idle(esp_flash_chip_t *chip, uint32_t *timeout_u
 
 int spi_flash_chip_generic_wait_idle(esp_flash_chip_t *chip, uint32_t timeout_us)
 {
-    const rom_spiflash_chip_t *rom_chip = *(const rom_spiflash_chip_t *volatile *)G_ROM_SPIFLASH_CHIP_ADDR;
+    const rom_spiflash_dummy_t *rom_chip = *(const rom_spiflash_dummy_t *volatile *)G_ROM_SPIFLASH_CHIP_ADDR;
     uint32_t delay = rom_chip->page_size_shift;
     if (delay == 0u) {
         delay = 1u;
@@ -429,7 +429,7 @@ int spi_flash_chip_generic_config_host_io_mode(esp_flash_chip_t *chip, uint32_t 
     if (mode > 5u) {
         return ESP_ERR_FLASH_OP_FAIL;
     }
-    const rom_spiflash_chip_t *rom_chip = *(const rom_spiflash_chip_t *volatile *)G_ROM_SPIFLASH_CHIP_ADDR;
+    const rom_spiflash_dummy_t *rom_chip = *(const rom_spiflash_dummy_t *volatile *)G_ROM_SPIFLASH_CHIP_ADDR;
     uint32_t cmd;
     uint32_t addr_bitlen;
     uint32_t dummy_bitlen;

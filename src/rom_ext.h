@@ -9,6 +9,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
+#include "spiflash.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -195,6 +196,6 @@ int spi_flash_mmap_pages(const int *pages, uint32_t page_count, uint32_t memory,
                          const void **out_ptr, uint32_t *out_handle);
 void ets_delay_us(uint32_t us);
 void gpio_pad_set_drv(uint32_t gpio_num, uint32_t drv);
-int SPI_page_program(void *flashchip, uint32_t dst_addr, const void *buf, uint32_t len);
+int SPI_page_program(rom_spiflash_chip_t *flashchip, uint32_t addr, const uint32_t *src, int32_t len);
 
 #endif

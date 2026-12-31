@@ -2651,11 +2651,11 @@
     },
     "0x4000C9DC": {
       "name": "esp_rom_spi_set_rd_cmd_bit_len",
-      "obj_insns": 32,
+      "obj_insns": 48,
       "rom_insns": 48,
-      "score": 0.55,
+      "score": 1.0,
       "src": "src/spiflash.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000CA54": {
       "name": "esp_rom_spiflash_select_qio_pins",
@@ -2683,9 +2683,9 @@
     },
     "0x4000CBFC": {
       "name": "SPI_read_data",
-      "obj_insns": 64,
+      "obj_insns": 59,
       "rom_insns": 61,
-      "score": 0.128,
+      "score": 0.55,
       "src": "src/spiflash.c",
       "status": "diff"
     },
@@ -2785,6 +2785,14 @@
       "src": "src/spiflash.c",
       "status": "match"
     },
+    "0x4000D18E": {
+      "name": "SPI_page_program",
+      "obj_insns": 97,
+      "rom_insns": 103,
+      "score": 0.43,
+      "src": "src/spiflash.c",
+      "status": "diff"
+    },
     "0x4000D2AC": {
       "name": "esp_rom_spiflash_wait_idle",
       "obj_insns": 11,
@@ -2811,9 +2819,9 @@
     },
     "0x4000D36E": {
       "name": "spi_cache_mode_switch",
-      "obj_insns": 86,
+      "obj_insns": 103,
       "rom_insns": 99,
-      "score": 0.1622,
+      "score": 0.7921,
       "src": "src/spiflash.c",
       "status": "diff"
     },
@@ -2877,9 +2885,9 @@
       "name": "esp_rom_spiflash_config_readmode",
       "obj_insns": 41,
       "rom_insns": 41,
-      "score": 0.9268,
+      "score": 1.0,
       "src": "src/spiflash.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000D7BE": {
       "name": "spi_flash_boot_attach",
@@ -2901,9 +2909,9 @@
       "name": "SPIMasterReadModeCnfig",
       "obj_insns": 34,
       "rom_insns": 34,
-      "score": 0.8824,
+      "score": 1.0,
       "src": "src/spiflash.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000D85A": {
       "name": "esp_rom_spiflash_config_clk",
@@ -2957,9 +2965,9 @@
       "name": "_esp_rom_spiflash_write",
       "obj_insns": 64,
       "rom_insns": 64,
-      "score": 0.7969,
+      "score": 1.0,
       "src": "src/spiflash.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000DA7E": {
       "name": "esp_rom_spiflash_write",
@@ -2971,11 +2979,11 @@
     },
     "0x4000DA9A": {
       "name": "_esp_rom_spiflash_read",
-      "obj_insns": 83,
+      "obj_insns": 100,
       "rom_insns": 100,
-      "score": 0.1093,
+      "score": 1.0,
       "src": "src/spiflash.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000DBB0": {
       "name": "esp_rom_spiflash_read",
@@ -2989,9 +2997,9 @@
       "name": "_SPIEraseArea",
       "obj_insns": 54,
       "rom_insns": 54,
-      "score": 0.3519,
+      "score": 1.0,
       "src": "src/spiflash.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000DC74": {
       "name": "SPIEraseArea",
@@ -5586,7 +5594,7 @@
       "status": "match"
     }
   },
-  "matched": 624,
+  "matched": 630,
   "target": "esp32h2",
-  "total": 700
+  "total": 701
 }

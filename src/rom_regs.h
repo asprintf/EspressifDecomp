@@ -16,6 +16,9 @@ extern "C" {
 #define REG_WRITE(addr, val)  (*(volatile uint32_t *)(addr) = (uint32_t)(val))
 #define REG_SET_BIT(addr, b)  REG_WRITE((addr), REG_READ(addr) | (uint32_t)(b))
 #define REG_CLR_BIT(addr, b)  REG_WRITE((addr), REG_READ(addr) & ~(uint32_t)(b))
+#define REG_SET_FIELD(addr, field, val)                                            \
+    REG_WRITE((addr), (REG_READ(addr) & ~((uint32_t)field##_V << field##_S)) |     \
+              (((uint32_t)(val) & field##_V) << field##_S))
 
 // DRAM tick rate & interrupt lock nesting counter
 #define G_TICKS_PER_US_ADDR   0x4084FFB4u
@@ -403,6 +406,7 @@ extern volatile efuse_dev_t EFUSE;
 #define SPI0_MEM_MISC_REG                            0x60002034u
 #define SPI0_MEM_CACHE_FCTRL_REG                     0x6000203Cu
 #define SPI0_MEM_AXI_ERR_ADDR_REG                    0x60002170u
+#define SPI1_MEM_MOSI_DLEN_REG                       0x60003024u
 #define SPI1_MEM_ADDR_REG                            0x60003004u
 #define SPI1_MEM_CLOCK_REG                           0x60003014u
 #define SPI1_MEM_USER_REG                            0x60003018u
@@ -473,6 +477,20 @@ extern volatile efuse_dev_t EFUSE;
 #define CACHE_L1_CACHE_WAY_OBJECT_REG                0x600C824Cu
 #define CACHE_L1_CACHE_VADDR_REG                     0x600C8250u
 #define CACHE_L1_CACHE_DEBUG_BUS_REG                 0x600C8254u
+/* SPI memory command, user-phase and length fields */
+#define SPI_MEM_USR                                  (1u << 18)
+#define SPI_MEM_FLASH_PE                             (1u << 17)
+#define SPI_MEM_USR_COMMAND                          (1u << 31)
+#define SPI_MEM_USR_ADDR                             (1u << 30)
+#define SPI_MEM_USR_DUMMY                            (1u << 29)
+#define SPI_MEM_USR_MISO                             (1u << 28)
+#define SPI_MEM_USR_MOSI                             (1u << 27)
+#define SPI_MEM_USR_COMMAND_BITLEN_S                 28
+#define SPI_MEM_USR_MOSI_DBITLEN_V                   0x3FFu
+#define SPI_MEM_USR_MOSI_DBITLEN_S                   0
+#define SPI_MEM_USR_MISO_DBITLEN_V                   0x3FFu
+#define SPI_MEM_USR_MISO_DBITLEN_S                   0
+
 #define REG_SPI_MEM_BASE(i)                          ((0x60002u + (i)) << 12)
 
 #ifdef __cplusplus

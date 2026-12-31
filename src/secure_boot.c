@@ -345,7 +345,7 @@ int ets_secure_boot_verify_bootloader_with_keys(uint8_t *verified_hash,
     ets_sha_update(&block_ctx, data, sizeof(buf.image_hash), 0);
     offset += sizeof(buf.image_hash);
 
-    uint32_t sector_size = rom_spiflash_legacy_data->sector_size;
+    uint32_t sector_size = rom_spiflash_legacy_data->chip.sector_size;
     if (offset % sector_size != 0u) {
         uint32_t fill = sector_size - offset % sector_size;
         data = ets_loader_map_range(&map, offset, fill, false);

@@ -661,9 +661,9 @@
       "name": "check_condCOUNTER.3644",
       "obj_insns": 21,
       "rom_insns": 21,
-      "score": 0.9048,
+      "score": 1.0,
       "src": "src/secure_boot.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x400033CE": {
       "name": "ets_secure_boot_read_key_digests",
@@ -2477,7 +2477,7 @@
       "name": "FlashDwnLdStopReqMsgProc",
       "obj_insns": 22,
       "rom_insns": 22,
-      "score": 0.6364,
+      "score": 0.8182,
       "src": "src/uart_dwnld.c",
       "status": "diff"
     },
@@ -2573,9 +2573,9 @@
       "name": "FlashDwnLdStopDeflatedReqMsgProc",
       "obj_insns": 19,
       "rom_insns": 19,
-      "score": 0.7368,
+      "score": 1.0,
       "src": "src/uart_dwnld.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000C49A": {
       "name": "VerifyFlashMd5Proc",
@@ -3627,11 +3627,11 @@
     },
     "0x4000F7B8": {
       "name": "rom_get_mmu_region.part.1",
-      "obj_insns": 28,
+      "obj_insns": 29,
       "rom_insns": 29,
-      "score": 0.386,
+      "score": 1.0,
       "src": "src/cache.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000F808": {
       "name": "spi_flash_mmap_os_func_set",
@@ -5530,7 +5530,7 @@
       "status": "match"
     }
   },
-  "matched": 598,
+  "matched": 601,
   "target": "esp32h2",
   "total": 692
 }

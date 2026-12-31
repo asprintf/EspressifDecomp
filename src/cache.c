@@ -164,11 +164,13 @@ uint32_t Cache_Set_IDROM_MMU_Size(uint32_t irom_size, uint32_t drom_size)
     return 0u;
 }
 
+__attribute__((noinline))
 uint32_t Cache_Get_IROM_MMU_End(void)
 {
     return s_cache_irom_mmu_size;
 }
 
+__attribute__((noinline))
 uint32_t Cache_Get_DROM_MMU_End(void)
 {
     return s_cache_irom_mmu_size + s_cache_drom_mmu_size;
@@ -503,5 +505,5 @@ void rom_get_mmu_region(uint32_t *out_irom_mmu_end, uint32_t *out_drom_mmu_size,
 {
     *out_irom_mmu_end = Cache_Get_IROM_MMU_End() >> 2;
     *out_drom_mmu_size = (Cache_Get_DROM_MMU_End() >> 2) - (Cache_Get_IROM_MMU_End() >> 2);
-    *out_vaddr = 0x42000000u + (Cache_Get_IROM_MMU_End() >> 2) * (0x10000u >> MMU_Get_Page_Mode());
+    *out_vaddr = 0x42000000u + (Cache_Get_IROM_MMU_End() >> 2) * (uint32_t)(0x10000 >> MMU_Get_Page_Mode());
 }

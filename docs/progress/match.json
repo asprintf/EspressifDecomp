@@ -213,9 +213,9 @@
       "name": "ets_ds_encrypt_params",
       "obj_insns": 217,
       "rom_insns": 217,
-      "score": 0.9954,
+      "score": 1.0,
       "src": "src/ets_ds.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000141E": {
       "name": "check_condCOUNTER.3875",
@@ -475,11 +475,11 @@
     },
     "0x400029EE": {
       "name": "ets_vprintf",
-      "obj_insns": 276,
+      "obj_insns": 291,
       "rom_insns": 291,
-      "score": 0.1481,
+      "score": 1.0,
       "src": "src/ets_printf.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x40002D70": {
       "name": "ets_install_lock",
@@ -989,9 +989,9 @@
       "name": "crc32_le",
       "obj_insns": 59,
       "rom_insns": 59,
-      "score": 0.9831,
+      "score": 1.0,
       "src": "src/crc.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x40004AF0": {
       "name": "crc32_be",
@@ -4805,9 +4805,9 @@
       "name": "ets_fatal_exception_handler",
       "obj_insns": 102,
       "rom_insns": 102,
-      "score": 0.9902,
+      "score": 1.0,
       "src": "src/ets_misc.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x40011692": {
       "name": "lldesc_setup",
@@ -4837,17 +4837,17 @@
       "name": "spi_slave_rom_rxdma_load",
       "obj_insns": 40,
       "rom_insns": 40,
-      "score": 0.95,
+      "score": 1.0,
       "src": "src/spi_slave_rom.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x400119C0": {
       "name": "spi_slave_rom_txdma_load",
       "obj_insns": 42,
       "rom_insns": 42,
-      "score": 0.9524,
+      "score": 1.0,
       "src": "src/spi_slave_rom.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x40011A46": {
       "name": "uart_ll_update",
@@ -5826,7 +5826,7 @@
       "status": "match"
     }
   },
-  "matched": 675,
+  "matched": 681,
   "target": "esp32h2",
   "total": 730
 }

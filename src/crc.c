@@ -20,7 +20,7 @@ uint32_t crc32_le(uint32_t crc, const uint8_t *buf, uint32_t len)
         crc = crc32_le_table[(uint8_t)(crc ^ (word >> 16))] ^ (crc >> 8);
         crc = crc32_le_table[(uint8_t)(crc ^ (word >> 24))] ^ (crc >> 8);
     }
-    for (uint32_t i = 0; i != len; i++) {
+    for (int i = 0; i != len; i++) {
         crc = crc32_le_table[(uint8_t)(crc ^ buf[i])] ^ (crc >> 8);
     }
     return ~crc;

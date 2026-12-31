@@ -138,7 +138,7 @@ uint32_t *ets_fatal_exception_handler(uint32_t *frame, uint32_t cause)
     }
     uint32_t sp = frame[2];
     ets_printf("\n\nStack memory:\n");
-    for (int i = 0; i < 1024; i += 32) {
+    for (uint32_t i = 0; i < 1024; i += 32) {
         ets_printf("%08x: ", sp + i);
         const uint32_t *words = (const uint32_t *)(sp + i);
         for (int x = 0; x < 8; x++) {

@@ -26,6 +26,15 @@ typedef struct lldesc_s {
     struct lldesc_s *empty;
 } lldesc_t;
 
+/* GDMA in/out link register */
+typedef union {
+    struct {
+        uint32_t addr : 20;
+        uint32_t ctrl : 12;
+    };
+    uint32_t val;
+} gdma_link_reg_t;
+
 static lldesc_t dmadesc_rx[3];
 lldesc_t dmadesc_tx;
 
@@ -102,7 +111,10 @@ int spi_slave_rom_rxdma_load(volatile uint32_t *spi, void *buf, uint32_t len)
     gdma[28] &= ~1u;
     spi[12] = 0xE0000000u;
     spi[12] |= 0x08000000u;
-    gdma[32] = ((uintptr_t)desc & 0xFFFFFu) | (gdma[32] & 0xFFF00000u);
+    gdma_link_reg_t link;
+    link.val = gdma[32];
+    link.addr = (uintptr_t)desc;
+    gdma[32] = link.val;
     gdma[3] |= (1u << 6);
     gdma[32] |= (1u << 22);
     return 0;
@@ -118,7 +130,10 @@ int spi_slave_rom_txdma_load(volatile uint32_t *spi, void *buf, uint32_t len)
     lldesc_setup(desc, len, buf, 0);
     gdma[52] |= 1u;
     gdma[52] &= ~1u;
-    gdma[56] = ((uintptr_t)desc & 0xFFFFFu) | (gdma[56] & 0xFFF00000u);
+    gdma_link_reg_t link;
+    link.val = gdma[56];
+    link.addr = (uintptr_t)desc;
+    gdma[56] = link.val;
     gdma[56] |= (1u << 21);
     spi[12] = 0xE0000000u;
     spi[12] |= 0x10000000u;

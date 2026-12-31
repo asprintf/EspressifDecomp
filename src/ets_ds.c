@@ -230,13 +230,16 @@ int ets_ds_encrypt_params(ets_ds_data_t *data, const void *iv, const ets_ds_p_da
     memcpy(data->iv, iv, sizeof(data->iv));
     memcpy(block, iv, sizeof(block));
     ets_aes_setkey(AES_ENC, aes_key, AES256);
+    uint8_t *out = data->c;
     const uint8_t *in = (const uint8_t *)&plain;
     for (uint32_t off = 0; off < sizeof(data->c); off += 16) {
         for (int i = 0; i < 16; i++) {
-            block[i] ^= in[off + i];
+            block[i] ^= in[i];
         }
         ets_aes_block(block, block);
-        memcpy(&data->c[off], block, 16);
+        memcpy(out, block, 16);
+        in += 16;
+        out += 16;
     }
     explicit_bzero(&plain, sizeof(plain));
     explicit_bzero(digest, sizeof(digest));

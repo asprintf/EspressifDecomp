@@ -1,4 +1,5 @@
 /*
+ * SPDX-FileCopyrightText: 2023-2024 Espressif Systems (Shanghai) CO LTD
  * SPDX-FileCopyrightText: 2026 EspressifDecomp contributors
  *
  * SPDX-License-Identifier: Apache-2.0
@@ -10,6 +11,8 @@
 #include "rom_ext.h"
 #include "rom_regs.h"
 #include "rom_data.h"
+
+#define is_digit(c)     (((c) >= '0') && ((c) <= '9'))
 
 /* Format val in the given radix into buf, and return the number of characters written. */
 int _cvt(unsigned long long val, char *buf, long radix, const char *digits)
@@ -125,157 +128,185 @@ int ets_printf(const char *fmt, ...)
 /*
  * %[-][0][width][.precision][l|ll](c|d|u|x|X|p|s|%). The converted text and its length are
  * kept between conversions, so "%%" and unknown conversions print what is left of the last one.
+ *
+ * Adapted from lp_core_ets_vprintf() in ESP-IDF (components/ulp/.../lp_core_print.c), which is
+ * a port of this ROM function.
  */
-int ets_vprintf(void (*putc_fn)(char c), const char *fmt, va_list ap)
+int ets_vprintf(void (*putc)(char c), const char *fmt, va_list ap)
 {
     char buf[32];
-    const char *str = buf;
-    int length = 0;
+    char c, sign, *cp = buf;
+    int left_prec, right_prec, zero_fill, pad, pad_on_right, islong, islonglong;
     long long val = 0;
-    int res = 0;
+    int res = 0, length = 0;
 
-    while (*fmt != '\0') {
-        unsigned char c = *fmt;
+    while ((c = *fmt++) != '\0') {
         if (c == '%') {
-
-        int left = 0;
-        int zero_pad = 0;
-        int width = 0;
-        int is_long_long = 0;
-        int sign = 0;
-
-        c = fmt[1];
-        if (c == '-') {
-            left = 1;
-            c = fmt[2];
-            fmt += 3;
-        } else {
-            fmt += 2;
-        }
-        if (c == '0') {
-            zero_pad = 1;
             c = *fmt++;
-        }
-        while ((unsigned char)(c - '0') <= 9) {
-            width = width * 10 + c - '0';
-            c = *fmt++;
-        }
-        if (c == '.') {
-            zero_pad++;
-            c = *fmt++;
-            while ((unsigned char)(c - '0') <= 9) {
+            left_prec = right_prec = pad_on_right = islong = islonglong = 0;
+            if (c == '-') {
+                c = *fmt++;
+                pad_on_right++;
+            }
+            if (c == '0') {
+                zero_fill = 1;
+                c = *fmt++;
+            } else {
+                zero_fill = 0;
+            }
+            while (is_digit(c)) {
+                left_prec = (left_prec * 10) + (c - '0');
                 c = *fmt++;
             }
-        }
-        if (c == 'l') {
-            c = *fmt++;
+            if (c == '.') {
+                c = *fmt++;
+                zero_fill++;
+                while (is_digit(c)) {
+                    right_prec = (right_prec * 10) + (c - '0');
+                    c = *fmt++;
+                }
+            } else {
+                right_prec = left_prec;
+            }
+            sign = '\0';
             if (c == 'l') {
                 c = *fmt++;
-                is_long_long = 1;
-            }
-        }
-
-        if (c == 'd' || c == 'D' || c == 'u' || c == 'U' || c == 'x' || c == 'X' || c == 'p') {
-            if (is_long_long) {
-                val = va_arg(ap, long long);
-            } else {
-                val = va_arg(ap, long);
-            }
-            if ((c & 0xDF) == 'D') {
-                if (val < 0) {
-                    val = -val;
-                    sign = '-';
+                islong = 1;
+                if (c == 'l') {
+                    c = *fmt++;
+                    islonglong = 1;
+                    islong = 0;
                 }
-            } else if (!is_long_long) {
-                val = (uint32_t)val;
             }
-        }
+            switch (c) {
+            case 'p':
+                islong = 1;
+            case 'd':
+            case 'D':
+            case 'x':
+            case 'X':
+            case 'u':
+            case 'U':
+                if (islonglong) {
+                    val = va_arg(ap, long long);
+                } else if (islong) {
+                    val = (long long)va_arg(ap, long);
+                } else {
+                    val = (long long)va_arg(ap, int);
+                }
 
-        switch (c) {
-        case 'c':
-        case 'C':
-            putc_fn((unsigned char)va_arg(ap, int));
-            res++;
-            continue;
-        case '%':
-            putc_fn('%');
-            break;
-        case 's':
-        case 'S':
-            str = va_arg(ap, const char *);
-            if (str == NULL) {
-                str = "<null>";
+                if ((c == 'd') || (c == 'D')) {
+                    if (val < 0) {
+                        sign = '-';
+                        val = -val;
+                    }
+                } else {
+                    if (islonglong) {
+                        ;
+                    } else if (islong) {
+                        val &= ((long long)1 << (sizeof(long) * 8)) - 1;
+                    } else {
+                        val &= ((long long)1 << (sizeof(int) * 8)) - 1;
+                    }
+                }
+                break;
+            default:
+                break;
             }
-            for (length = 0; str[length] != '\0'; length++) {
-            }
-            break;
-        case 'p':
-            putc_fn('0');
-            putc_fn('x');
-            zero_pad = 1;
-            width = 8;
-            length = _cvt(val, buf, 16, "0123456789abcdef");
-            str = buf;
-            break;
-        case 'd':
-        case 'D':
-        case 'u':
-        case 'U':
-            length = _cvt(val, buf, 10, "0123456789");
-            str = buf;
-            break;
-        case 'x':
-            length = _cvt(val, buf, 16, "0123456789abcdef");
-            str = buf;
-            break;
-        case 'X':
-            length = _cvt(val, buf, 16, "0123456789ABCDEF");
-            str = buf;
-            break;
-        default:
-            putc_fn('%');
-            putc_fn(c);
-            res += 2;
-            break;
-        }
 
-        width -= length;
-        if (sign) {
-            width--;
-        }
-        int pad = ' ';
-        if (zero_pad) {
-            if (sign) {
-                putc_fn(sign);
+            switch (c) {
+            case 'p':
+                (*putc)('0');
+                (*putc)('x');
+                zero_fill = 1;
+                left_prec = sizeof(unsigned long) * 2;
+            case 'd':
+            case 'D':
+            case 'u':
+            case 'U':
+            case 'x':
+            case 'X':
+                switch (c) {
+                case 'd':
+                case 'D':
+                case 'u':
+                case 'U':
+                    length = _cvt(val, buf, 10, "0123456789");
+                    break;
+                case 'p':
+                case 'x':
+                    length = _cvt(val, buf, 16, "0123456789abcdef");
+                    break;
+                case 'X':
+                    length = _cvt(val, buf, 16, "0123456789ABCDEF");
+                    break;
+                }
+                cp = buf;
+                break;
+            case 's':
+            case 'S':
+                cp = (char *)va_arg(ap, const char *);
+                if (cp == NULL) {
+                    cp = (char *)"<null>";
+                }
+                length = 0;
+                while (cp[length] != '\0') {
+                    length++;
+                }
+                break;
+            case 'c':
+            case 'C':
+                c = va_arg(ap, int /*char*/);
+                (*putc)(c);
+                res++;
+                continue;
+            case '%':
+                (*putc)('%');
+                break;
+            default:
+                (*putc)('%');
+                (*putc)(c);
+                res += 2;
+            }
+            pad = left_prec - length;
+            if (sign != '\0') {
+                pad--;
+            }
+            if (zero_fill) {
+                c = '0';
+                if (sign != '\0') {
+                    (*putc)(sign);
+                    res++;
+                    sign = '\0';
+                }
+            } else {
+                c = ' ';
+            }
+            if (!pad_on_right) {
+                while (pad-- > 0) {
+                    (*putc)(c);
+                    res++;
+                }
+            }
+            if (sign != '\0') {
+                (*putc)(sign);
                 res++;
             }
-            pad = '0';
-        }
-        if (!left) {
-            while (width-- > 0) {
-                putc_fn(pad);
+            while (length-- > 0) {
+                c = *cp++;
+                (*putc)(c);
                 res++;
             }
-        }
-        if (sign && !zero_pad) {
-            putc_fn(sign);
-            res++;
-        }
-        while (length-- > 0) {
-            putc_fn(*str++);
-            res++;
-        }
-        if (left) {
-            while (width-- > 0) {
-                putc_fn(' ');
-                res++;
+            if (pad_on_right) {
+                while (pad-- > 0) {
+                    (*putc)(' ');
+                    res++;
+                }
             }
-        }
         } else {
-            fmt++;
-            putc_fn(c);
+            (*putc)(c);
             res++;
         }
     }
-    return res;
+    return (res);
 }

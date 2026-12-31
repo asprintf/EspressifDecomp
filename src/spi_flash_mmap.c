@@ -112,7 +112,7 @@ uint32_t spi_flash_mmap_get_free_pages(uint32_t memory)
 
 uint32_t spi_flash_cache2phys(const void *cached)
 {
-    uint32_t addr = (uint32_t)cached;
+    int addr = (int)cached;
     /* Internal SRAM is never flash-mapped. */
     if (addr - 0x40800000u < 0x50000u) {
         return 0xFFFFFFFFu;
@@ -121,7 +121,7 @@ uint32_t spi_flash_cache2phys(const void *cached)
     if (addr >= 0x42000000u + IROM_END_PAGE * PAGE_SIZE && (int)addr < 0x43000000) {
         page = (addr - 0x42000000u - IROM_END_PAGE * PAGE_SIZE) / PAGE_SIZE + IROM_END_PAGE;
     } else {
-        page = (int)(addr - 0x42000000u) / (int)PAGE_SIZE;
+        page = (int)(addr - 0x42000000) / (int)PAGE_SIZE;
     }
     if ((uint32_t)page >= (IROM_END_PAGE > DROM_END_PAGE ? IROM_END_PAGE : DROM_END_PAGE)) {
         return 0xFFFFFFFFu;
@@ -131,7 +131,7 @@ uint32_t spi_flash_cache2phys(const void *cached)
     if ((SPI_MEM_MMU_ITEM_CONTENT & 0x200u) == 0u) {
         return 0xFFFFFFFFu;
     }
-    return ((entry & 0xFFu) * PAGE_SIZE) | (addr & (PAGE_SIZE - 1u));
+    return ((entry & 0xFFu) * PAGE_SIZE) | (addr & (PAGE_SIZE - 1));
 }
 
 uint32_t spi_flash_phys2cache(uint32_t phys_offs, uint32_t memory)

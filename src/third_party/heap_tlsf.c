@@ -529,17 +529,17 @@ int tlsf_check(tlsf_t tlsf)
 {
     int i, j;
 
-    control_t* control = tlsf_cast(control_t*, tlsf);
     int status = 0;
+    control_t* control = tlsf_cast(control_t*, tlsf);
 
     /* Check that the free lists and bitmaps are accurate. */
     for (i = 0; i < FL_INDEX_COUNT; ++i)
     {
-        for (j = 0; j < SL_INDEX_COUNT; ++j)
+        for (j = 0; j != SL_INDEX_COUNT; ++j)
         {
             const int fl_map = control->fl_bitmap & (1 << i);
             const int sl_list = control->sl_bitmap[i];
-            const int sl_map = sl_list & (1 << j);
+            const int sl_map = sl_list & (1u << j);
             const block_header_t* block = control->blocks[i][j];
 
             /* Check that first- and second-level lists agree. */

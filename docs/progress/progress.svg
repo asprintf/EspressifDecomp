@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="820" height="656" role="img" aria-label="Reconstruction progress: 93.2% of functions, 77.9% of code bytes">
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="656" role="img" aria-label="Reconstruction progress: 93.4% of functions, 78.3% of code bytes">
 <style>
 .bg{fill:#fff}.sep{stroke:#fff;stroke-width:2}.sep1{stroke:#fff;stroke-width:1}text{font-family:system-ui,sans-serif;fill:#191919}.m{fill:#666}
 .f0{fill:#f47230}.f1{fill:#0f4a96}.f2{fill:#257de0}.f3{fill:#84b9f3}.f4{fill:#d0d7de}
@@ -8,11 +8,11 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 636/752 functions byte-matched (84.6%), 65.2% of code bytes</text>
-<text class="m" font-size="11" x="20" y="46">701/752 reconstructed, 6 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">636</tspan></text>
+<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 637/752 functions byte-matched (84.7%), 65.6% of code bytes</text>
+<text class="m" font-size="11" x="20" y="46">702/752 reconstructed, 7 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC.</text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">637</tspan></text>
 <rect class="f2" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">written, untested <tspan class="m">65</tspan></text>
-<rect class="f3" x="336" y="55" width="11" height="11" rx="2"/><text font-size="12" x="352" y="65">named <tspan class="m">51</tspan></text>
+<rect class="f3" x="336" y="55" width="11" height="11" rx="2"/><text font-size="12" x="352" y="65">named <tspan class="m">50</tspan></text>
 <g><title>0x004000: 25 of 29 functions reconstructed</title>
 <rect class="f0 sep1" x="21.0" y="88.0" width="72.1" height="93.6"><title>40004C40 MD5Transform, 2312 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="21.0" y="181.6" width="72.1" height="56.5"><title>40005FFA tdefl_start_dynamic_block, 1396 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -723,11 +723,11 @@
 <rect class="f0 sep1" x="618.4" y="399.8" width="1.8" height="3.2"><title>40019C98 utoa, 2 bytes, written, untested, byte-matched (GCC)</title></rect>
 <text class="m" font-size="10" x="502.3" y="243.7">18000  76/76</text>
 </g>
-<g><title>0x000000: 28 of 31 functions reconstructed</title>
+<g><title>0x000000: 29 of 31 functions reconstructed</title>
 <rect class="f3 sep1" x="622.2" y="246.7" width="103.5" height="74.4"><title>400015EA ets_efuse_rs_calculate, 2648 bytes, named</title></rect>
 <rect class="f3 sep1" x="622.2" y="321.1" width="35.9" height="52.3"><title>40001198 ets_ds_encrypt_params, 646 bytes, named</title></rect>
 <rect class="f0 sep1" x="622.2" y="373.4" width="35.9" height="29.6"><title>4000147C ets_ecdsa_verify, 366 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f3 sep1" x="658.2" y="321.1" width="35.9" height="23.5"><title>40000B80 _init, 290 bytes, named</title></rect>
+<rect class="f0 sep1" x="658.2" y="321.1" width="35.9" height="23.5"><title>40000B80 _init, 290 bytes, tested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="694.1" y="321.1" width="31.7" height="23.5"><title>40000A80 _interrupt_handler, 256 bytes, tested, byte-matched (GCC)</title></rect>
 <rect class="f2 sep1" x="658.2" y="344.6" width="19.2" height="30.0"><title>40000D8C ets_bigint_modcommon, 198 bytes, written, untested</title></rect>
 <rect class="f2 sep1" x="658.2" y="374.5" width="19.2" height="28.5"><title>40001076 ets_ds_start_sign, 188 bytes, written, untested</title></rect>
@@ -755,7 +755,7 @@
 <rect class="f0 sep1" x="719.0" y="392.6" width="6.7" height="4.3"><title>40000FEA ets_update_cpu_frequency, 10 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="719.0" y="396.9" width="4.8" height="6.1"><title>40000FF4 ets_get_cpu_frequency, 10 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="723.8" y="396.9" width="1.9" height="6.1"><title>40000000 _start, 4 bytes, tested, byte-matched (GCC)</title></rect>
-<text class="m" font-size="10" x="625.2" y="243.7">00000  28/31</text>
+<text class="m" font-size="10" x="625.2" y="243.7">00000  29/31</text>
 </g>
 <g><title>0x01E000: 0 of 15 functions reconstructed</title>
 <rect class="f3 sep1" x="727.8" y="246.7" width="35.6" height="39.4"><title>4001E3FC s_tdefl_len_sym, 512 bytes, named</title></rect>

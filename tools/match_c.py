@@ -164,6 +164,12 @@ def load_names() -> dict[str, int]:
         return {r["name"]: int(r["addr"], 16) for r in csv.DictReader(f, delimiter="\t")}
 
 
+def load_rom_vars() -> dict[str, int]:
+    """Every symbol of decomp/rom_vars.ld, including several names for one address."""
+    text = (ROOT / "decomp/rom_vars.ld").read_text()
+    return {n: int(a, 16) for n, a in re.findall(r"^(\w+)\s*=\s*(0x[0-9a-fA-F]+)", text, re.M)}
+
+
 def load_rom_funcs_unnamed() -> dict[int, str]:
     """Code addresses listed in decomp/rom_vars.ld, which the symbol file does not name."""
     text = (ROOT / "decomp/rom_vars.ld").read_text()
@@ -292,6 +298,8 @@ def parse_objdump_section(
     func_name: str,
     data_syms: dict[str, int] | None = None,
     renames: dict[str, str] | None = None,
+    func_addr: int | None = None,
+    link_addrs: dict[str, int] | None = None,
 ) -> list[tuple[str, str]]:
     renames = renames or {}
     objdump = tc_bin / f"{prefix}objdump"
@@ -385,8 +393,16 @@ def parse_objdump_section(
                 rd = ops_nocomment.split(",")[0].strip()
                 tokens.append((mnem, f"{rd},0x{hi & 0xfffff:x}"))
                 continue
-            if _rtype == "R_RISCV_PCREL_LO12_I" and labels.get(sym) in pcrel_lo:
-                lo = pcrel_lo[labels[sym]]
+            if (_rtype == "R_RISCV_PCREL_HI20" and mnem == "auipc" and func_addr is not None
+                    and link_addrs and sym in link_addrs):
+                hi, pcrel_lo[off] = _riscv_hi_lo(link_addrs[sym] - (func_addr + off - base))
+                rd = ops_nocomment.split(",")[0].strip()
+                tokens.append((mnem, f"{rd},0x{hi & 0xfffff:x}"))
+                continue
+            # Every `la` labels its auipc ".L0", so that name means the nearest auipc before it
+            hi_off = max(pcrel_lo, default=None) if sym == ".L0" else labels.get(sym)
+            if _rtype == "R_RISCV_PCREL_LO12_I" and hi_off in pcrel_lo:
+                lo = pcrel_lo[hi_off]
                 m_jalr = re.match(r"^(x\d+),\s*.*\((x\d+)\)$", ops_nocomment)
                 if m_jalr:
                     tokens.append((mnem, f"{m_jalr.group(1)},{lo}({m_jalr.group(2)})"))
@@ -725,6 +741,7 @@ def main(argv=None) -> int:
     for _a, _n in load_rom_funcs_unnamed().items():
         addr_names.setdefault(_a, _n)
     func_sizes = load_funcs()
+    link_addrs = {**data_syms, **load_rom_vars()}
     wanted = set(args.names)
 
     results: dict[str, dict] = {}
@@ -747,7 +764,8 @@ def main(argv=None) -> int:
                     continue
                 total += 1
                 rom_toks = parse_rom_slice(tc, prefix, rom_data, rom_base, addr, size, addr_names)
-                obj_toks = parse_objdump_section(tc, prefix, obj, symbols.get(name, name), data_syms, renames)
+                obj_toks = parse_objdump_section(tc, prefix, obj, symbols.get(name, name), data_syms, renames,
+                                                 addr, link_addrs)
                 eq = rom_toks == obj_toks and len(rom_toks) > 0
                 score = 1.0 if eq else score_tokens(rom_toks, obj_toks)
                 if eq:

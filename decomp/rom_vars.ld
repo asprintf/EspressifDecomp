@@ -11,3 +11,11 @@ __utoa = 0x40019C04;
 __errno = 0x40019E8A;
 __sfputs_r = 0x40018560;
 __swsetup_r = 0x40019D7A;
+
+/* Used by the startup code */
+_vector_table = 0x40000a00;
+_data_table_start = 0x4001a18c;
+_data_table_end = 0x4001a318;
+_bss_table_start = 0x4001a318;
+_bss_table_end = 0x4001a418;
+__stack = 0x4084f380;

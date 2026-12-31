@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-/* CFLAGS: -Os -msave-restore */
+/* CFLAGS: -Os -msave-restore -fno-caller-saves */
 
 #include <stdint.h>
 #include <string.h>

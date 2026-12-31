@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-/* CFLAGS: -Os */
+/* CFLAGS: -Os -fno-ipa-pure-const */
 
 /*
  * Reed-Solomon check values for an eFuse block: RS(44,32) over GF(2^8) with the polynomial

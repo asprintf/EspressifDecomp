@@ -197,7 +197,7 @@
       "name": "ets_ds_start_sign",
       "obj_insns": 65,
       "rom_insns": 63,
-      "score": 0.4062,
+      "score": 0.4375,
       "src": "src/ets_ds.c",
       "status": "diff"
     },
@@ -245,9 +245,9 @@
       "name": "ets_efuse_rs_calculate",
       "obj_insns": 735,
       "rom_insns": 735,
-      "score": 0.9986,
+      "score": 1.0,
       "src": "src/efuse_rs.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x40002042": {
       "name": "hmac_wait_idle",
@@ -435,9 +435,9 @@
     },
     "0x40002432": {
       "name": "main",
-      "obj_insns": 388,
+      "obj_insns": 390,
       "rom_insns": 387,
-      "score": 0.7252,
+      "score": 0.7284,
       "src": "src/ets_misc.c",
       "status": "diff"
     },
@@ -525,7 +525,7 @@
       "name": "ets_printf",
       "obj_insns": 38,
       "rom_insns": 39,
-      "score": 0.8052,
+      "score": 0.8312,
       "src": "src/ets_printf.c",
       "status": "diff"
     },
@@ -875,11 +875,11 @@
     },
     "0x40003FC2": {
       "name": "ets_clk_get_cpu_freq",
-      "obj_insns": 38,
+      "obj_insns": 35,
       "rom_insns": 35,
-      "score": 0.4384,
+      "score": 1.0,
       "src": "src/ets_sys.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x40004038": {
       "name": "ets_clk_assist_debug_clock_enable",
@@ -979,9 +979,9 @@
     },
     "0x40004510": {
       "name": "ets_run_flash_bootloader",
-      "obj_insns": 436,
+      "obj_insns": 435,
       "rom_insns": 432,
-      "score": 0.6452,
+      "score": 0.669,
       "src": "src/ets_loader.c",
       "status": "diff"
     },
@@ -989,7 +989,7 @@
       "name": "crc32_le",
       "obj_insns": 59,
       "rom_insns": 59,
-      "score": 0.9153,
+      "score": 0.9831,
       "src": "src/crc.c",
       "status": "diff"
     },
@@ -4141,9 +4141,9 @@
       "name": "Cache_Start_ICache_Preload",
       "obj_insns": 36,
       "rom_insns": 36,
-      "score": 0.9444,
+      "score": 1.0,
       "src": "src/cache.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x40010444": {
       "name": "Cache_ICache_Preload_Done",
@@ -4803,9 +4803,9 @@
     },
     "0x40011544": {
       "name": "ets_fatal_exception_handler",
-      "obj_insns": 101,
+      "obj_insns": 102,
       "rom_insns": 102,
-      "score": 0.5419,
+      "score": 0.9608,
       "src": "src/ets_misc.c",
       "status": "diff"
     },
@@ -5826,7 +5826,7 @@
       "status": "match"
     }
   },
-  "matched": 653,
+  "matched": 656,
   "target": "esp32h2",
   "total": 730
 }

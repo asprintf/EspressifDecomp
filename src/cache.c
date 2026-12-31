@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-/* CFLAGS: -Os -msave-restore -fno-tree-dominator-opts */
+/* CFLAGS: -Os -msave-restore -fno-tree-dominator-opts -fno-ipa-pure-const */
 
 #include <stdint.h>
 #include <string.h>

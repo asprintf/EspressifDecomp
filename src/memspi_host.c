@@ -163,10 +163,9 @@ int memspi_host_read_data_slicer(spi_flash_host_inst_t *host, uint32_t address, 
 {
     (void)host;
     uint32_t aligned = address & ~15u;
-    uint32_t end = (address + len + 15u) & ~15u;
+    uint32_t slice = (len + 15u + address - aligned) & ~15u;
     *align_address = aligned;
-    uint32_t slice = end - aligned;
-    uint32_t max_len = *(volatile uint8_t *)0x4084FF70u;
+    uint32_t max_len = *(const uint8_t *)0x4084FF70u;
     if (slice > max_len) {
         slice = max_len;
     }

@@ -1469,9 +1469,9 @@
       "name": "spi_flash_hal_program_page",
       "obj_insns": 38,
       "rom_insns": 38,
-      "score": 0.9737,
+      "score": 1.0,
       "src": "src/spi_flash_hal.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x40009098": {
       "name": "spi_flash_hal_set_write_protect",
@@ -1507,11 +1507,11 @@
     },
     "0x400091A0": {
       "name": "spi_flash_hal_setup_auto_suspend_mode",
-      "obj_insns": 25,
+      "obj_insns": 34,
       "rom_insns": 34,
-      "score": 0.7797,
+      "score": 1.0,
       "src": "src/spi_flash_hal.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x40009210": {
       "name": "spi_flash_hal_setup_auto_resume_mode",
@@ -1523,11 +1523,11 @@
     },
     "0x4000924A": {
       "name": "spi_flash_hal_disable_auto_suspend_mode",
-      "obj_insns": 26,
+      "obj_insns": 35,
       "rom_insns": 35,
-      "score": 0.7541,
+      "score": 1.0,
       "src": "src/spi_flash_hal.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x400092B8": {
       "name": "spi_flash_hal_disable_auto_resume_mode",
@@ -3147,9 +3147,9 @@
     },
     "0x4000E252": {
       "name": "memspi_host_read_data_slicer",
-      "obj_insns": 18,
+      "obj_insns": 17,
       "rom_insns": 17,
-      "score": 0.2857,
+      "score": 0.2941,
       "src": "src/memspi_host.c",
       "status": "diff"
     },
@@ -3493,7 +3493,7 @@
       "name": "spi_flash_generic_wait_host_idle",
       "obj_insns": 32,
       "rom_insns": 33,
-      "score": 0.3692,
+      "score": 0.7692,
       "src": "src/spi_flash_chip_generic.c",
       "status": "diff"
     },
@@ -3507,9 +3507,9 @@
     },
     "0x4000F328": {
       "name": "spi_flash_chip_generic_yield",
-      "obj_insns": 22,
+      "obj_insns": 23,
       "rom_insns": 25,
-      "score": 0.383,
+      "score": 0.875,
       "src": "src/spi_flash_api.c",
       "status": "diff"
     },
@@ -5530,7 +5530,7 @@
       "status": "match"
     }
   },
-  "matched": 594,
+  "matched": 597,
   "target": "esp32h2",
   "total": 692
 }

@@ -366,19 +366,20 @@ int spi_flash_generic_wait_host_idle(esp_flash_chip_t *chip, uint32_t *timeout_u
     if (delay == 0u) {
         delay = 1u;
     }
-    while (chip->host->driver->host_status(chip->host) == 0) {
-        uint32_t rem = *timeout_us;
-        if (rem == 0u) {
+    for (;;) {
+        if (chip->host->driver->host_status(chip->host)) {
             return ESP_OK;
         }
-        if (rem < 2u) {
+        if (*timeout_us == 0u) {
+            return ESP_OK;
+        }
+        if (*timeout_us <= 1u) {
             return ESP_ERR_TIMEOUT;
         }
-        uint32_t step = (delay < rem) ? delay : rem;
+        uint32_t step = (delay < *timeout_us) ? delay : *timeout_us;
         chip->os_func->delay_us(chip->os_func_data, step);
         *timeout_us -= step;
     }
-    return ESP_OK;
 }
 
 int spi_flash_chip_generic_wait_idle(esp_flash_chip_t *chip, uint32_t timeout_us)

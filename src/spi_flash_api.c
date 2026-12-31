@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-/* CFLAGS: -Os -msave-restore */
+/* CFLAGS: -Os -msave-restore -fno-tree-dominator-opts */
 
 #include <stdint.h>
 #include "rom_ext.h"
@@ -37,8 +37,8 @@ typedef struct {
 
 typedef struct {
     uint8_t pad[24];
-    int (*get_io_mode)(void *host, uint32_t *out_mode);
-    int (*set_io_mode)(void *host, uint32_t mode);
+    int (*check_yield)(void *arg, uint32_t chip_status, uint32_t *out_request);
+    int (*yield)(void *arg, uint32_t *out_status);
 } esp_flash_os_t;
 
 int spi_flash_chip_generic_probe(void)
@@ -210,22 +210,24 @@ int spi_flash_common_read_status_16b_rdsr_rdsr2(void *chip, uint32_t *out_status
     return 0;
 }
 
-int spi_flash_chip_generic_yield(esp_flash_t *chip)
+int spi_flash_chip_generic_yield(esp_flash_t *chip, uint32_t wip)
 {
     const esp_flash_os_t *os = (const esp_flash_os_t *)chip->os_func;
-    if (!os->get_io_mode) {
-        return 0;
+    int err = 0;
+
+    if (os->check_yield) {
+        uint32_t request;
+        err = os->check_yield(chip->os_func_data, wip, &request);
+        if (err == 0) {
+            if ((request & 1u) && ((const esp_flash_os_t *)chip->os_func)->yield) {
+                uint32_t status;
+                err = ((const esp_flash_os_t *)chip->os_func)->yield(chip->os_func_data, &status);
+            } else {
+                err = 0;
+            }
+        }
     }
-    uint32_t status;
-    int err = os->get_io_mode(chip->os_func_data, &status);
-    if (err != 0) {
-        return 0;
-    }
-    if ((status & 1u) && os->set_io_mode) {
-        uint32_t dummy;
-        return os->set_io_mode(chip->os_func_data, (uint32_t)(uintptr_t)&dummy);
-    }
-    return 0;
+    return err;
 }
 
 int esp_flash_chip_driver_initialized(const esp_flash_t *chip)

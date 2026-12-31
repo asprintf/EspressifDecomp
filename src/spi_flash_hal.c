@@ -154,7 +154,7 @@ void spi_flash_hal_program_page(spi_flash_host_inst_t *host, const void *buffer,
     spi[7] = (spi[7] & ~0xFC000000u) | 0x5C000000u;
     spi[6] |= 0x40000000u;
     spi[1] = (address & 0x00FFFFFFu) | (length << 24);
-    spi[6] &= ~0x1FFFC000u;
+    spi[6] &= ~0x20000000u;
     spimem_flash_ll_set_buffer_data(spi, buffer, length);
     spi[0] |= 0x02000000u;
     host->driver->sus_res_cb(host, 1u);
@@ -181,26 +181,36 @@ int spi_flash_hal_setup_read_suspend(spi_flash_host_inst_t *host, const flash_su
     return 0;
 }
 
+/* Modify the upper half through a volatile copy, as HAL_FORCE_MODIFY_U32_REG_FIELD does */
+static inline __attribute__((always_inline))
+void spi_flash_hal_set_suspend_wait(volatile uint32_t *reg, uint32_t value)
+{
+    uint32_t val = *reg;
+    volatile uint32_t tmp = val;
+    tmp = (tmp & 0x0000FFFFu) | (value << 16);
+    *reg = tmp;
+}
+
 void spi_flash_hal_setup_auto_suspend_mode(void)
 {
     volatile uint32_t *spi0 = (volatile uint32_t *)SPI0_BASE;
-    spi0[38] = (spi0[38] & 0x0000FFFFu) | 0x00500000u;
+    spi_flash_hal_set_suspend_wait(&spi0[38], 5u);
     spi0[39] |= (1u << 2);
     spi0[39] |= (1u << 3);
     spi0[39] |= (1u << 5);
-    spi0[39] = (spi0[39] & ~(1u << 25)) | (10u << 24);
+    spi0[39] = (spi0[39] & ~0xFE000000u) | (5u << 25);
     spi0[39] |= (1u << 24);
 }
 
 void spi_flash_hal_disable_auto_suspend_mode(void)
 {
     volatile uint32_t *spi0 = (volatile uint32_t *)SPI0_BASE;
-    spi0[38] = (spi0[38] & 0x0000FFFFu) | 0x00500000u;
+    spi_flash_hal_set_suspend_wait(&spi0[38], 5u);
     spi0[39] &= ~(1u << 2);
     spi0[39] &= ~(1u << 3);
     spi0[39] &= ~(1u << 5);
-    spi0[39] = (spi0[39] & ~(1u << 25)) | (10u << 24);
-    spi0[39] &= ~0x00FF0000u;
+    spi0[39] = (spi0[39] & ~0xFE000000u) | (5u << 25);
+    spi0[39] &= ~(1u << 24);
 }
 
 int spi_flash_hal_device_config(spi_flash_host_inst_t *host)

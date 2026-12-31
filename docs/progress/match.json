@@ -3203,11 +3203,11 @@
     },
     "0x4000E2D2": {
       "name": "flash_end_flush_cache",
-      "obj_insns": 35,
+      "obj_insns": 34,
       "rom_insns": 34,
-      "score": 0.6087,
+      "score": 1.0,
       "src": "src/esp_flash.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000E320": {
       "name": "check_chip_pointer_default",
@@ -3499,9 +3499,9 @@
     },
     "0x4000F15E": {
       "name": "spi_flash_chip_generic_write_encrypted",
-      "obj_insns": 71,
+      "obj_insns": 77,
       "rom_insns": 78,
-      "score": 0.4564,
+      "score": 0.8516,
       "src": "src/spi_flash_chip_generic.c",
       "status": "diff"
     },
@@ -3539,9 +3539,9 @@
     },
     "0x4000F328": {
       "name": "spi_flash_chip_generic_yield",
-      "obj_insns": 23,
+      "obj_insns": 22,
       "rom_insns": 25,
-      "score": 0.875,
+      "score": 0.766,
       "src": "src/spi_flash_chip_generic.c",
       "status": "diff"
     },
@@ -3611,11 +3611,11 @@
     },
     "0x4000F59E": {
       "name": "spi_flash_common_set_io_mode",
-      "obj_insns": 61,
+      "obj_insns": 60,
       "rom_insns": 60,
-      "score": 0.7769,
+      "score": 1.0,
       "src": "src/spi_flash_chip_generic.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000F628": {
       "name": "spi_flash_chip_generic_set_io_mode",
@@ -5586,7 +5586,7 @@
       "status": "match"
     }
   },
-  "matched": 616,
+  "matched": 618,
   "target": "esp32h2",
   "total": 700
 }

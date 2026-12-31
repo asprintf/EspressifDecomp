@@ -565,7 +565,7 @@ int flash_end_flush_cache(flash_chip_t *chip, int err, int bus_acquired, uint32_
     if (!bus_acquired) {
         int start_err = esp_flash_api_funcs->start((esp_flash_t *)chip);
         if (start_err != 0) {
-            return err ? err : start_err;
+            return (err == 0) ? start_err : err;
         }
     }
     if (chip->host->driver->flush_cache) {

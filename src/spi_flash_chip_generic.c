@@ -123,6 +123,9 @@ typedef struct {
     int (*check)(uint32_t addr, uint32_t len);
 } spi_flash_enc_funcs_t;
 
+/* Defined by the ROM linker script. */
+#include "spi_flash_rom_vars.h"
+
 typedef struct {
     uint8_t dummy_len_plus[6];
     uint8_t page_size_shift;
@@ -289,14 +292,14 @@ int spi_flash_chip_generic_write(esp_flash_chip_t *chip, const void *buffer, uin
 int spi_flash_chip_generic_write_encrypted(esp_flash_chip_t *chip, const void *buffer, uint32_t address,
                                            uint32_t length)
 {
-    if (*(esp_flash_chip_t *volatile *)G_SPI_FLASH_DEFAULT_CHIP != chip) {
+    const spi_flash_enc_funcs_t **enc = &spi_flash_encryption;
+    if (chip != esp_flash_default_chip) {
         return ESP_ERR_NOT_SUPPORTED;
     }
-    const spi_flash_enc_funcs_t *enc = *(const spi_flash_enc_funcs_t *volatile *)G_SPI_FLASH_ENCRYPT_DRV;
-    if (!enc->check(address, length)) {
+    if (!(*enc)->check(address, length)) {
         return ESP_ERR_NOT_SUPPORTED;
     }
-    enc->start();
+    (*enc)->start();
     const uint8_t *src = (const uint8_t *)buffer;
     while (length != 0u) {
         uint32_t block_size;
@@ -307,12 +310,12 @@ int spi_flash_chip_generic_write_encrypted(esp_flash_chip_t *chip, const void *b
         } else {
             block_size = 16u;
         }
-        enc->data(address, src, block_size);
+        (*enc)->data(address, src, block_size);
         int err = chip->chip_drv->set_chip_write_protect(chip, false);
         if (err != ESP_OK) {
             return err;
         }
-        enc->enable();
+        (*enc)->enable();
         err = chip->chip_drv->write_encrypted(chip, src, address, length);
         if (err != ESP_OK) {
             return err;
@@ -321,12 +324,12 @@ int spi_flash_chip_generic_write_encrypted(esp_flash_chip_t *chip, const void *b
         if (err != ESP_OK) {
             return err;
         }
-        enc->disable();
+        (*enc)->disable();
         length -= block_size;
         src += block_size;
         address += block_size;
     }
-    enc->end();
+    (*enc)->end();
     return ESP_OK;
 }
 
@@ -498,39 +501,50 @@ int spi_flash_common_set_io_mode(void *chip_ptr, void *wrsr_fn_ptr, void *rdsr_f
     esp_flash_chip_t *chip = (esp_flash_chip_t *)chip_ptr;
     int (*wrsr_fn)(esp_flash_chip_t *, uint32_t) = (int (*)(esp_flash_chip_t *, uint32_t))wrsr_fn_ptr;
     int (*rdsr_fn)(esp_flash_chip_t *, uint32_t *) = (int (*)(esp_flash_chip_t *, uint32_t *))rdsr_fn_ptr;
-    uint32_t mode = chip->read_mode;
-    if (mode != 4u && mode != 5u) {
-        return ESP_OK;
+    int ret = ESP_OK;
+    const bool is_quad_mode = (chip->read_mode == 4u || chip->read_mode == 5u);
+    bool update_config = false;
+
+    uint32_t sr_update;
+    if (is_quad_mode) {
+        uint32_t sr;
+        ret = rdsr_fn(chip, &sr);
+        if (ret != ESP_OK) {
+            return ret;
+        }
+        sr_update = sr | qe_bit;
+        if (sr != sr_update) {
+            update_config = true;
+        }
     }
-    uint32_t sr;
-    int err = rdsr_fn(chip, &sr);
-    if (err != ESP_OK) {
-        return err;
+
+    if (update_config) {
+        chip->chip_drv->set_chip_write_protect(chip, false);
+
+        ret = wrsr_fn(chip, sr_update);
+        if (ret != ESP_OK) {
+            chip->chip_drv->set_chip_write_protect(chip, true);
+            return ret;
+        }
+
+        ret = chip->chip_drv->wait_idle(chip, chip->chip_drv->timeout->idle_timeout);
+        if (ret == ESP_ERR_NOT_SUPPORTED) {
+            chip->chip_drv->set_chip_write_protect(chip, true);
+        }
+        if (ret != ESP_OK && ret != ESP_ERR_NOT_SUPPORTED) {
+            return ret;
+        }
+
+        uint32_t sr;
+        ret = rdsr_fn(chip, &sr);
+        if (ret != ESP_OK) {
+            return ret;
+        }
+        if (sr != sr_update) {
+            ret = ESP_ERR_INVALID_RESPONSE;
+        }
     }
-    uint32_t target = sr | qe_bit;
-    if (sr == target) {
-        return ESP_OK;
-    }
-    chip->chip_drv->set_chip_write_protect(chip, false);
-    err = wrsr_fn(chip, target);
-    if (err != ESP_OK) {
-        chip->chip_drv->set_chip_write_protect(chip, true);
-        return err;
-    }
-    err = chip->chip_drv->wait_idle(chip, chip->chip_drv->timeout->idle_timeout);
-    if (err == ESP_ERR_NOT_SUPPORTED) {
-        chip->chip_drv->set_chip_write_protect(chip, true);
-    } else if (err != ESP_OK) {
-        return err;
-    }
-    err = rdsr_fn(chip, &sr);
-    if (err != ESP_OK) {
-        return err;
-    }
-    if (sr != target) {
-        return ESP_ERR_INVALID_RESPONSE;
-    }
-    return ESP_OK;
+    return ret;
 }
 
 int spi_flash_chip_generic_read_unique_id(esp_flash_chip_t *chip, uint64_t *flash_unique_id)
@@ -645,18 +659,15 @@ int spi_flash_chip_generic_read_reg(esp_flash_chip_t *chip, uint32_t reg, uint32
 
 int spi_flash_chip_generic_yield(esp_flash_chip_t *chip, uint32_t wip)
 {
-    const spi_flash_os_func_t *os = (const spi_flash_os_func_t *)chip->os_func;
     int err = 0;
 
-    if (os->check_yield) {
+    if (chip->os_func->check_yield) {
         uint32_t request;
-        err = os->check_yield(chip->os_func_data, wip, &request);
+        err = chip->os_func->check_yield(chip->os_func_data, wip, &request);
         if (err == 0) {
-            if ((request & 1u) && ((const spi_flash_os_func_t *)chip->os_func)->yield) {
+            if (request & 1u) {
                 uint32_t status;
-                err = ((const spi_flash_os_func_t *)chip->os_func)->yield(chip->os_func_data, &status);
-            } else {
-                err = 0;
+                err = chip->os_func->yield(chip->os_func_data, &status);
             }
         }
     }

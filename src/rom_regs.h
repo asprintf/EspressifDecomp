@@ -96,6 +96,8 @@ extern "C" {
 #define GPIO_ENABLE_REG       (GPIO_BASE + 0x020u)
 #define GPIO_ENABLE_W1TS_REG  (GPIO_BASE + 0x024u)
 #define GPIO_ENABLE_W1TC_REG  (GPIO_BASE + 0x028u)
+#define DIRECT_BOOT_ENTRY_ADDR 0x42000008u
+#define GPIO_STRAP_REG        (GPIO_BASE + 0x038u)
 #define GPIO_IN_REG           (GPIO_BASE + 0x03Cu)
 #define GPIO_PIN_REG(n)       (GPIO_BASE + 0x074u + ((uint32_t)(n) * 4u))
 #define GPIO_FUNC_IN_SEL(n)   (GPIO_BASE + 0x154u + ((uint32_t)(n) * 4u))

@@ -12,6 +12,7 @@
 #include "rom_ext.h"
 #include "rom_regs.h"
 #include "rom_data.h"
+#include "uart_dev.h"
 
 typedef struct {
     void (*handler)(void *event);
@@ -35,6 +36,51 @@ void *ets_idle_arg;
  */
 void check_cond_boot_mode(void) __asm__("check_condCOUNTER.6031");
 void check_cond_spi_slave(void) __asm__("check_condCOUNTER.6035");
+void check_cond_main_download(void) __asm__("check_condCOUNTER.6045");
+void check_cond_main_secure(void) __asm__("check_condCOUNTER.6024");
+void check_cond_exception(void) __asm__("check_condCOUNTER.2743");
+
+// covered: 0x400022F2 check_condCOUNTER.6031 as check_cond_boot_mode
+__attribute__((noinline)) void check_cond_boot_mode(void)
+{
+    if (ets_efuse_download_modes_disabled()) {
+        software_reset();
+    }
+}
+
+// covered: 0x40002326 check_condCOUNTER.6035 as check_cond_spi_slave
+__attribute__((noinline)) void check_cond_spi_slave(void)
+{
+    if (ets_efuse_security_download_modes_enabled()) {
+        software_reset();
+    }
+}
+
+// covered: 0x40002340 check_condCOUNTER.6045 as check_cond_main_download
+__attribute__((noinline)) void check_cond_main_download(void)
+{
+    if (ets_efuse_download_modes_disabled() || ets_efuse_security_download_modes_enabled()) {
+        software_reset();
+    }
+}
+
+// covered: 0x400023FE check_condCOUNTER.6024 as check_cond_main_secure
+__attribute__((noinline)) void check_cond_main_secure(void)
+{
+    if (ets_efuse_secure_boot_enabled()) {
+        if (ets_efuse_security_download_modes_enabled() || (REG_READ(GPIO_STRAP_REG) & 8u) != 0u) {
+            software_reset();
+        }
+    }
+}
+
+// covered: 0x40011528 check_condCOUNTER.2743 as check_cond_exception
+__attribute__((noinline)) void check_cond_exception(void)
+{
+    if (ets_efuse_jtag_disabled()) {
+        software_reset();
+    }
+}
 
 void ets_set_user_start(uint32_t start)
 {
@@ -282,4 +328,38 @@ bool digest_matches(const void *a, const void *b)
     memcpy(buf_a, a, 32u);
     memcpy(buf_b, b, 32u);
     return memcmp(buf_a, buf_b, 32u) == 0;
+}
+
+void check_cond_direct_boot(void) __asm__("check_condCOUNTER.4694");
+
+// covered: 0x400041AA check_condCOUNTER.4694 as check_cond_direct_boot
+__attribute__((noinline)) void check_cond_direct_boot(void)
+{
+    if (ets_efuse_secure_boot_enabled() || ets_efuse_direct_boot_mode_disabled()) {
+        software_reset();
+    }
+}
+
+void ets_run_direct_boot(void)
+{
+    ROM_Direct_Boot_Cache_Init();
+    if (ROM_Direct_Boot_MMU_Init() != 0) {
+        ets_printf("%s %u \n", "ets_loader.c", 250);
+        for (;;) {
+        }
+    }
+    check_cond_direct_boot();
+    check_cond_direct_boot();
+    check_cond_direct_boot();
+    check_cond_direct_boot();
+    check_cond_direct_boot();
+    check_cond_direct_boot();
+    check_cond_direct_boot();
+    ((void (*)(void))DIRECT_BOOT_ENTRY_ADDR)();
+    ets_printf("Direct boot returned");
+    uart_tx_flush(UartDev.buff_uart_no);
+    ets_ops_table_ptr->delay_us(200u);
+    software_reset();
+    for (;;) {
+    }
 }

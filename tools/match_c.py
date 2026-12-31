@@ -27,6 +27,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build
 
 DEF = re.compile(r"^(?!extern\b)(?:__attribute__\s*\(\([^)]*\)\)\s+)?[A-Za-z_][^;{}()\n:]*?\b(\w+)\s*\([^;{}/]*\)\s*\{", re.M)
+# A compiler clone is claimed by "// covered: 0xADDR name.suffix [as c_ident]", since its
+# ROM name is not a C identifier.
+CLONE_TAG = re.compile(r"covered:\s*0x([0-9A-Fa-f]{8})\s+([A-Za-z_]\w*(?:\.\w+)+)(?:\s+as\s+(\w+))?")
 ASM_DEF = re.compile(r"^\s*\.type\s+(\w+)\s*,\s*@function", re.M)
 INSN_RE = re.compile(r"^\s*([0-9a-f]+):\s+([0-9a-f]+)\s+(\S+)(?:\s+(.*?))?\s*$")
 RELOC_RE = re.compile(r"^\s*([0-9a-f]+):\s+(R_RISCV_\S+)\s+(\S+)")
@@ -218,6 +221,36 @@ def c_functions(path: Path, name_addrs: dict[str, int]) -> list[tuple[str, int]]
     return [(m.group(1), name_addrs[m.group(1)]) for m in pat.finditer(text) if m.group(1) in name_addrs]
 
 
+def c_clones(path: Path, name_addrs: dict[str, int]) -> list[tuple[str, int, str]]:
+    """(ROM name, address, C identifier) for every clone claimed by a source file."""
+    out = []
+    for m in CLONE_TAG.finditer(path.read_text(errors="replace")):
+        addr, name = int(m.group(1), 16), m.group(2)
+        if name_addrs.get(name) == addr:
+            out.append((name, addr, m.group(3) or name.split(".")[0]))
+    return out
+
+
+def find_clone_symbols(tc_bin: Path, prefix: str, obj: Path, clones: list[tuple[str, int, str]]) -> dict[str, str]:
+    """Map object function symbols to ROM clone names.
+
+    The symbol is the ROM name itself when the source sets it with __asm__, else the
+    C identifier, possibly with a suffix GCC appended (nested functions, .isra, .part).
+    """
+    res = subprocess.run([str(tc_bin / f"{prefix}objdump"), "-t", str(obj)], capture_output=True, text=True)
+    funcs = re.findall(r"^[0-9a-f]{8} .{6}F \S+\s+[0-9a-f]{8}\s+(?:\.hidden\s+)?(\S+)$", res.stdout, re.M)
+    out: dict[str, str] = {}
+    for name, _addr, ident in clones:
+        if name in funcs:
+            out[name] = name
+            continue
+        pat = re.compile(re.escape(ident) + r"(?:\.(?:isra|part|constprop|\d+))*$")
+        found = [f for f in funcs if pat.match(f)]
+        if len(found) == 1:
+            out[found[0]] = name
+    return out
+
+
 def load_anchor_syms(tc_bin: Path, prefix: str, obj: Path) -> dict[str, str]:
     """Map GCC section anchors (.LANCHORn) to the object defined at the same place.
 
@@ -245,7 +278,9 @@ def parse_objdump_section(
     obj: Path,
     func_name: str,
     data_syms: dict[str, int] | None = None,
+    renames: dict[str, str] | None = None,
 ) -> list[tuple[str, str]]:
+    renames = renames or {}
     objdump = tc_bin / f"{prefix}objdump"
     sec = f".text.{func_name}"
     res = subprocess.run(
@@ -284,7 +319,8 @@ def parse_objdump_section(
             if rm.group(2) == "R_RISCV_RELAX":
                 continue
             anchor, plus, addend = rm.group(3).partition("+")
-            relocs[int(rm.group(1), 16)] = (rm.group(2), anchor_syms.get(anchor, anchor) + plus + addend)
+            anchor = anchor_syms.get(anchor, anchor)
+            relocs[int(rm.group(1), 16)] = (rm.group(2), renames.get(anchor, anchor) + plus + addend)
             continue
         im = INSN_RE.match(line)
         if im:
@@ -320,19 +356,20 @@ def parse_objdump_section(
         if off in relocs:
             _rtype, sym = relocs[off]
             sym = sym.split("+")[0]
+            self_sym = renames.get(func_name, func_name)
             # Collapse linker-relaxable auipc+jalr call/tail pairs (R_RISCV_CALL*)
             if _rtype.startswith("R_RISCV_CALL") and mnem == "auipc" and idx + 1 < len(insns):
                 _noff, nmnem, nops = insns[idx + 1]
                 if nmnem == "jalr":
                     skip_next = True
                     rd = nops.split(",")[0].strip()
-                    if sym == func_name:
+                    if sym == self_sym:
                         tokens.append(("jal", f"{rd},local#0"))
                     else:
                         tokens.append(("jal", f"{rd},sym:{_canon_save_restore(sym)}"))
                     continue
             if mnem in JUMP_MNEMS or "CALL" in _rtype:
-                if sym == func_name and mnem == "jal":
+                if sym == self_sym and mnem == "jal":
                     rd = ops_nocomment.split(",")[0].strip()
                     if rd.startswith("x"):
                         tokens.append((mnem, f"{rd},local#0"))
@@ -609,7 +646,12 @@ def main(argv=None) -> int:
     with tempfile.TemporaryDirectory() as td:
         objs = build.compile_c(tc, prefix, Path(td), cfg=cfg)
         for rel, obj in objs.items():
-            for name, addr in c_functions(ROOT / rel, name_addrs):
+            clones = c_clones(ROOT / rel, name_addrs)
+            renames = find_clone_symbols(tc, prefix, obj, clones)
+            symbols = {rom: sym for sym, rom in renames.items()}
+            funcs = c_functions(ROOT / rel, name_addrs)
+            funcs += [(name, addr) for name, addr, _ident in clones if name in symbols]
+            for name, addr in funcs:
                 if wanted and name not in wanted:
                     continue
                 size = func_sizes.get(addr, 0)
@@ -617,7 +659,7 @@ def main(argv=None) -> int:
                     continue
                 total += 1
                 rom_toks = parse_rom_slice(tc, prefix, rom_data, rom_base, addr, size, addr_names)
-                obj_toks = parse_objdump_section(tc, prefix, obj, name, data_syms)
+                obj_toks = parse_objdump_section(tc, prefix, obj, symbols.get(name, name), data_syms, renames)
                 eq = rom_toks == obj_toks and len(rom_toks) > 0
                 score = 1.0 if eq else score_tokens(rom_toks, obj_toks)
                 if eq:

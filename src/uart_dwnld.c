@@ -295,6 +295,14 @@ typedef struct {
     uint32_t delay_us;
 } uart_reg_write_item_t;
 
+// covered: 0x4000BE62 check_condCOUNTER.5223 as check_cond_uart_dwnld
+__attribute__((noinline)) void check_cond_uart_dwnld(void)
+{
+    if (ets_efuse_download_modes_disabled() || ets_efuse_security_download_modes_enabled()) {
+        software_reset();
+    }
+}
+
 int UartRegReadProc(const uart_dwnld_pkt_t *pkt, uint32_t *err, uint32_t *out_val)
 {
     check_cond_uart_dwnld();

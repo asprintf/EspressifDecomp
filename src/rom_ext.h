@@ -129,7 +129,7 @@ void spi_flash_attach(uint32_t ishspi, int legacy);
 void ROM_Boot_Cache_Init(void);
 void Cache_MMU_Init(void);
 void Cache_UnMask_Dram0(void);
-void Cache_MSPI_MMU_Set(uint32_t ext_ram, uint32_t vaddr, uint32_t paddr, uint32_t psize, uint32_t num, uint32_t fixed);
+int Cache_MSPI_MMU_Set(uint32_t sensitive, uint32_t ext_ram, uint32_t vaddr, uint32_t paddr, uint32_t psize, uint32_t num, uint32_t fixed);
 uint32_t MMU_Get_Page_Mode(void);
 bool ets_efuse_cache_encryption_enabled(void);
 int SPILock(void *flashchip);
@@ -177,6 +177,13 @@ int ets_bigint_getz(uint32_t *out, uint32_t num_words);
 void MD5Init(void *context);
 void MD5Update(void *context, const uint8_t *buf, uint32_t len);
 void MD5Final(uint8_t digest[16], void *context);
+
+void software_reset(void);
+uint32_t ets_efuse_jtag_disabled(void);
+bool ets_efuse_direct_boot_mode_disabled(void);
+void ROM_Direct_Boot_Cache_Init(void);
+int ROM_Direct_Boot_MMU_Init(void);
+void uart_tx_flush(uint32_t uart_no);
 
 #ifdef __cplusplus
 }

@@ -305,8 +305,32 @@
       "src": "src/ets_intr.c",
       "status": "diff"
     },
+    "0x400022F2": {
+      "name": "check_condCOUNTER.6031",
+      "obj_insns": 5,
+      "rom_insns": 5,
+      "score": 1.0,
+      "src": "src/ets_misc.c",
+      "status": "match"
+    },
     "0x4000230C": {
       "name": "ets_spi_download_disabled",
+      "obj_insns": 8,
+      "rom_insns": 8,
+      "score": 1.0,
+      "src": "src/ets_misc.c",
+      "status": "match"
+    },
+    "0x40002326": {
+      "name": "check_condCOUNTER.6035",
+      "obj_insns": 5,
+      "rom_insns": 5,
+      "score": 1.0,
+      "src": "src/ets_misc.c",
+      "status": "match"
+    },
+    "0x40002340": {
+      "name": "check_condCOUNTER.6045",
       "obj_insns": 8,
       "rom_insns": 8,
       "score": 1.0,
@@ -328,6 +352,14 @@
       "score": 0.4615,
       "src": "src/ets_misc.c",
       "status": "diff"
+    },
+    "0x400023FE": {
+      "name": "check_condCOUNTER.6024",
+      "obj_insns": 11,
+      "rom_insns": 11,
+      "score": 1.0,
+      "src": "src/ets_misc.c",
+      "status": "match"
     },
     "0x40002428": {
       "name": "ets_set_user_start",
@@ -673,6 +705,14 @@
       "src": "src/ets_misc.c",
       "status": "match"
     },
+    "0x400041AA": {
+      "name": "check_condCOUNTER.4694",
+      "obj_insns": 8,
+      "rom_insns": 8,
+      "score": 1.0,
+      "src": "src/ets_misc.c",
+      "status": "match"
+    },
     "0x40004212": {
       "name": "ets_common_command",
       "obj_insns": 16,
@@ -685,6 +725,14 @@
       "name": "ets_loader_is_direct_boot_jump",
       "obj_insns": 12,
       "rom_insns": 12,
+      "score": 1.0,
+      "src": "src/ets_misc.c",
+      "status": "match"
+    },
+    "0x4000448E": {
+      "name": "ets_run_direct_boot",
+      "obj_insns": 34,
+      "rom_insns": 34,
       "score": 1.0,
       "src": "src/ets_misc.c",
       "status": "match"
@@ -2257,6 +2305,14 @@
       "src": "src/uart.c",
       "status": "match"
     },
+    "0x4000BE62": {
+      "name": "check_condCOUNTER.5223",
+      "obj_insns": 8,
+      "rom_insns": 8,
+      "score": 1.0,
+      "src": "src/uart_dwnld.c",
+      "status": "match"
+    },
     "0x4000BE84": {
       "name": "UartConnCheck",
       "obj_insns": 48,
@@ -2993,6 +3049,14 @@
       "src": "src/esp_flash.c",
       "status": "match"
     },
+    "0x4000E3AA": {
+      "name": "find_region.isra.0",
+      "obj_insns": 24,
+      "rom_insns": 24,
+      "score": 0.4167,
+      "src": "src/esp_flash.c",
+      "status": "diff"
+    },
     "0x4000E3F2": {
       "name": "esp_flash_chip_driver_initialized",
       "obj_insns": 3,
@@ -3401,6 +3465,14 @@
       "src": "src/spi_flash_mmap.c",
       "status": "diff"
     },
+    "0x4000F7B8": {
+      "name": "rom_get_mmu_region.part.1",
+      "obj_insns": 28,
+      "rom_insns": 29,
+      "score": 0.386,
+      "src": "src/cache.c",
+      "status": "diff"
+    },
     "0x4000F808": {
       "name": "spi_flash_mmap_os_func_set",
       "obj_insns": 5,
@@ -3563,11 +3635,11 @@
     },
     "0x40010162": {
       "name": "ROM_Direct_Boot_MMU_Init",
-      "obj_insns": 22,
+      "obj_insns": 23,
       "rom_insns": 23,
-      "score": 0.6222,
+      "score": 1.0,
       "src": "src/cache.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x400101AC": {
       "name": "Cache_Invalidate_ICache_Items",
@@ -3803,9 +3875,9 @@
     },
     "0x40010780": {
       "name": "Cache_MSPI_MMU_Set",
-      "obj_insns": 80,
+      "obj_insns": 86,
       "rom_insns": 85,
-      "score": 0.3636,
+      "score": 0.4912,
       "src": "src/cache.c",
       "status": "diff"
     },
@@ -4287,6 +4359,14 @@
       "rom_insns": 3,
       "score": 1.0,
       "src": "src/esprv_intc.c",
+      "status": "match"
+    },
+    "0x40011528": {
+      "name": "check_condCOUNTER.2743",
+      "obj_insns": 5,
+      "rom_insns": 5,
+      "score": 1.0,
+      "src": "src/ets_misc.c",
       "status": "match"
     },
     "0x40011542": {
@@ -5266,7 +5346,7 @@
       "status": "match"
     }
   },
-  "matched": 547,
+  "matched": 556,
   "target": "esp32h2",
-  "total": 659
+  "total": 669
 }

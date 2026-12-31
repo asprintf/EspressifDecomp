@@ -61,7 +61,7 @@ def generate(match_path: Path, out_path: Path) -> tuple[int, int, int]:
         status = info.get("status", "")
         score = float(info.get("score", 0.0)) * 100.0
         size = sizes.get(addr, 0)
-        src = srcs.get(name, "(libgcc)" if status == "library" else "?")
+        src = srcs.get(name, info.get("src") or ("(libgcc)" if status == "library" else "?"))
         row = (score, addr, name, size, src, status)
         if status == "library":
             library.append(row)

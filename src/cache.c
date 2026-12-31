@@ -320,49 +320,44 @@ uint32_t Cache_Suspend_ICache(void)
     return autoload;
 }
 
-void Cache_MSPI_MMU_Set(uint32_t ext_ram, uint32_t vaddr, uint32_t paddr, uint32_t psize, uint32_t num, uint32_t fixed)
+int Cache_MSPI_MMU_Set(uint32_t sensitive, uint32_t ext_ram, uint32_t vaddr, uint32_t paddr, uint32_t psize, uint32_t num, uint32_t fixed)
 {
-    uint32_t mask = 0xFFFFu >> (0x40u / psize - 1u);
-    if ((mask & (vaddr | paddr)) != 0u) {
-        return;
+    int mask = 0xFFFF >> (64u / psize - 1u);
+    if (((vaddr | paddr) & mask) != 0u) {
+        return 2;
     }
     uint32_t shift;
-    switch (psize) {
-    case 0x40u:
+    if (psize == 64u) {
         shift = 16u;
-        break;
-    case 0x20u:
+    } else if (psize == 32u) {
         shift = 15u;
-        break;
-    case 0x10u:
+    } else if (psize == 16u) {
         shift = 14u;
-        break;
-    case 8u:
+    } else if (psize == 8u) {
         shift = 13u;
-        break;
-    default:
-        return;
+    } else {
+        return 3;
     }
     while (num != 0u) {
-        uint32_t span = 0x01000000u >> MMU_Get_Page_Mode();
-        uint32_t end_vaddr = (vaddr + span) & -(int32_t)(0x01000000u >> MMU_Get_Page_Mode());
-        uint32_t chunk = end_vaddr - vaddr;
+        uint32_t next = vaddr + (0x1000000 >> MMU_Get_Page_Mode());
+        uint32_t end_vaddr = next & -(0x1000000 >> MMU_Get_Page_Mode());
+        int chunk = end_vaddr - vaddr;
         uint32_t pages = chunk >> shift;
         if (num < pages) {
             pages = num;
         }
         uint32_t pentry = paddr >> shift;
-        if (vaddr < 0x42000000u || vaddr >= 0x42000000u + (0x01000000u >> MMU_Get_Page_Mode())) {
-            break;
+        if (vaddr < 0x42000000u || vaddr >= 0x42000000u + (0x1000000 >> MMU_Get_Page_Mode())) {
+            return 4;
         }
-        uint32_t idx_base = (vaddr & ((0x01000000u >> MMU_Get_Page_Mode()) - 1u)) >> shift;
+        uint32_t idx_base = (vaddr & ((0x1000000 >> MMU_Get_Page_Mode()) - 1)) >> shift;
         uint32_t i;
         for (i = 0; i != pages; i++) {
             REG_WRITE(SPI_MEM_MMU_ITEM_INDEX_REG, i + idx_base);
-            if (fixed != 0u) {
-                REG_WRITE(SPI_MEM_MMU_ITEM_CONTENT_REG, pentry | ext_ram | 0x200u);
+            if (fixed == 0u) {
+                REG_WRITE(SPI_MEM_MMU_ITEM_CONTENT_REG, (i + pentry) | sensitive | 0x200u);
             } else {
-                REG_WRITE(SPI_MEM_MMU_ITEM_CONTENT_REG, (i + pentry) | ext_ram | 0x200u);
+                REG_WRITE(SPI_MEM_MMU_ITEM_CONTENT_REG, pentry | sensitive | 0x200u);
             }
         }
         num -= i;
@@ -371,6 +366,7 @@ void Cache_MSPI_MMU_Set(uint32_t ext_ram, uint32_t vaddr, uint32_t paddr, uint32
         }
         vaddr = end_vaddr;
     }
+    return 0;
 }
 
 uint32_t Cache_Start_ICache_Preload(uint32_t addr, uint32_t size, uint32_t order)
@@ -492,7 +488,7 @@ void ROM_Boot_Cache_Init(void)
     Cache_UnMask_Dram0();
 }
 
-void ROM_Direct_Boot_MMU_Init(void)
+int ROM_Direct_Boot_MMU_Init(void)
 {
     int enc = ets_efuse_cache_encryption_enabled() ? 0x400 : 0;
     int pm0 = (int)MMU_Get_Page_Mode();
@@ -500,7 +496,7 @@ void ROM_Direct_Boot_MMU_Init(void)
     int pm2 = (int)MMU_Get_Page_Mode();
     int page_bytes = 0x10000 >> pm2;
     int map_bytes = 0x1000000 >> pm1;
-    Cache_MSPI_MMU_Set((uint32_t)enc, 0u, 0x42000000u, (uint32_t)(64 >> pm0), (uint32_t)(map_bytes / page_bytes), 0u);
+    return Cache_MSPI_MMU_Set((uint32_t)enc, 0u, 0x42000000u, 0u, (uint32_t)(64 >> pm0), (uint32_t)(map_bytes / page_bytes), 0u);
 }
 
 // covered: 0x4000F7B8 rom_get_mmu_region.part.1

@@ -251,11 +251,11 @@
     },
     "0x4000207A": {
       "name": "hmac_start",
-      "obj_insns": 28,
+      "obj_insns": 26,
       "rom_insns": 26,
-      "score": 0.8148,
+      "score": 1.0,
       "src": "src/ets_hmac.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x400020BE": {
       "name": "ets_hmac_enable",
@@ -272,6 +272,14 @@
       "score": 1.0,
       "src": "src/ets_hmac.c",
       "status": "match"
+    },
+    "0x40002118": {
+      "name": "ets_hmac_calculate_message",
+      "obj_insns": 101,
+      "rom_insns": 101,
+      "score": 0.604,
+      "src": "src/ets_hmac.c",
+      "status": "diff"
     },
     "0x40002238": {
       "name": "ets_hmac_calculate_downstream",
@@ -5650,7 +5658,7 @@
       "status": "match"
     }
   },
-  "matched": 642,
+  "matched": 643,
   "target": "esp32h2",
-  "total": 708
+  "total": 709
 }

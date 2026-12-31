@@ -3827,9 +3827,9 @@
     },
     "0x4000FF90": {
       "name": "spi_flash_check_and_flush_cache",
-      "obj_insns": 47,
+      "obj_insns": 49,
       "rom_insns": 49,
-      "score": 0.25,
+      "score": 0.6327,
       "src": "src/spiflash.c",
       "status": "diff"
     },

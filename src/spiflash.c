@@ -455,14 +455,14 @@ void esp_rom_spi_flash_update_id(void)
 
 bool spi_flash_check_and_flush_cache(uint32_t addr, uint32_t size)
 {
-    uint32_t page_size = 0x10000u >> MMU_Get_Page_Mode();
-    uint32_t start = addr & -(int32_t)page_size;
-    uint32_t end = start + (((addr + size - 1u) - start + page_size) & -(int32_t)page_size);
+    uint32_t start = addr & -(int32_t)(0x10000u >> MMU_Get_Page_Mode());
+    uint32_t end = start + (((addr + size - 1u) - start + (0x10000u >> MMU_Get_Page_Mode()))
+                            & -(int32_t)(0x10000u >> MMU_Get_Page_Mode()));
     bool flushed = false;
-    uint32_t chip_pages = spi_flash_get_chip_size() / (0x10000u >> MMU_Get_Page_Mode());
 
     while (start < end) {
         uint32_t page = start / (0x10000u >> MMU_Get_Page_Mode());
+        uint32_t chip_pages = spi_flash_get_chip_size() / (0x10000u >> MMU_Get_Page_Mode());
         if (page >= chip_pages) {
             return false;
         }

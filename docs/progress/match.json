@@ -241,6 +241,14 @@
       "src": "src/ets_ecdsa.c",
       "status": "match"
     },
+    "0x400015EA": {
+      "name": "ets_efuse_rs_calculate",
+      "obj_insns": 735,
+      "rom_insns": 735,
+      "score": 0.9986,
+      "src": "src/efuse_rs.c",
+      "status": "diff"
+    },
     "0x40002042": {
       "name": "hmac_wait_idle",
       "obj_insns": 4,
@@ -5820,5 +5828,5 @@
   },
   "matched": 651,
   "target": "esp32h2",
-  "total": 729
+  "total": 730
 }

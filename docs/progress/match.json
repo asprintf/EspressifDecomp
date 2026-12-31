@@ -1531,11 +1531,11 @@
     },
     "0x40008C1C": {
       "name": "spimem_flash_ll_get_buffer_data",
-      "obj_insns": 32,
+      "obj_insns": 34,
       "rom_insns": 34,
-      "score": 0.5152,
+      "score": 1.0,
       "src": "src/spi_flash_hal.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x40008C7A": {
       "name": "spi_flash_hal_poll_cmd_done",
@@ -1611,9 +1611,9 @@
     },
     "0x400090BC": {
       "name": "spi_flash_hal_host_idle",
-      "obj_insns": 11,
+      "obj_insns": 12,
       "rom_insns": 12,
-      "score": 0.5217,
+      "score": 0.6667,
       "src": "src/spi_flash_hal.c",
       "status": "diff"
     },
@@ -1627,11 +1627,11 @@
     },
     "0x400090F8": {
       "name": "spi_flash_hal_setup_read_suspend",
-      "obj_insns": 58,
+      "obj_insns": 61,
       "rom_insns": 61,
-      "score": 0.521,
+      "score": 1.0,
       "src": "src/spi_flash_hal.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x400091A0": {
       "name": "spi_flash_hal_setup_auto_suspend_mode",
@@ -1811,11 +1811,11 @@
     },
     "0x40009718": {
       "name": "wdt_hal_init",
-      "obj_insns": 154,
+      "obj_insns": 155,
       "rom_insns": 155,
-      "score": 0.8544,
+      "score": 1.0,
       "src": "src/wdt_hal.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000989C": {
       "name": "wdt_hal_deinit",
@@ -1827,11 +1827,11 @@
     },
     "0x400098FE": {
       "name": "wdt_hal_config_stage",
-      "obj_insns": 111,
+      "obj_insns": 108,
       "rom_insns": 108,
-      "score": 0.8493,
+      "score": 1.0,
       "src": "src/wdt_hal.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x400099FE": {
       "name": "wdt_hal_write_protect_disable",
@@ -3451,11 +3451,11 @@
     },
     "0x4000E444": {
       "name": "detect_spi_flash_chip",
-      "obj_insns": 36,
+      "obj_insns": 37,
       "rom_insns": 37,
-      "score": 0.7123,
+      "score": 1.0,
       "src": "src/esp_flash.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000E4A0": {
       "name": "esp_flash_get_size",
@@ -3931,11 +3931,11 @@
     },
     "0x4000FEB8": {
       "name": "spi_flash_phys2cache",
-      "obj_insns": 69,
+      "obj_insns": 70,
       "rom_insns": 70,
-      "score": 0.9353,
+      "score": 1.0,
       "src": "src/spi_flash_mmap.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000FF90": {
       "name": "spi_flash_check_and_flush_cache",
@@ -5826,7 +5826,7 @@
       "status": "match"
     }
   },
-  "matched": 686,
+  "matched": 692,
   "target": "esp32h2",
   "total": 730
 }

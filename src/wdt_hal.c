@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-/* CFLAGS: -Os -msave-restore */
+/* CFLAGS: -Os -msave-restore -fbuiltin -fstrict-volatile-bitfields */
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -15,7 +15,6 @@
 #define TIMG0_BASE          ((volatile uint32_t *)0x60009000u)
 #define TIMG1_BASE          ((volatile uint32_t *)0x6000A000u)
 #define LP_WDT_BASE         ((volatile uint32_t *)0x600B1C00u)
-#define LP_CLKRST_WDT_DIV   (*(volatile uint32_t *)(0x600B0800u + 52u))
 
 #define WDT_EN_BIT          (1u << 31)
 #define RWDT_STG0_MASK      0x70000000u
@@ -68,6 +67,28 @@ typedef union {
 } rwdt_config0_t;
 
 typedef struct {
+    uint32_t reserved0[13];
+    struct {
+        uint32_t reserved0 : 16;
+        uint32_t wdt_delay_sel : 2;
+        uint32_t reserved18 : 14;
+    } rd_repeat_data1;
+} efuse_wdt_dev_t;
+
+#define EFUSE               ((volatile efuse_wdt_dev_t *)0x600B0800u)
+
+typedef struct {
+    uint32_t reserved0 : 31;
+    uint32_t wdt : 1;
+} rwdt_int_reg_t;
+
+typedef struct {
+    uint32_t t0 : 1;
+    uint32_t wdt : 1;
+    uint32_t reserved2 : 30;
+} timg_int_reg_t;
+
+typedef struct {
     uint32_t inst;
     volatile uint32_t *regs;
 } wdt_hal_context_t;
@@ -96,7 +117,7 @@ void wdt_hal_init(wdt_hal_context_t *hal, uint32_t wdt_inst, uint32_t prescaler,
         regs[0] &= ~RWDT_STG3_MASK;
         regs[5] &= ~(1u << 8);
         regs[13] |= WDT_EN_BIT;
-        regs[12] = (regs[12] & ~WDT_EN_BIT) | ((uint32_t)enable_intr << 31);
+        ((volatile rwdt_int_reg_t *)&regs[12])->wdt = enable_intr;
         regs[0] |= (1u << 11);
         regs[0] |= (1u << 9);
         regs[0] |= (0x7u << 16);
@@ -114,7 +135,7 @@ void wdt_hal_init(wdt_hal_context_t *hal, uint32_t wdt_inst, uint32_t prescaler,
         regs[18] &= ~MWDT_STG3_MASK;
         regs[18] |= MWDT_CONF_UPDATE_EN;
         regs[31] |= (1u << 1);
-        regs[28] = (regs[28] & ~(1u << 1)) | (((uint32_t)enable_intr & 1u) << 1);
+        ((volatile timg_int_reg_t *)&regs[28])->wdt = enable_intr;
         regs[18] |= (0x7u << 18);
         regs[18] |= MWDT_CONF_UPDATE_EN;
         regs[18] |= (0x7u << 15);
@@ -156,7 +177,7 @@ void wdt_hal_config_stage(wdt_hal_context_t *hal, uint32_t stage, uint32_t timeo
         switch (stage) {
         case 0:
             ((volatile rwdt_config0_t *)regs)->stg0 = behavior;
-            regs[1] = timeout >> (((LP_CLKRST_WDT_DIV >> 16) & 3u) + 1u);
+            regs[1] = timeout >> (1 + EFUSE->rd_repeat_data1.wdt_delay_sel);
             break;
         case 1:
             ((volatile rwdt_config0_t *)regs)->stg1 = behavior;

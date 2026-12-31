@@ -713,17 +713,26 @@ struct flash_chip_drv {
     int (*probe)(detect_chip_t *chip, uint32_t flash_id);
 };
 
+static inline bool chip_driver_initialized(const detect_chip_t *chip)
+{
+    if (!chip->chip_drv) {
+        return false;
+    }
+    return true;
+}
+
 int detect_spi_flash_chip(detect_chip_t *chip, const struct flash_chip_drv *const *drivers)
 {
     int err;
+    uint32_t flash_id = chip->chip_id;
 
-    while (*drivers != NULL && !chip->chip_drv) {
+    while (*drivers != NULL && !chip_driver_initialized(chip)) {
         chip->chip_drv = *drivers;
         err = esp_flash_api_funcs->start((esp_flash_t *)chip);
         if (err != 0) {
             return err;
         }
-        if (chip->chip_drv->probe(chip, chip->chip_id) != 0) {
+        if (chip->chip_drv->probe(chip, flash_id) != 0) {
             chip->chip_drv = NULL;
         }
         drivers++;
@@ -732,7 +741,7 @@ int detect_spi_flash_chip(detect_chip_t *chip, const struct flash_chip_drv *cons
             return err;
         }
     }
-    if (!chip->chip_drv) {
+    if (!chip_driver_initialized(chip)) {
         return ESP_ERR_NOT_FOUND;
     }
     return 0;

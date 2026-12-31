@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-/* CFLAGS: -Os -msave-restore -fno-guess-branch-probability */
+/* CFLAGS: -Os -msave-restore */
 
 #include <stdbool.h>
 #include <stdint.h>

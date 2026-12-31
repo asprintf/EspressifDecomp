@@ -1,9 +1,10 @@
 /*
+ * SPDX-FileCopyrightText: 2015-2025 Espressif Systems (Shanghai) CO LTD
  * SPDX-FileCopyrightText: 2026 EspressifDecomp contributors
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-/* CFLAGS: -Os -msave-restore -fstrict-volatile-bitfields -fno-ivopts -fno-tree-ch -fno-tree-dominator-opts */
+/* CFLAGS: -Os -msave-restore -fbuiltin -fstrict-volatile-bitfields */
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -11,6 +12,18 @@
 #include <stdlib.h>
 #include "rom_regs.h"
 #include "spi_mem_struct.h"
+
+#define MIN(a, b)           (((a) < (b)) ? (a) : (b))
+
+/* Change one field of a register through a copy, so that the register is written once, as a whole word */
+#define HAL_FORCE_MODIFY_U32_REG_FIELD(base_reg, reg_field, field_val)    \
+{                                                           \
+    uint32_t temp_val = base_reg.val;                       \
+    typeof(base_reg) temp_reg;                              \
+    temp_reg.val = temp_val;                                \
+    temp_reg.reg_field = (field_val);                       \
+    (base_reg).val = temp_reg.val;                          \
+}
 
 typedef struct spi_flash_host_inst spi_flash_host_inst_t;
 
@@ -85,13 +98,19 @@ int spi_flash_hal_set_write_protect(spi_flash_host_inst_t *host, bool wp)
     return 0;
 }
 
+static inline bool spimem_flash_ll_host_idle(const spi_mem_dev_t *dev)
+{
+    return dev->cmd.mst_st == 0;
+}
+
 bool spi_flash_hal_host_idle(spi_flash_host_inst_t *host)
 {
-    uint32_t status = host->spi[0] & 0xFu;
-    if (host->spi == (volatile uint32_t *)DR_REG_SPI1_BASE) {
-        status |= SPIMEM0[0] & 0xFu;
+    spi_mem_dev_t *dev = (spi_mem_dev_t *)host->spi;
+    bool idle = spimem_flash_ll_host_idle(dev);
+    if (dev == (spi_mem_dev_t *)DR_REG_SPI1_BASE) {
+        idle &= spimem_flash_ll_host_idle((spi_mem_dev_t *)SPIMEM0);
     }
-    return status == 0u;
+    return idle;
 }
 
 uint32_t spi_flash_hal_check_status(spi_flash_host_inst_t *host)
@@ -162,18 +181,17 @@ void spi_flash_hal_erase_sector(spi_flash_host_inst_t *host, uint32_t start_addr
 }
 
 __attribute__((noinline))
-static void spimem_flash_ll_set_buffer_data(volatile uint32_t *dev, const void *buffer, uint32_t len)
+static void spimem_flash_ll_set_buffer_data(volatile uint32_t *hw, const void *buffer, uint32_t len)
 {
-    uint32_t nwords = (len + 3u) >> 2;
-    const uint8_t *src = (const uint8_t *)buffer;
-    for (int i = 0; i < (int)nwords; i++) {
-        uint32_t word = 0u;
-        uint32_t chunk = (len > 4u) ? 4u : len;
-        memcpy(&word, src, chunk);
-        volatile uint32_t *regs = dev + (i + 20);
-        regs[2] = word;
-        len -= chunk;
-        src += chunk;
+    spi_mem_dev_t *dev = (spi_mem_dev_t *)hw;
+    int num_words = (len + 3) / 4;
+    for (int i = 0; i < num_words; i++) {
+        uint32_t word = 0;
+        uint32_t word_len = MIN(len, sizeof(word));
+        memcpy(&word, buffer, word_len);
+        dev->data_buf[i] = word;
+        len -= word_len;
+        buffer = (void *)((intptr_t)buffer + word_len);
     }
 }
 
@@ -190,32 +208,45 @@ void spi_flash_hal_program_page(spi_flash_host_inst_t *host, const void *buffer,
 }
 
 typedef struct {
-    uint16_t cmd_bit_len;
-    uint16_t pad;
-    uint8_t sus_mask;
-    uint8_t sus_cmd;
-    uint8_t res_cmd;
-    uint8_t pad2;
+    uint32_t sus_mask;          /* SUS/SUS1/SUS2 bit in flash register */
+    struct {
+        uint32_t cmd_rdsr : 8;  /* Read flash status register(2) command */
+        uint32_t sus_cmd : 8;   /* Flash suspend command */
+        uint32_t res_cmd : 8;   /* Flash resume command */
+        uint32_t reserved : 8;
+    };
 } flash_sus_cmd_conf_t;
 
-static inline __attribute__((always_inline))
-void spi_flash_hal_set_field(volatile uint32_t *reg, uint32_t mask, uint32_t shift, uint32_t value)
+static inline __attribute__((always_inline)) void spimem_flash_ll_set_read_sus_status(spi_mem_dev_t *dev, uint32_t sus_conf)
 {
-    uint32_t val = *reg;
-    volatile uint32_t tmp = val;
-    tmp = (tmp & ~mask) | ((value & (mask >> shift)) << shift);
-    *reg = tmp;
+    dev->flash_sus_ctrl.frd_sus_2b = 0;
+    HAL_FORCE_MODIFY_U32_REG_FIELD(dev->flash_sus_ctrl, pesr_end_msk, sus_conf);
+}
+
+static inline __attribute__((always_inline)) void spimem_flash_ll_suspend_cmd_setup(spi_mem_dev_t *dev, uint32_t sus_cmd)
+{
+    HAL_FORCE_MODIFY_U32_REG_FIELD(dev->flash_sus_cmd, flash_pes_command, sus_cmd);
+}
+
+static inline __attribute__((always_inline)) void spimem_flash_ll_resume_cmd_setup(spi_mem_dev_t *dev, uint32_t res_cmd)
+{
+    HAL_FORCE_MODIFY_U32_REG_FIELD(dev->sus_status, flash_per_command, res_cmd);
+}
+
+static inline __attribute__((always_inline)) void spimem_flash_ll_rd_sus_cmd_setup(spi_mem_dev_t *dev, uint32_t pesr_cmd)
+{
+    HAL_FORCE_MODIFY_U32_REG_FIELD(dev->flash_sus_cmd, wait_pesr_command, pesr_cmd);
 }
 
 int spi_flash_hal_setup_read_suspend(spi_flash_host_inst_t *host, const flash_sus_cmd_conf_t *sus_conf)
 {
-    memcpy(host->sus_conf, sus_conf, 8u);
-    volatile uint32_t *spi0 = (volatile uint32_t *)DR_REG_SPI1_BASE;
-    spi0[39] &= ~(1u << 22);
-    spi_flash_hal_set_field(&spi0[39], 0x003FFFC0u, 6u, sus_conf->cmd_bit_len);
-    spi_flash_hal_set_field(&spi0[40], 0x0000FFFFu, 0u, sus_conf->sus_cmd);
-    spi_flash_hal_set_field(&spi0[41], 0xFFFF0000u, 16u, sus_conf->res_cmd);
-    spi_flash_hal_set_field(&spi0[40], 0xFFFF0000u, 16u, sus_conf->sus_mask);
+    spi_mem_dev_t *dev = (spi_mem_dev_t *)DR_REG_SPI1_BASE;
+
+    memcpy(host->sus_conf, sus_conf, sizeof(flash_sus_cmd_conf_t));
+    spimem_flash_ll_set_read_sus_status(dev, sus_conf->sus_mask);
+    spimem_flash_ll_suspend_cmd_setup(dev, sus_conf->sus_cmd);
+    spimem_flash_ll_resume_cmd_setup(dev, sus_conf->res_cmd);
+    spimem_flash_ll_rd_sus_cmd_setup(dev, sus_conf->cmd_rdsr);
     return 0;
 }
 
@@ -278,22 +309,26 @@ int spi_flash_hal_device_config(spi_flash_host_inst_t *host)
 
 void spimem_flash_ll_get_buffer_data(volatile uint32_t *hw, void *buffer, uint32_t read_len)
 {
-    if ((((uintptr_t)buffer | read_len) & 3u) == 0u) {
-        memcpy(buffer, (const void *)(hw + 22), read_len);
-        return;
-    }
-    uint32_t words = (read_len + 3u) >> 2;
-    uint8_t *dst = (uint8_t *)buffer;
-    for (uint32_t i = 0; i != words; i++) {
-        uint32_t chunk = (read_len > 4u) ? 4u : read_len;
-        uint32_t val = hw[22 + i];
-        dst = (uint8_t *)memcpy(dst, &val, chunk) + chunk;
-        read_len -= chunk;
+    spi_mem_dev_t *dev = (spi_mem_dev_t *)hw;
+
+    if (((intptr_t)buffer % 4 == 0) && (read_len % 4 == 0)) {
+        /* If everything is word-aligned, do a faster memcpy */
+        memcpy(buffer, (const void *)dev->data_buf, read_len);
+    } else {
+        /* Otherwise, slow(er) path copies word by word */
+        int copy_len = read_len;
+        for (int i = 0; i < (read_len + 3) / 4; i++) {
+            int word_len = MIN(sizeof(uint32_t), copy_len);
+            uint32_t word = dev->data_buf[i];
+            memcpy(buffer, &word, word_len);
+            buffer = (void *)((intptr_t)buffer + word_len);
+            copy_len -= word_len;
+        }
     }
 }
 
 
-#define HAL_FORCE_MODIFY_U32_REG_FIELD(base_reg, reg_field, field_val)    \
+#define MODIFY_USER2_FIELD(base_reg, reg_field, field_val)    \
     {                                                                     \
         uint32_t temp_val = base_reg.val;                                 \
         spi_mem_user2_reg_t temp_reg;                                     \
@@ -307,7 +342,7 @@ static inline void spimem_flash_ll_set_command(spi_mem_dev_t *dev, uint32_t comm
     dev->user.usr_command = 1;
     volatile spi_mem_user2_reg_t user2;
     user2.val = 0;
-    HAL_FORCE_MODIFY_U32_REG_FIELD(user2, usr_command_value, command);
+    MODIFY_USER2_FIELD(user2, usr_command_value, command);
     user2.usr_command_bitlen = (bitlen - 1);
     dev->user2.val = user2.val;
 }

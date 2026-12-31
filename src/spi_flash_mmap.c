@@ -152,7 +152,8 @@ uint32_t spi_flash_phys2cache(uint32_t phys_offs, uint32_t memory)
         start = 0;
         end = IROM_END_PAGE;
         base_vaddr = 0x42000000u;
-        base_page = 0;
+        /* Never true, but the ROM still reads the page count for it */
+        base_page = 0 > IROM_END_PAGE ? IROM_END_PAGE : 0;
     }
     for (int i = start; i < end; i++) {
         uint32_t entry = read_mmu_entry(i);

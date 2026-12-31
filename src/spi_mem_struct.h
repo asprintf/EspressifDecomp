@@ -114,6 +114,58 @@ typedef volatile struct {
     } miso_dlen;
     uint32_t reserved_2c[11];
     uint32_t data_buf[16];
+    union {
+        struct {
+            uint32_t waiti_en: 1;
+            uint32_t waiti_dummy: 1;
+            uint32_t waiti_addr_en: 1;
+            uint32_t waiti_addr_cyclelen: 2;
+            uint32_t reserved5: 4;
+            uint32_t waiti_cmd_2b: 1;
+            uint32_t waiti_dummy_cyclelen: 6;
+            uint32_t waiti_cmd: 16;
+        };
+        uint32_t val;
+    } flash_waiti_ctrl;
+    union {
+        struct {
+            uint32_t flash_per: 1;
+            uint32_t flash_pes: 1;
+            uint32_t flash_per_wait_en: 1;
+            uint32_t flash_pes_wait_en: 1;
+            uint32_t pes_per_en: 1;
+            uint32_t flash_pes_en: 1;
+            uint32_t pesr_end_msk: 16;
+            uint32_t frd_sus_2b: 1;
+            uint32_t per_end_en: 1;
+            uint32_t pes_end_en: 1;
+            uint32_t sus_timeout_cnt: 7;
+        };
+        uint32_t val;
+    } flash_sus_ctrl;
+    union {
+        struct {
+            uint32_t flash_pes_command: 16;
+            uint32_t wait_pesr_command: 16;
+        };
+        uint32_t val;
+    } flash_sus_cmd;
+    union {
+        struct {
+            uint32_t flash_sus: 1;
+            uint32_t wait_pesr_cmd_2b: 1;
+            uint32_t flash_hpm_dly_128: 1;
+            uint32_t flash_res_dly_128: 1;
+            uint32_t flash_dp_dly_128: 1;
+            uint32_t flash_per_dly_128: 1;
+            uint32_t flash_pes_dly_128: 1;
+            uint32_t spi0_lock_en: 1;
+            uint32_t reserved8: 7;
+            uint32_t flash_pesr_cmd_2b: 1;
+            uint32_t flash_per_command: 16;
+        };
+        uint32_t val;
+    } sus_status;
 } spi_mem_dev_t;
 
 #ifdef __cplusplus

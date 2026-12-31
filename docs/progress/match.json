@@ -1411,17 +1411,17 @@
     },
     "0x40008BD0": {
       "name": "spimem_flash_ll_set_buffer_data",
-      "obj_insns": 0,
+      "obj_insns": 29,
       "rom_insns": 29,
-      "score": 0.0,
+      "score": 1.0,
       "src": "src/spi_flash_hal.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x40008C1C": {
       "name": "spimem_flash_ll_get_buffer_data",
       "obj_insns": 32,
       "rom_insns": 34,
-      "score": 0.6061,
+      "score": 0.5152,
       "src": "src/spi_flash_hal.c",
       "status": "diff"
     },
@@ -1467,9 +1467,9 @@
     },
     "0x40009038": {
       "name": "spi_flash_hal_program_page",
-      "obj_insns": 61,
+      "obj_insns": 38,
       "rom_insns": 38,
-      "score": 0.5859,
+      "score": 0.9737,
       "src": "src/spi_flash_hal.c",
       "status": "diff"
     },
@@ -5530,7 +5530,7 @@
       "status": "match"
     }
   },
-  "matched": 593,
+  "matched": 594,
   "target": "esp32h2",
   "total": 692
 }

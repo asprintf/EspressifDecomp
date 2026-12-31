@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-/* CFLAGS: -Os -msave-restore */
+/* CFLAGS: -Os -msave-restore -fno-ivopts -fno-tree-ch */
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -132,17 +132,19 @@ void spi_flash_hal_erase_sector(spi_flash_host_inst_t *host, uint32_t start_addr
     }
 }
 
+__attribute__((noinline))
 static void spimem_flash_ll_set_buffer_data(volatile uint32_t *dev, const void *buffer, uint32_t len)
 {
     uint32_t nwords = (len + 3u) >> 2;
     const uint8_t *src = (const uint8_t *)buffer;
-    for (uint32_t i = 0; i < nwords; i++) {
+    for (int i = 0; i < (int)nwords; i++) {
         uint32_t word = 0u;
         uint32_t chunk = (len > 4u) ? 4u : len;
         memcpy(&word, src, chunk);
-        dev[i + 20u] = word;
-        src += chunk;
+        volatile uint32_t *regs = dev + (i + 20);
+        regs[2] = word;
         len -= chunk;
+        src += chunk;
     }
 }
 

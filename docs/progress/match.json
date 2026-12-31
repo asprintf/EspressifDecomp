@@ -2299,11 +2299,11 @@
     },
     "0x4000B61C": {
       "name": "uart_serial_baudrate_detect",
-      "obj_insns": 39,
+      "obj_insns": 44,
       "rom_insns": 44,
-      "score": 0.3855,
+      "score": 1.0,
       "src": "src/uart.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000B69A": {
       "name": "uart_serial_div_modify",
@@ -2555,9 +2555,9 @@
     },
     "0x4000BE84": {
       "name": "UartConnCheck",
-      "obj_insns": 52,
+      "obj_insns": 73,
       "rom_insns": 74,
-      "score": 0.4444,
+      "score": 0.7075,
       "src": "src/uart_dwnld.c",
       "status": "diff"
     },
@@ -2699,9 +2699,9 @@
     },
     "0x4000C55C": {
       "name": "GetSecurityInfoProc",
-      "obj_insns": 79,
+      "obj_insns": 94,
       "rom_insns": 93,
-      "score": 0.5581,
+      "score": 0.4813,
       "src": "src/uart_dwnld.c",
       "status": "diff"
     },
@@ -5682,7 +5682,7 @@
       "status": "match"
     }
   },
-  "matched": 647,
+  "matched": 648,
   "target": "esp32h2",
   "total": 712
 }

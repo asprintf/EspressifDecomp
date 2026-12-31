@@ -113,48 +113,56 @@ int FlashDwnLdStopReqMsgProc(const uart_dwnld_pkt_t *pkt, uint32_t *err, uart_dw
     return 0;
 }
 
+/* Reply to the "get security info" command. */
+typedef struct {
+    uint32_t flags;
+    uint8_t flash_crypt_cnt;
+    uint8_t key_purposes[7];
+    uint32_t chip_id;
+    uint32_t eco_version;
+} uart_security_info_t;
+
 int GetSecurityInfoProc(const void *pkt, uint32_t *err, void *out_buf)
 {
     (void)pkt;
     (void)err;
-    uint32_t info[5];
-    memset(&info[1], 0, 16u);
-    info[0] = ets_efuse_secure_boot_enabled() ? 1u : 0u;
+    uart_security_info_t info = {0};
+
+    if (ets_efuse_secure_boot_enabled()) {
+        info.flags = 1u;
+    }
     if (ets_efuse_secure_boot_aggressive_revoke_enabled()) {
-        info[0] |= 2u;
+        info.flags |= 2u;
     }
     if (ets_efuse_security_download_modes_enabled()) {
-        info[0] |= 4u;
+        info.flags |= 4u;
     }
-    uint32_t d1 = REG_READ(EFUSE_RD_REPEAT_DATA1_REG);
-    if (d1 & 0x200000u) {
-        info[0] |= 8u;
+    if (REG_READ(EFUSE_RD_REPEAT_DATA1_REG) & 0x200000u) {
+        info.flags |= 8u;
     }
-    if (d1 & 0x400000u) {
-        info[0] |= 0x10u;
+    if (REG_READ(EFUSE_RD_REPEAT_DATA1_REG) & 0x400000u) {
+        info.flags |= 0x10u;
     }
-    if (d1 & 0x800000u) {
-        info[0] |= 0x20u;
+    if (REG_READ(EFUSE_RD_REPEAT_DATA1_REG) & 0x800000u) {
+        info.flags |= 0x20u;
     }
-    uint32_t d0 = REG_READ(EFUSE_RD_REPEAT_DATA0_REG);
-    uint32_t crypt_cnt = (d0 >> 16) & 7u;
+    uint32_t crypt_cnt = (REG_READ(EFUSE_RD_REPEAT_DATA0_REG) >> 16) & 7u;
     if (crypt_cnt == 1u || crypt_cnt == 2u || crypt_cnt == 4u || crypt_cnt == 7u) {
-        info[0] |= 0x40u;
+        info.flags |= 0x40u;
     }
-    if (d0 & 0x80000u) {
-        info[0] |= 0x80u;
+    if (REG_READ(EFUSE_RD_REPEAT_DATA0_REG) & 0x80000u) {
+        info.flags |= 0x80u;
     }
-    if (d0 & 0x2000u) {
-        info[0] |= 0x400u;
+    if (REG_READ(EFUSE_RD_REPEAT_DATA0_REG) & 0x2000u) {
+        info.flags |= 0x400u;
     }
-    uint8_t *bytes = (uint8_t *)info;
-    bytes[4] = (uint8_t)((d1 >> 18) & 7u);
+    info.flash_crypt_cnt = (REG_READ(EFUSE_RD_REPEAT_DATA1_REG) >> 18) & 7u;
     for (uint32_t i = 0; i < 7u; i++) {
-        bytes[5 + i] = (uint8_t)ets_efuse_get_key_purpose(4u + i);
+        info.key_purposes[i] = (uint8_t)ets_efuse_get_key_purpose(4u + i);
     }
-    info[3] = 16u;
-    info[4] = 0u;
-    memcpy(out_buf, info, sizeof(info));
+    info.chip_id = 16u;
+    info.eco_version = REG_READ(ROM_ECO_VERSION_ADDR);
+    memcpy(out_buf, &info, sizeof(info));
     return 0;
 }
 
@@ -452,7 +460,7 @@ int UartRegWriteProc(const uart_dwnld_pkt_t *pkt, uint32_t *err)
     return 0;
 }
 
-void uart_buff_switch(uint8_t uart_no)
+void uart_buff_switch(uint32_t uart_no)
 {
     if (uart_no > 1u) {
         uart_serial_rx_intr_disable(0u);
@@ -461,7 +469,7 @@ void uart_buff_switch(uint8_t uart_no)
     while (uart_rx_readbuff(&UartDev.rcv_buff, &ch) == 0) {
     }
     UartDev.rcv_state = 0u;
-    UartDev.buff_uart_no = uart_no;
+    UartDev.buff_uart_no = (uint8_t)uart_no;
     if (uart_no <= 1u) {
         uart_serial_rx_intr_enable(uart_no);
     }
@@ -481,9 +489,9 @@ int UartGetCmdLn(uint8_t *buf)
     return 0;
 }
 
-int RcvMsg(uint8_t *p, int len)
+int RcvMsg(uint8_t *p, int len, int is_sync)
 {
-    return recv_packet(p, len) == 0;
+    return recv_packet(p, len, is_sync) == 0;
 }
 
 void *GetUartDevice(void)
@@ -491,32 +499,49 @@ void *GetUartDevice(void)
     return &UartDev;
 }
 
+typedef struct {
+    uint8_t direction;
+    uint8_t command;
+    uint16_t size;
+    uint32_t value;
+    uint16_t status;
+} uart_sync_resp_t;
+
 int UartConnCheck(uint32_t uart_no)
 {
-    uart_buff_switch((uint8_t)uart_no);
-    uint32_t *state = (uint32_t *)G_UART_DWNLD_STATE_ADDR;
-    if (uart_no <= 1u && *state <= 1u) {
-        uint16_t div = (uint16_t)uart_baudrate_detect(uart_no);
+    uart_sync_resp_t resp = {0};
+
+    uart_buff_switch(uart_no);
+    /* tx_wait doubles as the download mode's baud rate detection state */
+    if (uart_no <= 1u && UartDev.tx_wait <= 1u) {
+        uint16_t div = (uint16_t)uart_baudrate_detect(uart_no, 1);
         if (div == 0u) {
             return 0;
         }
         uart_div_modify(uart_no, div);
-        *state = 2u;
+        UartDev.tx_wait = 2u;
     }
     ets_ops_table_ptr->delay_us(1000u);
     uint8_t *pkt = (uint8_t *)G_UART_DWNLD_BUF_ADDR;
-    if (RcvMsg(pkt, 0x2000) == 0 && (pkt[0] | ((uint32_t)pkt[1] << 8)) == 0x0800u) {
-        int retries = 8;
-        while (SendMsg(pkt, 0x10) != 1) {
-            if (--retries == 0) {
-                if (uart_no == 0u) {
-                    REG_WRITE(INTMTX_CORE0_UART1_INTR_MAP_REG, 0u);
-                }
-                return 2;
-            }
+    if (RcvMsg(pkt, 0x2000, 1) != 0 || (pkt[0] | ((uint32_t)pkt[1] << 8)) != 0x0800u) {
+        return 0;
+    }
+
+    /* Answer the sync request, echoing its value. */
+    resp.direction = 1u;
+    resp.command = 8u;
+    resp.size = 4u;
+    resp.value = pkt[8] | ((uint32_t)pkt[9] << 8) | ((uint32_t)pkt[10] << 16) | ((uint32_t)pkt[11] << 24);
+    resp.status = 0u;
+    for (int retries = 8; retries != 0; retries--) {
+        if (SendMsg((const uint8_t *)&resp, sizeof(resp)) == 1) {
+            return 0;
         }
     }
-    return 0;
+    if (uart_no == 0u) {
+        REG_WRITE(INTMTX_CORE0_UART1_INTR_MAP_REG, 0u);
+    }
+    return 2;
 }
 
 int UartConnectProc(const uart_dev_info_t *dev, uint32_t *out_zero, uint32_t *out_baud)

@@ -99,12 +99,12 @@ void uart_tx_switch(uint8_t uart_no)
     ets_set_printf_channel(uart_no);
 }
 
-uint32_t uart_baudrate_detect(uint32_t uart_no)
+uint32_t uart_baudrate_detect(uint32_t uart_no, int is_sync)
 {
     if (uart_no > 1u) {
         return 1;
     }
-    return uart_serial_baudrate_detect(uart_no);
+    return uart_serial_baudrate_detect(uart_no, is_sync);
 }
 
 void uart_div_modify(uint32_t uart_no, uint32_t div)
@@ -388,12 +388,11 @@ void uart_serial_init(uint32_t uart_no)
     uart_hal_clk_source_sel(uart_no, 3u);
 }
 
-uint32_t uart_serial_baudrate_detect(uint32_t uart_no)
+uint32_t uart_serial_baudrate_detect(uint32_t uart_no, int is_sync)
 {
-    uint32_t stop_check = 0u;
-    uint32_t *mode = (uint32_t *)G_UART_DWNLD_STATE_ADDR;
-    if (*mode == 0u) {
-        *mode = 1u;
+    /* tx_wait doubles as the download mode's baud rate detection state */
+    if (UartDev.tx_wait == 0u) {
+        UartDev.tx_wait = 1u;
     }
     if (uart_hal_get_autobaud_sts(uart_no) == 0u) {
         uart_hal_enable_glitch_filter(uart_no);
@@ -401,7 +400,7 @@ uint32_t uart_serial_baudrate_detect(uint32_t uart_no)
         uart_hal_enable_autobaud(uart_no);
     }
     while (uart_hal_get_rxd_edge_cnt(uart_no) <= 0x7Fu) {
-        if (stop_check != 0u) {
+        if (is_sync) {
             return 0u;
         }
         ets_ops_table_ptr->delay_us(1000u);
@@ -409,5 +408,5 @@ uint32_t uart_serial_baudrate_detect(uint32_t uart_no)
     uint32_t low = uart_hal_get_low_pulse_cnt(uart_no);
     uint32_t high = uart_hal_get_high_pulse_cnt(uart_no);
     uart_hal_disable_autobaud(uart_no);
-    return (low + high) * 8u + 16u;
+    return ((low + high) << 3) + 16u;
 }

@@ -57,9 +57,9 @@ typedef struct {
 void check_cond_uart_dwnld(void) __asm__("check_condCOUNTER.5223");
 
 int uart_rx_readbuff(uart_rcv_msg_buff_t *p_rcv_buff, uint8_t *p_data);
-void uart_buff_switch(uint8_t uart_no);
+void uart_buff_switch(uint32_t uart_no);
 int SendMsg(const uint8_t *p, int len);
-uint32_t uart_baudrate_detect(uint32_t uart_no);
+uint32_t uart_baudrate_detect(uint32_t uart_no, int is_sync);
 void uart_div_modify(uint32_t uart_no, uint32_t div);
 
 #ifdef __cplusplus

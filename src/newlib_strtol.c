@@ -5,14 +5,141 @@
  */
 /* CFLAGS: -Os */
 
+#include <ctype.h>
+#include <errno.h>
+#include <limits.h>
 #include <locale.h>
 #include <reent.h>
 #include <stdlib.h>
 
-static long _strtol_l_impl(struct _reent *rptr, const char *__restrict nptr, char **__restrict endptr, int base)
-    __asm__("_strtol_l.isra.0");
-static unsigned long _strtoul_l_impl(struct _reent *rptr, const char *__restrict nptr, char **__restrict endptr,
-                                     int base) __asm__("_strtoul_l.isra.0");
+// covered: 0x400198A8 _strtol_l.isra.0 as _strtol_l_impl
+__attribute__((noinline)) static long _strtol_l_impl(struct _reent *rptr, const char *__restrict nptr,
+        char **__restrict endptr, int base)
+{
+    const unsigned char *s = (const unsigned char *)nptr;
+    unsigned long acc;
+    int c;
+    int neg = 0;
+    int any;
+
+    if (base < 0 || base == 1 || base > 36) {
+        errno = EINVAL;
+        return 0;
+    }
+    do {
+        c = *s++;
+    } while ((_ctype_ + 1)[c] & _S);
+    if (c == '-') {
+        neg = 1;
+        c = *s++;
+    } else if (c == '+') {
+        c = *s++;
+    }
+    if ((base == 0 || base == 16) && c == '0' && (*s == 'x' || *s == 'X')) {
+        c = s[1];
+        s += 2;
+        base = 16;
+    }
+    if (base == 0) {
+        base = c == '0' ? 8 : 10;
+    }
+    unsigned long cutoff = neg ? -(unsigned long)LONG_MIN : LONG_MAX;
+    int cutlim = cutoff % (unsigned long)base;
+    cutoff /= (unsigned long)base;
+    for (acc = 0, any = 0;; c = *s++) {
+        if (c >= '0' && c <= '9') {
+            c -= '0';
+        } else if (c >= 'A' && c <= 'Z') {
+            c -= 'A' - 10;
+        } else if (c >= 'a' && c <= 'z') {
+            c -= 'a' - 10;
+        } else {
+            break;
+        }
+        if (c >= base) {
+            break;
+        }
+        if (any < 0 || acc > cutoff || (acc == cutoff && c > cutlim)) {
+            any = -1;
+        } else {
+            any = 1;
+            acc *= base;
+            acc += c;
+        }
+    }
+    if (any < 0) {
+        acc = neg ? LONG_MIN : LONG_MAX;
+        rptr->_errno = ERANGE;
+    } else if (neg) {
+        acc = -acc;
+    }
+    if (endptr != NULL) {
+        *endptr = (char *)(any ? (char *)s - 1 : nptr);
+    }
+    return acc;
+}
+
+// covered: 0x40019A2A _strtoul_l.isra.0 as _strtoul_l_impl
+__attribute__((noinline)) static unsigned long _strtoul_l_impl(struct _reent *rptr, const char *__restrict nptr,
+        char **__restrict endptr, int base)
+{
+    const unsigned char *s = (const unsigned char *)nptr;
+    unsigned long acc;
+    int c;
+    int neg = 0;
+    int any;
+
+    do {
+        c = *s++;
+    } while ((_ctype_ + 1)[c] & _S);
+    if (c == '-') {
+        neg = 1;
+        c = *s++;
+    } else if (c == '+') {
+        c = *s++;
+    }
+    if ((base == 0 || base == 16) && c == '0' && (*s == 'x' || *s == 'X')) {
+        c = s[1];
+        s += 2;
+        base = 16;
+    }
+    if (base == 0) {
+        base = c == '0' ? 8 : 10;
+    }
+    unsigned long cutoff = ULONG_MAX / (unsigned long)base;
+    int cutlim = ULONG_MAX % (unsigned long)base;
+    for (acc = 0, any = 0;; c = *s++) {
+        if (c >= '0' && c <= '9') {
+            c -= '0';
+        } else if (c >= 'A' && c <= 'Z') {
+            c -= 'A' - 10;
+        } else if (c >= 'a' && c <= 'z') {
+            c -= 'a' - 10;
+        } else {
+            break;
+        }
+        if (c >= base) {
+            break;
+        }
+        if (any < 0 || acc > cutoff || (acc == cutoff && c > cutlim)) {
+            any = -1;
+        } else {
+            any = 1;
+            acc *= base;
+            acc += c;
+        }
+    }
+    if (any < 0) {
+        acc = ULONG_MAX;
+        rptr->_errno = ERANGE;
+    } else if (neg) {
+        acc = -acc;
+    }
+    if (endptr != NULL) {
+        *endptr = (char *)(any ? (char *)s - 1 : nptr);
+    }
+    return acc;
+}
 
 long _strtol_r(struct _reent *rptr, const char *__restrict nptr, char **__restrict endptr, int base)
 {

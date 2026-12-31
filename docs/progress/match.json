@@ -541,9 +541,9 @@
       "name": "esp_rom_get_rtc_wake_addr",
       "obj_insns": 20,
       "rom_insns": 20,
-      "score": 0.85,
+      "score": 1.0,
       "src": "src/rtc.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000317C": {
       "name": "clear_super_wdt_reset_flag",
@@ -3621,9 +3621,9 @@
       "name": "spi_flash_mmap_init",
       "obj_insns": 49,
       "rom_insns": 49,
-      "score": 0.9796,
+      "score": 1.0,
       "src": "src/spi_flash_mmap.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000F7B8": {
       "name": "rom_get_mmu_region.part.1",
@@ -5417,6 +5417,14 @@
       "src": "src/newlib_stdlib.c",
       "status": "match"
     },
+    "0x400198A8": {
+      "name": "_strtol_l.isra.0",
+      "obj_insns": 104,
+      "rom_insns": 104,
+      "score": 1.0,
+      "src": "src/newlib_strtol.c",
+      "status": "match"
+    },
     "0x400199E8": {
       "name": "_strtol_r",
       "obj_insns": 1,
@@ -5437,6 +5445,14 @@
       "name": "strtol",
       "obj_insns": 15,
       "rom_insns": 15,
+      "score": 1.0,
+      "src": "src/newlib_strtol.c",
+      "status": "match"
+    },
+    "0x40019A2A": {
+      "name": "_strtoul_l.isra.0",
+      "obj_insns": 90,
+      "rom_insns": 90,
       "score": 1.0,
       "src": "src/newlib_strtol.c",
       "status": "match"
@@ -5514,7 +5530,7 @@
       "status": "match"
     }
   },
-  "matched": 580,
+  "matched": 584,
   "target": "esp32h2",
-  "total": 690
+  "total": 692
 }

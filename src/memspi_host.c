@@ -176,3 +176,8 @@ int memspi_host_read_data_slicer(spi_flash_host_inst_t *host, uint32_t address, 
     }
     return (int)slice;
 }
+
+void memspi_host_set_max_read_len(uint8_t max_len)
+{
+    *(volatile uint8_t *)G_SPI_FLASH_HAL_MAX_READ_LEN_ADDR = max_len;
+}

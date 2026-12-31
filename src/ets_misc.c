@@ -87,11 +87,6 @@ void ets_set_user_start(uint32_t start)
     REG_WRITE(G_USER_START_ADDR, start);
 }
 
-uint32_t ets_get_secure_boot_version(void)
-{
-    return *(const uint8_t *)G_SECURE_BOOT_VER_ADDR;
-}
-
 uint32_t ets_clk_get_xtal_freq(void)
 {
     uint32_t mhz = (REG_READ(PCR_SYSCLK_FREQ_QUERY_REG) >> 24) & 0x7Fu;
@@ -114,26 +109,11 @@ bool ets_spi_download_disabled(void)
     return ets_efuse_download_modes_disabled() || ets_efuse_security_download_modes_enabled();
 }
 
-bool ets_loader_is_direct_boot_jump(const uint32_t *magic)
-{
-    return magic[0] == 0xAEDB041Du && magic[1] == 0xAEDB041Du;
-}
-
 void ets_clk_assist_debug_clock_enable(void)
 {
     REG_SET_BIT(PCR_ASSIST_CONF_REG, 1u);
     REG_SET_BIT(PCR_ASSIST_CONF_REG, 2u);
     REG_CLR_BIT(PCR_ASSIST_CONF_REG, 2u);
-}
-
-int ets_common_command(const uint32_t *cmd)
-{
-    uint32_t local_cmd[2];
-    memcpy(local_cmd, cmd, sizeof(local_cmd));
-    uint32_t autoload = Cache_Suspend_ICache();
-    int ret = SPI_Common_Command(local_cmd);
-    Cache_Enable_ICache(autoload);
-    return ret;
 }
 
 int ets_uart_download(uint32_t baud)
@@ -158,34 +138,6 @@ uint32_t multofup(uint32_t size, uint32_t align)
     uint32_t up = align - 1u;
     up += size;
     return up / align;
-}
-
-void systimer_hal_on_apb_freq_update(void *hal, uint32_t apb_ticks_per_us)
-{
-    (void)hal;
-    (void)apb_ticks_per_us;
-}
-
-typedef struct {
-    volatile uint32_t *dev;
-    uint64_t (*us_to_ticks)(uint64_t ticks);
-    uint64_t (*ticks_to_us)(uint64_t us);
-} systimer_hal_context_t;
-
-typedef struct {
-    uint64_t (*us_to_ticks)(uint64_t ticks);
-    uint64_t (*ticks_to_us)(uint64_t us);
-} systimer_tick_rate_ops_t;
-
-void systimer_hal_set_tick_rate_ops(systimer_hal_context_t *hal, const systimer_tick_rate_ops_t *ops)
-{
-    hal->us_to_ticks = ops->us_to_ticks;
-    hal->ticks_to_us = ops->ticks_to_us;
-}
-
-uint64_t systimer_hal_get_time(systimer_hal_context_t *hal, uint32_t counter_id)
-{
-    return hal->us_to_ticks(systimer_hal_get_counter_value(hal, counter_id));
 }
 
 void print_hash(const char *label, const uint8_t *hash)
@@ -272,24 +224,6 @@ void ets_run(void)
     }
 }
 
-void systimer_hal_enable_alarm_int(systimer_hal_context_t *hal, uint32_t alarm_id)
-{
-    hal->dev[25] |= (1u << alarm_id);
-}
-
-typedef struct {
-    uint32_t inst;
-    volatile uint32_t *regs;
-} wdt_hal_context_t;
-
-bool wdt_hal_is_enabled(const wdt_hal_context_t *hal)
-{
-    if (hal->inst == 0u) {
-        return (hal->regs[0] >> 31) != 0u;
-    }
-    return (hal->regs[18] >> 31) != 0u;
-}
-
 void fatal_handlers_attach(void)
 {
 }
@@ -316,16 +250,4 @@ void copy_to_hardware(volatile uint32_t *dst, const void *src, uint32_t words)
         *(volatile uint32_t *)(off + (uintptr_t)dst) = word;
         off += 4u;
     } while (off != (words << 2));
-}
-
-bool digest_matches(const void *a, const void *b)
-{
-    if (!a) {
-        return false;
-    }
-    uint8_t buf_a[32];
-    uint8_t buf_b[32];
-    memcpy(buf_a, a, 32u);
-    memcpy(buf_b, b, 32u);
-    return memcmp(buf_a, buf_b, 32u) == 0;
 }

@@ -71,6 +71,7 @@ typedef volatile struct {
     uint32_t comp2_load;                        /* 0x58 */
     uint32_t unit0_load_apply;                  /* 0x5c */
     uint32_t unit1_load_apply;                  /* 0x60 */
+    uint32_t int_ena;                           /* 0x64 */
 } systimer_dev_t;
 
 typedef struct {
@@ -78,6 +79,11 @@ typedef struct {
     uint64_t (*ticks_to_us)(uint64_t ticks);
     uint64_t (*us_to_ticks)(uint64_t us);
 } systimer_hal_context_t;
+
+typedef struct {
+    uint64_t (*ticks_to_us)(uint64_t ticks);
+    uint64_t (*us_to_ticks)(uint64_t us);
+} systimer_tick_rate_ops_t;
 
 typedef union {
     struct {
@@ -369,4 +375,26 @@ void systimer_hal_connect_alarm_counter(systimer_hal_context_t *hal, uint32_t al
 void systimer_hal_counter_can_stall_by_cpu(systimer_hal_context_t *hal, uint32_t counter_id, uint32_t cpu_id, bool can)
 {
     systimer_ll_counter_can_stall_by_cpu(hal->dev, counter_id, cpu_id, can);
+}
+
+void systimer_hal_set_tick_rate_ops(systimer_hal_context_t *hal, const systimer_tick_rate_ops_t *ops)
+{
+    hal->ticks_to_us = ops->ticks_to_us;
+    hal->us_to_ticks = ops->us_to_ticks;
+}
+
+uint64_t systimer_hal_get_time(systimer_hal_context_t *hal, uint32_t counter_id)
+{
+    return hal->ticks_to_us(systimer_hal_get_counter_value(hal, counter_id));
+}
+
+void systimer_hal_enable_alarm_int(systimer_hal_context_t *hal, uint32_t alarm_id)
+{
+    hal->dev->int_ena |= (1u << alarm_id);
+}
+
+void systimer_hal_on_apb_freq_update(void *hal, uint32_t apb_ticks_per_us)
+{
+    (void)hal;
+    (void)apb_ticks_per_us;
 }

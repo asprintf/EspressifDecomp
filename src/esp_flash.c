@@ -81,6 +81,7 @@ typedef struct {
     int (*get_io_mode)(esp_flash_t *chip, uint32_t *out_io_mode);
     void *pad24[2];
     int (*yield)(esp_flash_t *chip, uint32_t wip);
+    int (*suspend_cmd_conf)(esp_flash_t *chip);
 } esp_flash_chip_driver_t;
 
 struct esp_flash_t {
@@ -764,4 +765,19 @@ int read_id_core(void *chip_ptr, uint32_t *out_id, int is_chip_id)
         }
     }
     return esp_flash_api_funcs->end((esp_flash_t *)chip, err);
+}
+
+int esp_flash_chip_driver_initialized(const esp_flash_t *chip)
+{
+    return chip->chip_drv != NULL;
+}
+
+int esp_flash_read_chip_id(esp_flash_t *chip, uint32_t *out_id)
+{
+    return read_id_core(chip, out_id, 1);
+}
+
+int esp_flash_suspend_cmd_init(esp_flash_t *chip)
+{
+    return chip->chip_drv->suspend_cmd_conf(chip);
 }

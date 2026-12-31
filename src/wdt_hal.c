@@ -260,3 +260,11 @@ void disable_default_watchdog(void)
     *reg &= ~(1u << 12);
     wdt_hal_set_flashboot_en(0, 0);
 }
+
+bool wdt_hal_is_enabled(const wdt_hal_context_t *hal)
+{
+    if (hal->inst == 0u) {
+        return (hal->regs[0] >> 31) != 0u;
+    }
+    return (hal->regs[18] >> 31) != 0u;
+}

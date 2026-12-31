@@ -622,7 +622,7 @@
       "obj_insns": 21,
       "rom_insns": 21,
       "score": 1.0,
-      "src": "src/ets_misc.c",
+      "src": "src/secure_boot.c",
       "status": "match"
     },
     "0x40003216": {
@@ -758,7 +758,7 @@
       "obj_insns": 3,
       "rom_insns": 3,
       "score": 1.0,
-      "src": "src/ets_misc.c",
+      "src": "src/secure_boot.c",
       "status": "match"
     },
     "0x40003C66": {
@@ -894,7 +894,7 @@
       "obj_insns": 16,
       "rom_insns": 16,
       "score": 1.0,
-      "src": "src/ets_misc.c",
+      "src": "src/ets_loader.c",
       "status": "match"
     },
     "0x4000423E": {
@@ -918,7 +918,7 @@
       "obj_insns": 12,
       "rom_insns": 12,
       "score": 1.0,
-      "src": "src/ets_misc.c",
+      "src": "src/ets_loader.c",
       "status": "match"
     },
     "0x4000448E": {
@@ -1646,7 +1646,7 @@
       "obj_insns": 5,
       "rom_insns": 5,
       "score": 1.0,
-      "src": "src/ets_misc.c",
+      "src": "src/systimer_hal.c",
       "status": "match"
     },
     "0x400093A6": {
@@ -1662,7 +1662,7 @@
       "obj_insns": 5,
       "rom_insns": 5,
       "score": 1.0,
-      "src": "src/ets_misc.c",
+      "src": "src/systimer_hal.c",
       "status": "match"
     },
     "0x4000942E": {
@@ -1694,7 +1694,7 @@
       "obj_insns": 7,
       "rom_insns": 7,
       "score": 1.0,
-      "src": "src/ets_misc.c",
+      "src": "src/systimer_hal.c",
       "status": "match"
     },
     "0x400095A0": {
@@ -1702,7 +1702,7 @@
       "obj_insns": 1,
       "rom_insns": 1,
       "score": 1.0,
-      "src": "src/ets_misc.c",
+      "src": "src/systimer_hal.c",
       "status": "match"
     },
     "0x400095A2": {
@@ -1830,7 +1830,7 @@
       "obj_insns": 8,
       "rom_insns": 8,
       "score": 1.0,
-      "src": "src/ets_misc.c",
+      "src": "src/wdt_hal.c",
       "status": "match"
     },
     "0x40009AEC": {
@@ -2982,7 +2982,7 @@
       "obj_insns": 4,
       "rom_insns": 4,
       "score": 1.0,
-      "src": "src/spi_flash_api.c",
+      "src": "src/spiflash.c",
       "status": "match"
     },
     "0x4000D7F8": {
@@ -3254,7 +3254,7 @@
       "obj_insns": 3,
       "rom_insns": 3,
       "score": 1.0,
-      "src": "src/spi_flash_api.c",
+      "src": "src/memspi_host.c",
       "status": "match"
     },
     "0x4000E21C": {
@@ -3326,7 +3326,7 @@
       "obj_insns": 3,
       "rom_insns": 3,
       "score": 1.0,
-      "src": "src/spi_flash_api.c",
+      "src": "src/esp_flash.c",
       "status": "match"
     },
     "0x4000E3FA": {
@@ -3342,7 +3342,7 @@
       "obj_insns": 4,
       "rom_insns": 4,
       "score": 1.0,
-      "src": "src/spi_flash_api.c",
+      "src": "src/esp_flash.c",
       "status": "match"
     },
     "0x4000E444": {
@@ -3470,7 +3470,7 @@
       "obj_insns": 5,
       "rom_insns": 5,
       "score": 1.0,
-      "src": "src/spi_flash_api.c",
+      "src": "src/esp_flash.c",
       "status": "match"
     },
     "0x4000ED86": {

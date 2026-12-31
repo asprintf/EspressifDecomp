@@ -1063,3 +1063,8 @@ void esp_rom_spi_flash_auto_sus_res(uint32_t enable)
         spi0[39] &= ~0x00000020u;
     }
 }
+
+void spi_flash_attach(uint32_t ishspi, int legacy)
+{
+    spi_flash_boot_attach(ishspi, (uint32_t)legacy, 1u);
+}

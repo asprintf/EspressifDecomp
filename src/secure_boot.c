@@ -458,3 +458,20 @@ int ets_secure_boot_verify_stage_bootloader(uint8_t *verified_hash, bool stage_l
 
     return ets_secure_boot_verify_bootloader_with_keys(verified_hash, &keys, true);
 }
+
+bool digest_matches(const void *a, const void *b)
+{
+    if (!a) {
+        return false;
+    }
+    uint8_t buf_a[32];
+    uint8_t buf_b[32];
+    memcpy(buf_a, a, 32u);
+    memcpy(buf_b, b, 32u);
+    return memcmp(buf_a, buf_b, 32u) == 0;
+}
+
+uint32_t ets_get_secure_boot_version(void)
+{
+    return *(const uint8_t *)G_SECURE_BOOT_VER_ADDR;
+}

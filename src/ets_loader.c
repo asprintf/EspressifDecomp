@@ -7,6 +7,7 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+#include <string.h>
 #include "ets_loader.h"
 #include "rom_ext.h"
 #include "rom_data.h"
@@ -113,4 +114,19 @@ void ets_run_direct_boot(void)
     software_reset();
     for (;;) {
     }
+}
+
+int ets_common_command(const uint32_t *cmd)
+{
+    uint32_t local_cmd[2];
+    memcpy(local_cmd, cmd, sizeof(local_cmd));
+    uint32_t autoload = Cache_Suspend_ICache();
+    int ret = SPI_Common_Command(local_cmd);
+    Cache_Enable_ICache(autoload);
+    return ret;
+}
+
+bool ets_loader_is_direct_boot_jump(const uint32_t *magic)
+{
+    return magic[0] == 0xAEDB041Du && magic[1] == 0xAEDB041Du;
 }

@@ -272,6 +272,19 @@ def load_anchor_syms(tc_bin: Path, prefix: str, obj: Path) -> dict[str, str]:
     return {a: objects[w] for a, w in anchors.items() if w in objects}
 
 
+def load_section_labels(tc_bin: Path, prefix: str, obj: Path, func_name: str) -> dict[str, int]:
+    """Offsets of the symbols in a function's section, for label references the linker resolves."""
+    res = subprocess.run([str(tc_bin / f"{prefix}objdump"), "-t", str(obj)], capture_output=True, text=True)
+    syms = []
+    for line in res.stdout.splitlines():
+        m = re.match(r"^([0-9a-f]{8}) .{7} (\S+)\s+[0-9a-f]{8}\s+(?:\.hidden\s+)?(\S+)\s*$", line)
+        if m:
+            # objdump prints the control character in numeric local labels as ^B only when disassembling
+            syms.append((m.group(3).replace("\x02", "^B"), m.group(2), int(m.group(1), 16)))
+    section = next((sec for name, sec, _v in syms if name == func_name), None)
+    return {name: value for name, sec, value in syms if sec == section}
+
+
 def parse_objdump_section(
     tc_bin: Path,
     prefix: str,
@@ -354,6 +367,8 @@ def parse_objdump_section(
                 skip_next = True
 
     base = insns[0][0]
+    labels = load_section_labels(tc_bin, prefix, obj, func_name)
+    pcrel_lo: dict[int, int] = {}  # auipc offset -> %pcrel_lo of the label it points at
     tokens: list[tuple[str, str]] = []
     skip_next = False
     for idx, (off, mnem, ops) in enumerate(insns):
@@ -365,6 +380,20 @@ def parse_objdump_section(
             _rtype, sym = relocs[off]
             sym = sym.split("+")[0]
             self_sym = renames.get(func_name, func_name)
+            if _rtype == "R_RISCV_PCREL_HI20" and mnem == "auipc" and sym in labels:
+                hi, pcrel_lo[off] = _riscv_hi_lo(labels[sym] - off)
+                rd = ops_nocomment.split(",")[0].strip()
+                tokens.append((mnem, f"{rd},0x{hi & 0xfffff:x}"))
+                continue
+            if _rtype == "R_RISCV_PCREL_LO12_I" and labels.get(sym) in pcrel_lo:
+                lo = pcrel_lo[labels[sym]]
+                m_jalr = re.match(r"^(x\d+),\s*.*\((x\d+)\)$", ops_nocomment)
+                if m_jalr:
+                    tokens.append((mnem, f"{m_jalr.group(1)},{lo}({m_jalr.group(2)})"))
+                else:
+                    rd, rs = [p.strip() for p in ops_nocomment.split(",")][:2]
+                    tokens.append((mnem, f"{rd},{rs},{lo}"))
+                continue
             if sym in weak:
                 rd = ops_nocomment.split(",")[0].strip()
                 if mnem == "lui":
@@ -405,7 +434,9 @@ def parse_objdump_section(
                                 prefix_rd = f"{m_rd.group(1)},"
                         tokens.append((mnem, f"{prefix_rd}local#{off_to_idx.get(t, t - base)}"))
                         continue
-                tokens.append((mnem, f"sym:{_canon_save_restore(sym)}"))
+                m_rd = re.match(r"^(x\d+),", ops_nocomment)
+                rd = f"{m_rd.group(1)}," if _rtype == "R_RISCV_JAL" and mnem == "jal" and m_rd else ""
+                tokens.append((mnem, f"{rd}sym:{_canon_save_restore(sym)}"))
                 continue
             if mnem in BRANCH_MNEMS or "BRANCH" in _rtype:
                 m_t = re.search(r"([0-9a-f]+)\s*(?:<[^>]+>)?$", ops_nocomment)

@@ -1,6 +1,22 @@
 {
   "compiler": "riscv32-esp-elf-gcc (crosstool-NG esp-2021r2-patch5) 8.4.0",
   "functions": {
+    "0x40000000": {
+      "name": "_start",
+      "obj_insns": 1,
+      "rom_insns": 1,
+      "score": 1.0,
+      "src": "src/start.S",
+      "status": "match"
+    },
+    "0x40000A80": {
+      "name": "_interrupt_handler",
+      "obj_insns": 101,
+      "rom_insns": 101,
+      "score": 1.0,
+      "src": "src/vectors.S",
+      "status": "match"
+    },
     "0x40000CAC": {
       "name": "ets_aes_enable",
       "obj_insns": 15,
@@ -3285,7 +3301,7 @@
       "name": "detect_spi_flash_chip",
       "obj_insns": 37,
       "rom_insns": 37,
-      "score": 0.5946,
+      "score": 0.6757,
       "src": "src/esp_flash.c",
       "status": "diff"
     },
@@ -5173,9 +5189,9 @@
       "name": "memset",
       "obj_insns": 55,
       "rom_insns": 55,
-      "score": 0.9273,
+      "score": 1.0,
       "src": "src/newlib_memset.S",
-      "status": "diff"
+      "status": "match"
     },
     "0x400185CA": {
       "name": "_vfiprintf_r",
@@ -5610,7 +5626,7 @@
       "status": "match"
     }
   },
-  "matched": 636,
+  "matched": 639,
   "target": "esp32h2",
-  "total": 703
+  "total": 705
 }

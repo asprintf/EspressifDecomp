@@ -595,24 +595,28 @@ struct flash_chip_drv {
 
 int detect_spi_flash_chip(detect_chip_t *chip, const struct flash_chip_drv *const *drivers)
 {
-    uint32_t chip_id = chip->chip_id;
+    uint32_t flash_id = chip->chip_id;
+    int err;
 
-    while (*drivers && !chip->chip_drv) {
+    while (*drivers != NULL && !chip->chip_drv) {
         chip->chip_drv = *drivers;
-        int err = esp_flash_api_funcs->start((esp_flash_t *)chip);
+        err = esp_flash_api_funcs->start((esp_flash_t *)chip);
         if (err != 0) {
             return err;
         }
-        if (chip->chip_drv->probe(chip, chip_id) != 0) {
-            chip->chip_drv = 0;
-        }
-        err = esp_flash_api_funcs->end((esp_flash_t *)chip, 0);
-        if (err != 0) {
-            return err;
+        if (chip->chip_drv->probe(chip, flash_id) != 0) {
+            chip->chip_drv = NULL;
         }
         drivers++;
+        err = esp_flash_api_funcs->end((esp_flash_t *)chip, err);
+        if (err != 0) {
+            return err;
+        }
     }
-    return chip->chip_drv ? 0 : ESP_ERR_NOT_FOUND;
+    if (!chip->chip_drv) {
+        return ESP_ERR_NOT_FOUND;
+    }
+    return 0;
 }
 
 typedef struct {

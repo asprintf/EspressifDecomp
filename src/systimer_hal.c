@@ -7,6 +7,7 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+#include "rom_data.h"
 
 #define SYSTIMER_BASE           ((volatile uint32_t *)0x6000B000u)
 #define SYSTIMER_CLK_EN         (1u << 31)
@@ -25,7 +26,7 @@ typedef struct {
 
 void systimer_hal_init(systimer_hal_context_t *hal)
 {
-    hal->dev = SYSTIMER_BASE;
+    hal->dev = SYSTIMER;
     hal->dev[0] |= SYSTIMER_CLK_EN;
 }
 

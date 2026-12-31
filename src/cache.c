@@ -9,6 +9,7 @@
 #include <string.h>
 #include "rom_ext.h"
 #include "rom_regs.h"
+#include "rom_data.h"
 
 typedef struct {
     uint32_t icache_size;
@@ -110,10 +111,9 @@ void Cache_Enable_ICache_Autoload(void)
 uint32_t Cache_Suspend_ICache_Autoload(void)
 {
     uint32_t enabled = REG_READ(CACHE_L1_AUTOLOAD_CTRL_REG) & 1u;
-    if (enabled == 0u) {
-        return 0u;
+    if (enabled != 0u) {
+        REG_CLR_BIT(CACHE_L1_AUTOLOAD_CTRL_REG, 1u);
     }
-    REG_CLR_BIT(CACHE_L1_AUTOLOAD_CTRL_REG, 1u);
     while (!(REG_READ(CACHE_L1_AUTOLOAD_CTRL_REG) & 2u)) {
     }
     return enabled;
@@ -168,7 +168,7 @@ uint32_t Cache_Get_IROM_MMU_End(void)
 
 uint32_t Cache_Get_DROM_MMU_End(void)
 {
-    return REG_READ(G_IROM_MMU_END_ADDR) + REG_READ(G_DROM_MMU_SIZE_ADDR);
+    return s_cache_irom_mmu_size + s_cache_drom_mmu_size;
 }
 
 void Cache_MMU_Init(void)

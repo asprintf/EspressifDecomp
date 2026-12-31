@@ -104,8 +104,13 @@ struct esp_flash_chip_t {
     void *os_func_data;
     uint32_t read_mode;
     uint32_t size;
-    uint16_t chip_id_lo;
-    uint16_t mfg_id;
+    union {
+        uint32_t chip_id;
+        struct {
+            uint16_t chip_id_lo;
+            uint16_t mfg_id;
+        };
+    };
     uint32_t busy;
 };
 
@@ -125,17 +130,17 @@ typedef struct {
 
 int spi_flash_chip_gd_set_io_mode(esp_flash_chip_t *chip)
 {
-    uint32_t id = chip->size;
-    if ((id & 0xFF00u) != 0x6000u && (id & 0xFFu) > 0x15u) {
+    uint32_t id = chip->chip_id;
+    if ((id & 0xFF00u) == 0x6000u || (id & 0xFFu) <= 0x15u) {
         return spi_flash_common_set_io_mode(chip,
+                                            (void *)spi_flash_common_write_status_16b_wrsr,
+                                            (void *)spi_flash_common_read_status_16b_rdsr_rdsr2,
+                                            0x200u);
+    }
+    return spi_flash_common_set_io_mode(chip,
                                             (void *)spi_flash_common_write_status_8b_wrsr2,
                                             (void *)spi_flash_common_read_status_8b_rdsr2,
                                             2u);
-    }
-    return spi_flash_common_set_io_mode(chip,
-                                        (void *)spi_flash_common_write_status_16b_wrsr,
-                                        (void *)spi_flash_common_read_status_16b_rdsr_rdsr2,
-                                        0x200u);
 }
 
 int spi_flash_chip_generic_reset(esp_flash_chip_t *chip)
@@ -526,8 +531,17 @@ int spi_flash_chip_generic_suspend_cmd_conf(esp_flash_chip_t *chip)
     if (chip->mfg_id != 0xCDu) {
         return ESP_ERR_NOT_SUPPORTED;
     }
-    uint32_t conf[2];
-    conf[0] = 0x84u;
-    conf[1] = 0x007A7535u;
-    return chip->host->driver->suspend_cmd_conf(chip->host, conf);
+    struct {
+        uint32_t sus_mask;
+        uint32_t cmd_rdsr : 8;
+        uint32_t sus_cmd : 8;
+        uint32_t res_cmd : 8;
+        uint32_t reserved : 8;
+    } conf = {
+        .sus_mask = 0x84u,
+        .cmd_rdsr = 0x35u,
+        .sus_cmd = 0x75u,
+        .res_cmd = 0x7Au,
+    };
+    return chip->host->driver->suspend_cmd_conf(chip->host, &conf);
 }

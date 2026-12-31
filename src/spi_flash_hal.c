@@ -14,7 +14,7 @@ typedef struct spi_flash_host_inst spi_flash_host_inst_t;
 
 typedef struct {
     uint8_t pad0[64];
-    void (*sus_res_cb)(uint32_t arg);
+    void (*sus_res_cb)(spi_flash_host_inst_t *host, uint32_t arg);
     uint8_t pad1[4];
     void (*poll_cb)(spi_flash_host_inst_t *host);
 } spi_flash_host_driver_t;
@@ -43,15 +43,18 @@ void spi_flash_hal_erase_chip(spi_flash_host_inst_t *host)
 {
     host->spi[0] |= (1u << 22);
     if (!(host->flags & 1u)) {
-        host->driver->sus_res_cb(1u);
+        host->driver->sus_res_cb(host, 1u);
     }
 }
 
 int spi_flash_hal_set_write_protect(spi_flash_host_inst_t *host, bool wp)
 {
-    uint32_t mask = wp ? (1u << 29) : (1u << 30);
-    host->spi[0] |= mask;
-    host->driver->sus_res_cb(0u);
+    if (wp) {
+        host->spi[0] |= 1u << 29;
+    } else {
+        host->spi[0] |= 1u << 30;
+    }
+    host->driver->sus_res_cb(host, 0u);
     return 0;
 }
 
@@ -69,7 +72,13 @@ uint32_t spi_flash_hal_check_status(spi_flash_host_inst_t *host)
     volatile uint32_t *spi = host->spi;
     uint32_t cmd = spi[0];
     uint32_t sus = spi[41];
-    return ((cmd & 0xFu) == 0u) | (uint32_t)((bool)(sus & 1u) << 1);
+    union {
+        uint32_t val;
+        struct {
+            uint32_t flash_sus : 1;
+        };
+    } u = {.val = sus};
+    return ((cmd & 0xFu) == 0u) | (u.flash_sus << 1);
 }
 
 void spi_flash_hal_setup_auto_resume_mode(void)
@@ -106,7 +115,7 @@ void spi_flash_hal_erase_block(spi_flash_host_inst_t *host, uint32_t start_addre
     spi[1] = start_address & 0x00FFFFFFu;
     spi[0] = 0x00820000u;
     if (!(host->flags & 1u)) {
-        host->driver->sus_res_cb(1u);
+        host->driver->sus_res_cb(host, 1u);
     }
 }
 
@@ -119,7 +128,7 @@ void spi_flash_hal_erase_sector(spi_flash_host_inst_t *host, uint32_t start_addr
     spi[2] = 0u;
     spi[0] = 0x01020000u;
     if (!(host->flags & 1u)) {
-        host->driver->sus_res_cb(1u);
+        host->driver->sus_res_cb(host, 1u);
     }
 }
 
@@ -146,7 +155,7 @@ void spi_flash_hal_program_page(spi_flash_host_inst_t *host, const void *buffer,
     spi[6] &= ~0x1FFFC000u;
     spimem_flash_ll_set_buffer_data(spi, buffer, length);
     spi[0] |= 0x02000000u;
-    host->driver->sus_res_cb(1u);
+    host->driver->sus_res_cb(host, 1u);
 }
 
 typedef struct {
@@ -242,7 +251,7 @@ int spi_flash_hal_read(spi_flash_host_inst_t *host, void *buffer, uint32_t addre
     uint32_t dlen = (bitlen != 0u) ? ((bitlen - 1u) & 0x3FFu) : 0u;
     spi[10] = (spi[10] & ~0x3FFu) | dlen;
     spi[0] |= (1u << 18);
-    host->driver->sus_res_cb(0u);
+    host->driver->sus_res_cb(host, 0u);
     spimem_flash_ll_get_buffer_data(spi, buffer, read_len);
     return 0;
 }

@@ -172,6 +172,15 @@ def load_data_syms() -> dict[str, int]:
         parts = line.split("\t")
         if len(parts) >= 2:
             out[parts[1]] = int(parts[0], 16)
+    # Official names from the ESP-IDF linker scripts (ROM data and peripherals)
+    cfg = build.load_config()
+    lds = sorted((ROOT / cfg["ld_dir"]).glob("*.ld"))
+    lds += sorted((ROOT / "esp-idf/components/soc" / cfg["target"] / "ld").glob("*.ld"))
+    for ld in lds:
+        for m in re.finditer(r"^\s*(?:PROVIDE\s*\(\s*)?(\w+)\s*=\s*(0x[0-9a-fA-F]+)", ld.read_text(), re.M):
+            addr = int(m.group(2), 16)
+            if addr >= 0x40800000:
+                out.setdefault(m.group(1), addr)
     return out
 
 
@@ -331,6 +340,15 @@ def parse_objdump_section(
                 else:
                     tokens.append((mnem, f"{rd},<ro-hi>"))
                 continue
+            # Resolve %lo(data_sym) on loads/stores to the linked displacement
+            if _rtype in ("R_RISCV_LO12_I", "R_RISCV_LO12_S") and data_syms and sym in data_syms:
+                m_mem = re.match(r"^(x\d+),\s*-?\d+\((x\d+)\)$", ops_nocomment)
+                if m_mem:
+                    raw_sym = relocs[off][1]
+                    addend = int(raw_sym.split("+")[1], 16) if "+" in raw_sym else 0
+                    _hi, lo = _riscv_hi_lo(data_syms[sym] + addend)
+                    tokens.append((mnem, f"{m_mem.group(1)},{lo}({m_mem.group(2)})"))
+                    continue
             if _rtype in ("R_RISCV_LO12_I", "R_RISCV_PCREL_LO12_I") and mnem == "addi":
                 parts = [p.strip() for p in ops_nocomment.split(",")]
                 if len(parts) == 3:

@@ -49,11 +49,7 @@ uint32_t ets_efuse_get_uart_print_control(void)
 
 uint32_t ets_efuse_usb_print_is_disabled(void)
 {
-    uint32_t dis = (EFUSE.rd_repeat_data3 >> 2) & 1u;
-    if (!dis) {
-        dis = (EFUSE.rd_repeat_data0 >> 11) & 1u;
-    }
-    return dis;
+    return ((EFUSE.rd_repeat_data3 >> 2) & 1u) || ((EFUSE.rd_repeat_data0 >> 11) & 1u);
 }
 
 bool ets_efuse_usb_download_mode_disabled(uint32_t mode)
@@ -80,7 +76,7 @@ bool ets_efuse_force_send_resume(void)
 bool ets_efuse_security_download_modes_enabled(void)
 {
     if ((EFUSE.rd_repeat_data3 >> 5) & 1u) {
-        return (EFUSE.rd_repeat_data3 & 1u) == 0u;
+        return !(EFUSE.rd_repeat_data3 & 1u);
     }
     return false;
 }
@@ -97,7 +93,7 @@ bool ets_efuse_secure_boot_aggressive_revoke_enabled(void)
 
 bool ets_efuse_secure_boot_fast_wake_enabled(void)
 {
-    return ((EFUSE.rd_repeat_data3 >> 25) & 1u) == 0u;
+    return !((EFUSE.rd_repeat_data3 >> 25) & 1u);
 }
 
 bool ets_efuse_cache_encryption_enabled(void)

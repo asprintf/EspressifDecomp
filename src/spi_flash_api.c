@@ -8,6 +8,7 @@
 #include <stdint.h>
 #include "rom_ext.h"
 #include "rom_regs.h"
+#include "rom_data.h"
 
 typedef struct {
     uint32_t device_id;
@@ -61,9 +62,9 @@ const void *spi_flash_guard_get(void)
     return *(const void *volatile *)G_ROM_SPI_FLASH_GUARD_ADDR;
 }
 
-int spi_flash_attach(uint32_t ishspi, int legacy)
+void spi_flash_attach(uint32_t ishspi, int legacy)
 {
-    return spi_flash_attach_impl(ishspi, (uint32_t)legacy);
+    spi_flash_boot_attach(ishspi, (uint32_t)legacy, 1u);
 }
 
 uint32_t spi_flash_cache_enabled(void)
@@ -105,13 +106,14 @@ int spi_flash_common_write_status_16b_wrsr(void *chip, uint32_t status)
 
 uint32_t spi_flash_chip_generic_get_caps(const esp_flash_t *chip)
 {
-    return (chip->chip_mfg == 0xCDu) | 4u;
+    uint32_t caps = chip->chip_mfg == 0xCDu;
+    return caps | 4u;
 }
 
 void spi_flash_mmap_os_func_set(const void *funcs, void *arg)
 {
-    *(const void *volatile *)G_ROM_MMAP_OS_FUNC_ADDR = funcs;
-    *(void *volatile *)G_ROM_MMAP_OS_ARG_ADDR = arg;
+    flash_mmap_malloc_internal_cb = funcs;
+    flash_mmap_free_internal_cb = arg;
 }
 
 int spi_flash_common_write_status_8b_wrsr2(void *chip, uint32_t status)
@@ -148,10 +150,11 @@ int spi_flash_chip_generic_get_io_mode(esp_flash_t *chip, uint32_t *out_io_mode)
 {
     uint32_t sr2;
     int err = spi_flash_common_read_status_8b_rdsr2(chip, &sr2);
-    if (err == 0) {
-        *out_io_mode = (sr2 << 1) & 4u;
+    if (err != 0) {
+        return err;
     }
-    return err;
+    *out_io_mode = (sr2 << 1) & 4u;
+    return 0;
 }
 
 int spi_flash_chip_generic_set_io_mode(esp_flash_t *chip)
@@ -178,9 +181,13 @@ int spi_flash_chip_generic_detect_size(esp_flash_t *chip, uint32_t *size)
 {
     uint32_t id = *(const uint32_t *)&chip->chip_id_lo;
     uint32_t low = id & 0xFFFFu;
-    if (low == 0u || low == 0xFFFFu) {
+    if (low == 0u) {
+bad:
         *size = 0u;
         return 0x6005;
+    }
+    if (low == 0xFFFFu) {
+        goto bad;
     }
     *size = 1u << id;
     return 0;
@@ -204,12 +211,12 @@ int spi_flash_mmap_page_num_init(uint32_t page_num)
 int spi_flash_common_read_status_16b_rdsr_rdsr2(void *chip, uint32_t *out_status)
 {
     esp_flash_t *flash = (esp_flash_t *)chip;
+    uint32_t sr1;
     uint32_t sr2;
     int err = spi_flash_common_read_qe_sr(flash->host, 0x35u, &sr2);
     if (err != 0) {
         return err;
     }
-    uint32_t sr1;
     err = spi_flash_common_read_qe_sr(flash->host, 0x05u, &sr1);
     if (err != 0) {
         return err;

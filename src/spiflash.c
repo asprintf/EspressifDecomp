@@ -228,24 +228,25 @@ int SPI_block_erase(rom_spiflash_chip_t *flashchip, uint32_t block_addr)
 
 int SPILock(void *flashchip)
 {
-    uint32_t status = 0u;
-    if (esp_rom_spiflash_read_statushigh(flashchip, &status) != 0) {
+    (void)flashchip;
+    void *const volatile *chip_p = (void *const volatile *)G_ROM_FLASHCHIP_ADDR;
+    uint32_t status;
+    if (esp_rom_spiflash_read_statushigh(*chip_p, &status) != 0) {
         return 1;
     }
-    REG_SET_BIT(SPI0_CTRL_REG, (1u << 22));
-    if (SPI_write_enable(flashchip) != 0) {
+    REG_SET_BIT(SPI0_CTRL_REG, 1u << 22);
+    if (SPI_write_enable(*chip_p) != 0) {
         return 1;
     }
-    return esp_rom_spiflash_write_status(flashchip, status) != 0;
+    return esp_rom_spiflash_write_status(*chip_p, status | 0x1Cu) != 0;
 }
 
-void spi_flash_boot_attach(uint32_t ishspi, uint32_t legacy)
+void spi_flash_boot_attach(uint32_t ishspi, uint32_t legacy, uint32_t wakeup)
 {
-    (void)ishspi;
-    SelectSpiFunction(0);
-    SPI_init(0u, 1u);
-    esp_rom_spiflash_config_readmode(0u, 0);
-    if (legacy != 0u) {
+    SelectSpiFunction(ishspi);
+    SPI_init(5u, 4u);
+    esp_rom_spiflash_config_readmode(5u, legacy);
+    if (wakeup != 0u) {
         SPI_WakeUp();
     }
 }

@@ -275,8 +275,8 @@ int VerifyFlashMd5Proc(const uart_dwnld_pkt_t *pkt, uint32_t *err, uint8_t *out_
     }
     MD5Final(buf, md5_ctx);
     for (int i = 0; i != 32; i++) {
-        uint8_t b = buf[i >> 1];
-        int nib = ((i & 1) == 0) ? ((int)b >> 4) : (b & 0xF);
+        int b = buf[i >> 1];
+        int nib = ((i & 1) == 0) ? (b >> 4) : (b & 0xF);
         if (nib <= 9) {
             out_hex[i] = (uint8_t)(nib + 48);
         } else {

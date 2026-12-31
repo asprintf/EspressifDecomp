@@ -9,6 +9,7 @@
 #include <stdint.h>
 #include "rom_ext.h"
 #include "rom_regs.h"
+#include "rom_data.h"
 
 void ets_write_char(char c)
 {
@@ -44,8 +45,8 @@ void ets_write_char_usb(char c)
 
 void ets_install_lock(void (*lock)(void), void (*unlock)(void))
 {
-    *(void (*volatile *)(void))G_LOCK_FN_ADDR = lock;
-    *(void (*volatile *)(void))G_UNLOCK_FN_ADDR = unlock;
+    ets_printf_lock = lock;
+    ets_printf_unlock = unlock;
 }
 
 void ets_install_putc1(void (*p)(char c))

@@ -8,10 +8,10 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 463/752 functions byte-matched (61.6%), 38.2% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 494/752 functions byte-matched (65.7%), 40.0% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">659/752 reconstructed, 4 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">463</tspan></text>
-<rect class="f2" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">written, untested <tspan class="m">196</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">494</tspan></text>
+<rect class="f2" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">written, untested <tspan class="m">165</tspan></text>
 <rect class="f3" x="336" y="55" width="11" height="11" rx="2"/><text font-size="12" x="352" y="65">named <tspan class="m">93</tspan></text>
 <g><title>0x004000: 22 of 29 functions reconstructed</title>
 <rect class="f0 sep1" x="21.0" y="88.0" width="72.1" height="93.6"><title>40004C40 MD5Transform, 2312 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -33,14 +33,14 @@
 <rect class="f3 sep1" x="165.9" y="188.9" width="14.9" height="12.9"><title>40004168 check_condCOUNTER.4714, 66 bytes, named</title></rect>
 <rect class="f0 sep1" x="135.2" y="201.9" width="14.7" height="13.1"><title>400056A4 md5_vector, 66 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="135.2" y="215.0" width="14.7" height="12.3"><title>40004B26 crc16_le, 62 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="135.2" y="227.3" width="14.7" height="10.8"><title>40004AF0 crc32_be, 54 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="135.2" y="227.3" width="14.7" height="10.8"><title>40004AF0 crc32_be, 54 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="149.8" y="201.9" width="10.4" height="14.5"><title>40004BA8 crc8_le, 52 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="160.3" y="201.9" width="10.4" height="14.5"><title>40004BDC crc8_be, 52 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="170.7" y="201.9" width="10.0" height="14.5"><title>40005548 MD5Init, 50 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="149.8" y="216.4" width="12.4" height="11.3"><title>40004C10 esp_crc8, 48 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="149.8" y="227.7" width="12.4" height="10.4"><title>40004212 ets_common_command, 44 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="162.2" y="216.4" width="9.8" height="12.0"><title>40004038 ets_clk_assist_debug_clock_enable, 40 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="172.0" y="216.4" width="8.8" height="12.0"><title>4000446A ets_loader_is_direct_boot_jump, 36 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="172.0" y="216.4" width="8.8" height="12.0"><title>4000446A ets_loader_is_direct_boot_jump, 36 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f3 sep1" x="162.2" y="228.3" width="10.2" height="9.8"><title>400041AA check_condCOUNTER.4694, 34 bytes, named</title></rect>
 <rect class="f0 sep1" x="172.4" y="228.3" width="8.4" height="9.8"><title>40004060 ets_clock_init, 28 bytes, written, untested, byte-matched (GCC)</title></rect>
 <text class="m" font-size="10" x="24.0" y="85.0">04000  22/29</text>
@@ -82,7 +82,7 @@
 <rect class="f2 sep1" x="94.3" y="353.7" width="15.1" height="16.6"><title>4000E74C esp_flash_get_chip_write_protect, 86 bytes, written, untested</title></rect>
 <rect class="f0 sep1" x="94.3" y="370.2" width="15.1" height="16.6"><title>4000EEDC spi_flash_chip_generic_reset, 86 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f2 sep1" x="94.3" y="386.8" width="15.1" height="16.2"><title>4000ED24 esp_flash_set_io_mode, 84 bytes, written, untested</title></rect>
-<rect class="f2 sep1" x="109.4" y="318.6" width="14.8" height="16.1"><title>4000EDA8 spi_flash_chip_gd_set_io_mode, 82 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="109.4" y="318.6" width="14.8" height="16.1"><title>4000EDA8 spi_flash_chip_gd_set_io_mode, 82 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f2 sep1" x="124.3" y="318.6" width="14.5" height="16.1"><title>4000F7B8 rom_get_mmu_region.part.1, 80 bytes, written, untested</title></rect>
 <rect class="f2 sep1" x="138.8" y="318.6" width="14.1" height="16.1"><title>4000E2D2 flash_end_flush_cache, 78 bytes, written, untested</title></rect>
 <rect class="f0 sep1" x="152.9" y="318.6" width="14.1" height="16.1"><title>4000E7EE esp_flash_get_protectable_regions, 78 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -90,12 +90,12 @@
 <rect class="f0 sep1" x="109.4" y="334.7" width="15.0" height="14.4"><title>4000F26C spi_flash_chip_generic_get_write_protect, 74 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f2 sep1" x="109.4" y="349.0" width="15.0" height="14.0"><title>4000E3AA find_region.isra.0, 72 bytes, written, untested</title></rect>
 <rect class="f0 sep1" x="109.4" y="363.0" width="15.0" height="14.0"><title>4000F224 spi_flash_chip_generic_set_write_protect, 72 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="109.4" y="377.0" width="15.0" height="13.6"><title>4000F6D2 spi_flash_chip_generic_suspend_cmd_conf, 70 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="109.4" y="377.0" width="15.0" height="13.6"><title>4000F6D2 spi_flash_chip_generic_suspend_cmd_conf, 70 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="109.4" y="390.6" width="15.0" height="12.4"><title>4000E1A2 memspi_host_read, 64 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="124.5" y="334.7" width="14.3" height="12.6"><title>4000E06E memspi_host_read_status_hs, 62 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="138.8" y="334.7" width="14.3" height="12.6"><title>4000E164 memspi_host_program_page, 62 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="153.1" y="334.7" width="13.8" height="12.6"><title>4000E3FA esp_flash_read_id, 60 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="166.9" y="334.7" width="13.8" height="12.6"><title>4000EE9C spi_flash_common_read_status_16b_rdsr_rdsr2, 60 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="166.9" y="334.7" width="13.8" height="12.6"><title>4000EE9C spi_flash_common_read_status_16b_rdsr_rdsr2, 60 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f3 sep1" x="124.5" y="347.3" width="11.6" height="14.5"><title>4000EE62 spi_flash_common_read_qe_sr.isra.1.constprop.3, 58 bytes, named</title></rect>
 <rect class="f2 sep1" x="124.5" y="361.9" width="11.6" height="14.0"><title>4000E252 memspi_host_read_data_slicer, 56 bytes, written, untested</title></rect>
 <rect class="f2 sep1" x="124.5" y="375.9" width="11.6" height="13.5"><title>4000E21C memspi_host_write_data_slicer, 54 bytes, written, untested</title></rect>
@@ -108,22 +108,22 @@
 <rect class="f0 sep1" x="136.1" y="373.0" width="11.9" height="10.3"><title>4000E0D2 memspi_host_erase_chip, 42 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="136.1" y="383.3" width="11.9" height="10.3"><title>4000ECA0 esp_flash_read_encrypted, 42 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="136.1" y="393.7" width="11.9" height="9.3"><title>4000E0AC memspi_host_flush_cache, 38 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="148.0" y="361.2" width="11.3" height="9.8"><title>4000EF32 spi_flash_chip_generic_detect_size, 38 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="148.0" y="361.2" width="11.3" height="9.8"><title>4000EF32 spi_flash_chip_generic_detect_size, 38 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="159.3" y="361.2" width="10.7" height="9.8"><title>4000E28A spiflash_start_default, 36 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="170.0" y="361.2" width="10.7" height="9.8"><title>4000E2AE spiflash_end_default, 36 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="148.0" y="371.0" width="8.7" height="11.3"><title>4000ED86 spi_flash_chip_gd_probe, 34 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="148.0" y="382.3" width="8.7" height="10.7"><title>4000F628 spi_flash_chip_generic_set_io_mode, 32 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="148.0" y="393.0" width="8.7" height="10.0"><title>4000E320 check_chip_pointer_default, 30 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="156.7" y="371.0" width="8.8" height="9.9"><title>4000EDFA spi_flash_chip_gd_get_io_mode, 30 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="165.5" y="371.0" width="8.8" height="9.9"><title>4000F544 spi_flash_chip_generic_get_io_mode, 30 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="165.5" y="371.0" width="8.8" height="9.9"><title>4000F544 spi_flash_chip_generic_get_io_mode, 30 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="174.3" y="371.0" width="6.5" height="9.9"><title>4000F588 spi_flash_common_write_status_8b_wrsr2, 22 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="156.7" y="380.9" width="7.9" height="7.4"><title>4000EE4E spi_flash_common_write_status_16b_wrsr, 20 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="156.7" y="388.3" width="7.9" height="7.4"><title>4000F530 spi_flash_common_read_status_8b_rdsr2, 20 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="156.7" y="395.6" width="7.9" height="7.4"><title>4000F574 spi_flash_common_write_status_8b_wrsr, 20 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="164.6" y="380.9" width="8.1" height="6.5"><title>4000F316 spi_flash_chip_generic_read_reg, 18 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="172.7" y="380.9" width="8.1" height="6.5"><title>4000F562 spi_flash_common_read_status_8b_rdsr, 18 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="164.6" y="387.4" width="6.7" height="7.8"><title>4000F6C0 spi_flash_chip_generic_get_caps, 18 bytes, written, untested</title></rect>
-<rect class="f2 sep1" x="164.6" y="395.2" width="6.7" height="7.8"><title>4000F808 spi_flash_mmap_os_func_set, 18 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="164.6" y="387.4" width="6.7" height="7.8"><title>4000F6C0 spi_flash_chip_generic_get_caps, 18 bytes, written, untested, byte-matched (GCC)</title></rect>
+<rect class="f0 sep1" x="164.6" y="395.2" width="6.7" height="7.8"><title>4000F808 spi_flash_mmap_os_func_set, 18 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="171.4" y="387.4" width="4.7" height="8.7"><title>4000E436 esp_flash_read_chip_id, 14 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="176.1" y="387.4" width="4.7" height="8.7"><title>4000ED78 esp_flash_suspend_cmd_init, 14 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="171.4" y="396.2" width="4.3" height="6.8"><title>4000E212 memspi_host_set_max_read_len, 10 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -186,11 +186,11 @@
 <rect class="f0 sep1" x="307.0" y="200.2" width="8.8" height="9.3"><title>40003CAC ets_sha_disable, 28 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="315.8" y="200.2" width="8.8" height="9.3"><title>40003FA6 ets_clk_get_xtal_freq, 28 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f3 sep1" x="324.5" y="200.2" width="8.1" height="9.3"><title>400022F2 check_condCOUNTER.6031, 26 bytes, named</title></rect>
-<rect class="f2 sep1" x="332.7" y="200.2" width="8.1" height="9.3"><title>4000230C ets_spi_download_disabled, 26 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="332.7" y="200.2" width="8.1" height="9.3"><title>4000230C ets_spi_download_disabled, 26 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f3 sep1" x="307.0" y="209.6" width="8.5" height="8.9"><title>40002326 check_condCOUNTER.6035, 26 bytes, named</title></rect>
 <rect class="f2 sep1" x="307.0" y="218.5" width="8.5" height="7.6"><title>4000229E ets_intr_unlock, 22 bytes, written, untested</title></rect>
 <rect class="f2 sep1" x="307.0" y="226.1" width="8.5" height="6.9"><title>4000228A ets_intr_lock, 20 bytes, written, untested</title></rect>
-<rect class="f2 sep1" x="307.0" y="232.9" width="8.5" height="6.2"><title>40002D70 ets_install_lock, 18 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="307.0" y="232.9" width="8.5" height="6.2"><title>40002D70 ets_install_lock, 18 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="315.5" y="209.6" width="8.4" height="6.2"><title>40002D96 ets_install_uart_printf, 18 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="323.9" y="209.6" width="8.4" height="6.2"><title>40002DA8 ets_install_usb_printf, 18 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="332.4" y="209.6" width="8.4" height="6.2"><title>400030F2 rtc_is_deep_sleep_reset, 18 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -307,12 +307,12 @@
 <rect class="f3 sep1" x="469.3" y="88.0" width="28.0" height="27.4"><title>4000C362 FilePacketSendDeflatedReqMsgProc, 262 bytes, named</title></rect>
 <rect class="f2 sep1" x="380.5" y="115.4" width="27.9" height="27.2"><title>4000C55C GetSecurityInfoProc, 260 bytes, written, untested</title></rect>
 <rect class="f2 sep1" x="408.4" y="115.4" width="26.6" height="27.2"><title>4000CA6C SetSpiDrvs, 248 bytes, written, untested</title></rect>
-<rect class="f2 sep1" x="435.0" y="115.4" width="20.8" height="27.2"><title>4000C49A VerifyFlashMd5Proc, 194 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="435.0" y="115.4" width="20.8" height="27.2"><title>4000C49A VerifyFlashMd5Proc, 194 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f2 sep1" x="455.9" y="115.4" width="20.8" height="27.2"><title>4000D9BC _esp_rom_spiflash_write, 194 bytes, written, untested</title></rect>
 <rect class="f0 sep1" x="476.7" y="115.4" width="20.6" height="27.2"><title>4000DCF2 esp_rom_spi_flash_auto_sus_res, 192 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f2 sep1" x="380.5" y="142.6" width="22.4" height="23.2"><title>4000CBFC SPI_read_data, 178 bytes, written, untested</title></rect>
 <rect class="f2 sep1" x="380.5" y="165.8" width="22.4" height="21.9"><title>4000DBCC _SPIEraseArea, 168 bytes, written, untested</title></rect>
-<rect class="f2 sep1" x="380.5" y="187.7" width="22.4" height="19.8"><title>4000CB64 SelectSpiFunction, 152 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="380.5" y="187.7" width="22.4" height="19.8"><title>4000CB64 SelectSpiFunction, 152 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f2 sep1" x="380.5" y="207.6" width="22.4" height="16.7"><title>4000C130 MemPacketSendReqMsgProc, 128 bytes, written, untested</title></rect>
 <rect class="f2 sep1" x="380.5" y="224.3" width="22.4" height="15.9"><title>4000D744 esp_rom_spiflash_config_readmode, 122 bytes, written, untested</title></rect>
 <rect class="f2 sep1" x="402.9" y="142.6" width="19.6" height="17.9"><title>4000C9DC esp_rom_spi_set_rd_cmd_bit_len, 120 bytes, written, untested</title></rect>
@@ -345,7 +345,7 @@
 <rect class="f2 sep1" x="435.4" y="216.3" width="11.7" height="12.5"><title>4000C468 FlashDwnLdStopDeflatedReqMsgProc, 50 bytes, written, untested</title></rect>
 <rect class="f0 sep1" x="435.4" y="228.8" width="11.7" height="11.5"><title>4000C2B0 UartSpiReadProc, 46 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="447.1" y="188.9" width="10.9" height="11.8"><title>4000C0CC FlashDwnLdParamCfgMsgProc, 44 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="458.0" y="188.9" width="10.9" height="11.8"><title>4000D7BE spi_flash_boot_attach, 44 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="458.0" y="188.9" width="10.9" height="11.8"><title>4000D7BE spi_flash_boot_attach, 44 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="469.0" y="188.9" width="9.4" height="11.8"><title>4000C1B0 MemDwnLdStopReqMsgProc, 38 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="478.4" y="188.9" width="9.4" height="11.8"><title>4000CEC6 esp_rom_spiflash_read_statushigh, 38 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f2 sep1" x="487.9" y="188.9" width="9.4" height="11.8"><title>4000D8A6 esp_rom_spiflash_erase_chip, 38 bytes, written, untested</title></rect>
@@ -371,7 +371,7 @@
 <rect class="f0 sep1" x="481.1" y="220.0" width="8.4" height="8.3"><title>4000DE2A esp_rom_spiflash_write_encrypted_enable, 24 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="489.6" y="220.0" width="7.7" height="8.3"><title>4000CD98 esp_rom_spiflash_write_disable, 22 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="481.1" y="228.3" width="7.4" height="6.4"><title>4000DDE8 spi_flash_cache_enabled, 16 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="481.1" y="234.7" width="7.4" height="5.6"><title>4000D7EA spi_flash_attach, 14 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="481.1" y="234.7" width="7.4" height="5.6"><title>4000D7EA spi_flash_attach, 14 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="488.5" y="228.3" width="4.4" height="7.9"><title>4000C1D6 UartConnectProc, 12 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="492.9" y="228.3" width="4.4" height="7.9"><title>4000DDF8 spi_flash_enable_cache, 12 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="488.5" y="236.2" width="8.8" height="4.0"><title>4000DE42 esp_rom_spiflash_write_encrypted_disable, 12 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -417,11 +417,11 @@
 <rect class="f2 sep1" x="556.9" y="186.9" width="14.8" height="15.3"><title>400096A0 systimer_hal_connect_alarm_counter, 78 bytes, written, untested</title></rect>
 <rect class="f2 sep1" x="556.9" y="202.2" width="14.8" height="14.9"><title>40008BD0 spimem_flash_ll_set_buffer_data, 76 bytes, written, untested</title></rect>
 <rect class="f2 sep1" x="556.9" y="217.1" width="14.8" height="14.5"><title>40008B00 ets_efuse_get_mac, 74 bytes, written, untested</title></rect>
-<rect class="f2 sep1" x="571.7" y="152.4" width="14.2" height="15.1"><title>40008FA8 spi_flash_hal_erase_sector, 74 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="571.7" y="152.4" width="14.2" height="15.1"><title>40008FA8 spi_flash_hal_erase_sector, 74 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="585.9" y="152.4" width="13.8" height="15.1"><title>40008672 ets_efuse_get_key_purpose, 72 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="599.7" y="152.4" width="13.4" height="15.1"><title>40008FF2 spi_flash_hal_erase_block, 70 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="599.7" y="152.4" width="13.4" height="15.1"><title>40008FF2 spi_flash_hal_erase_block, 70 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f2 sep1" x="613.2" y="152.4" width="12.3" height="15.1"><title>4000856A ets_efuse_read, 64 bytes, written, untested</title></rect>
-<rect class="f2 sep1" x="625.5" y="152.4" width="11.9" height="15.1"><title>40009B3E tlsf_walk_pool, 62 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="625.5" y="152.4" width="11.9" height="15.1"><title>40009B3E tlsf_walk_pool, 62 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="637.4" y="152.4" width="11.9" height="15.1"><title>40009BB8 tlsf_create, 62 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f2 sep1" x="571.7" y="167.5" width="12.7" height="13.3"><title>400085AA ets_efuse_clear_program_registers, 58 bytes, written, untested</title></rect>
 <rect class="f0 sep1" x="571.7" y="180.8" width="12.7" height="13.3"><title>40009210 spi_flash_hal_setup_auto_resume_mode, 58 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -430,7 +430,7 @@
 <rect class="f0 sep1" x="571.7" y="220.2" width="12.7" height="11.5"><title>400086BA ets_efuse_find_purpose, 50 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="584.3" y="167.5" width="12.3" height="11.8"><title>40009AAA wdt_hal_set_flashboot_en, 50 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="584.3" y="179.3" width="12.3" height="11.3"><title>40009560 systimer_hal_get_alarm_value, 48 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="584.3" y="190.6" width="12.3" height="10.8"><title>40009B0E integrity_walker, 46 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="584.3" y="190.6" width="12.3" height="10.8"><title>40009B0E integrity_walker, 46 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="584.3" y="201.5" width="12.3" height="10.4"><title>40008B6C spi_flash_encryption_hal_prepare, 44 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f2 sep1" x="584.3" y="211.9" width="12.3" height="9.9"><title>40008A2A ets_efuse_usb_download_mode_disabled, 42 bytes, written, untested</title></rect>
 <rect class="f2 sep1" x="584.3" y="221.8" width="12.3" height="9.9"><title>400096EE systimer_hal_counter_can_stall_by_cpu, 42 bytes, written, untested</title></rect>
@@ -439,8 +439,8 @@
 <rect class="f2 sep1" x="618.0" y="167.5" width="10.4" height="10.6"><title>400090BC spi_flash_hal_host_idle, 38 bytes, written, untested</title></rect>
 <rect class="f0 sep1" x="628.5" y="167.5" width="10.4" height="10.6"><title>40009A6C wdt_hal_handle_intr, 38 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="638.9" y="167.5" width="10.4" height="10.6"><title>40009DF6 tlsf_create_with_pool, 38 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="596.7" y="178.1" width="11.0" height="9.5"><title>40008F84 spi_flash_hal_erase_chip, 36 bytes, written, untested</title></rect>
-<rect class="f2 sep1" x="607.7" y="178.1" width="11.0" height="9.5"><title>40009098 spi_flash_hal_set_write_protect, 36 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="596.7" y="178.1" width="11.0" height="9.5"><title>40008F84 spi_flash_hal_erase_chip, 36 bytes, written, untested, byte-matched (GCC)</title></rect>
+<rect class="f0 sep1" x="607.7" y="178.1" width="11.0" height="9.5"><title>40009098 spi_flash_hal_set_write_protect, 36 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="618.7" y="178.1" width="10.4" height="9.5"><title>40008B98 spi_flash_encryption_hal_done, 34 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="629.1" y="178.1" width="10.4" height="9.5"><title>40009AEC disable_default_watchdog, 34 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="639.5" y="178.1" width="9.8" height="9.5"><title>40008776 ets_efuse_count_unused_key_blocks, 32 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -452,11 +452,11 @@
 <rect class="f0 sep1" x="606.7" y="187.6" width="8.9" height="9.1"><title>40008656 ets_efuse_get_read_register_address, 28 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f2 sep1" x="615.6" y="187.6" width="8.9" height="9.1"><title>40008A74 ets_efuse_security_download_modes_enabled, 28 bytes, written, untested</title></rect>
 <rect class="f0 sep1" x="624.5" y="187.6" width="8.3" height="9.1"><title>4000840E tdefl_compress_buffer, 26 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="632.8" y="187.6" width="8.3" height="9.1"><title>40008A10 ets_efuse_usb_print_is_disabled, 26 bytes, written, untested</title></rect>
-<rect class="f2 sep1" x="641.0" y="187.6" width="8.3" height="9.1"><title>4000936C systimer_hal_init, 26 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="632.8" y="187.6" width="8.3" height="9.1"><title>40008A10 ets_efuse_usb_print_is_disabled, 26 bytes, written, untested, byte-matched (GCC)</title></rect>
+<rect class="f0 sep1" x="641.0" y="187.6" width="8.3" height="9.1"><title>4000936C systimer_hal_init, 26 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="606.7" y="196.8" width="7.5" height="9.3"><title>40009A92 wdt_hal_feed, 24 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="606.7" y="206.1" width="7.5" height="8.5"><title>40008B4A spi_flash_encryption_hal_enable, 22 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="606.7" y="214.6" width="7.5" height="8.5"><title>400090E2 spi_flash_hal_check_status, 22 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="606.7" y="214.6" width="7.5" height="8.5"><title>400090E2 spi_flash_hal_check_status, 22 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="606.7" y="223.1" width="7.5" height="8.5"><title>40009386 systimer_hal_deinit, 22 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="614.2" y="196.8" width="6.8" height="9.4"><title>40009616 systimer_hal_enable_counter, 22 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="614.2" y="206.1" width="6.8" height="9.4"><title>400099FE wdt_hal_write_protect_disable, 22 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -476,10 +476,10 @@
 <rect class="f0 sep1" x="627.4" y="209.9" width="5.6" height="7.3"><title>40008532 tdefl_compress_mem_to_heap, 14 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="627.4" y="217.1" width="5.6" height="7.3"><title>400089E2 ets_efuse_download_modes_disabled, 14 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="627.4" y="224.4" width="5.6" height="7.3"><title>40009B7C tlsf_block_size, 14 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="633.0" y="209.9" width="5.4" height="6.4"><title>40008554 roundup2, 12 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="633.0" y="209.9" width="5.4" height="6.4"><title>40008554 roundup2, 12 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="638.4" y="209.9" width="5.4" height="6.4"><title>40008B60 spi_flash_encryption_hal_disable, 12 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="643.9" y="209.9" width="5.4" height="6.4"><title>40008BBA spi_flash_encryption_hal_destroy, 12 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="633.0" y="216.3" width="5.7" height="5.1"><title>40008560 multofup, 10 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="633.0" y="216.3" width="5.7" height="5.1"><title>40008560 multofup, 10 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="633.0" y="221.4" width="5.7" height="5.1"><title>40008BC6 spi_flash_encryption_hal_check, 10 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="633.0" y="226.5" width="5.7" height="5.1"><title>4000939C systimer_hal_set_tick_rate_ops, 10 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="638.7" y="216.3" width="5.3" height="4.4"><title>40008544 tdefl_write_image_to_png_file_in_memory_ex, 8 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -537,9 +537,9 @@
 <rect class="f0 sep1" x="744.0" y="142.6" width="12.5" height="10.7"><title>400109E2 gpio_matrix_out, 46 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="756.5" y="142.6" width="11.4" height="10.7"><title>40010A64 gpio_pad_set_drv, 42 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="767.9" y="142.6" width="10.9" height="10.7"><title>400100E8 Cache_Address_Through_Cache, 40 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="778.8" y="142.6" width="10.4" height="10.7"><title>40011084 _isatty_r, 38 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="778.8" y="142.6" width="10.4" height="10.7"><title>40011084 _isatty_r, 38 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="789.2" y="142.6" width="9.8" height="10.7"><title>400100A0 Cache_Get_Mode, 36 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="717.8" y="153.2" width="10.4" height="10.0"><title>40010256 Cache_Suspend_ICache_Autoload, 36 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="717.8" y="153.2" width="10.4" height="10.0"><title>40010256 Cache_Suspend_ICache_Autoload, 36 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="717.8" y="163.2" width="10.4" height="10.0"><title>400109BE gpio_matrix_in, 36 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="717.8" y="173.3" width="10.4" height="10.0"><title>400113FA realloc, 36 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="717.8" y="183.3" width="10.4" height="10.0"><title>4001141E calloc, 36 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -575,13 +575,13 @@
 <rect class="f0 sep1" x="737.0" y="207.1" width="7.8" height="8.2"><title>400100C4 MMU_Set_Page_Mode, 22 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="737.0" y="215.3" width="7.8" height="8.2"><title>400106C0 Cache_Enable_ICache, 22 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="737.0" y="223.5" width="7.8" height="8.2"><title>400109A8 gpio_bypass_matrix_in, 22 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="744.8" y="171.3" width="8.1" height="7.9"><title>400110AA esp_rom_newlib_init_common_mutexes, 22 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="744.8" y="171.3" width="8.1" height="7.9"><title>400110AA esp_rom_newlib_init_common_mutexes, 22 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="752.9" y="171.3" width="8.1" height="7.9"><title>40011442 _printf_float, 22 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="760.9" y="171.3" width="8.1" height="7.9"><title>40011458 _scanf_float, 22 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="769.0" y="171.3" width="8.1" height="7.9"><title>40011484 _cleanup_r, 22 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="777.0" y="171.3" width="7.3" height="7.9"><title>40010348 Cache_Resume_ICache_Autoload, 20 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="784.4" y="171.3" width="7.3" height="7.9"><title>40010450 Cache_End_ICache_Preload, 20 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="791.7" y="171.3" width="7.3" height="7.9"><title>40010752 Cache_Get_DROM_MMU_End, 20 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="791.7" y="171.3" width="7.3" height="7.9"><title>40010752 Cache_Get_DROM_MMU_End, 20 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="744.8" y="179.2" width="7.8" height="7.5"><title>40011190 abort, 20 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="744.8" y="186.7" width="7.8" height="7.5"><title>400111A4 _malloc_r, 20 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="744.8" y="194.2" width="7.8" height="7.5"><title>400111B8 _free_r, 20 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -792,7 +792,7 @@
 <rect class="f0 sep1" x="784.7" y="362.8" width="14.3" height="20.1"><title>40017F92 _fwalk, 98 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="768.9" y="382.9" width="12.9" height="11.0"><title>40017F62 fprintf, 48 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="768.9" y="393.9" width="12.9" height="9.1"><title>40017CE8 div, 40 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="781.7" y="382.9" width="10.3" height="10.9"><title>40017F22 fflush, 38 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="781.7" y="382.9" width="10.3" height="10.9"><title>40017F22 fflush, 38 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="792.0" y="382.9" width="7.0" height="10.9"><title>40017F48 _fprintf_r, 26 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="781.7" y="393.8" width="5.8" height="5.1"><title>40017CB6 abs, 10 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="781.7" y="398.9" width="5.8" height="4.1"><title>40017CC0 atoi, 8 bytes, written, untested, byte-matched (GCC)</title></rect>

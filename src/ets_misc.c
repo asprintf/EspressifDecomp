@@ -11,6 +11,7 @@
 #include "ets_intr.h"
 #include "rom_ext.h"
 #include "rom_regs.h"
+#include "rom_data.h"
 
 void ets_set_user_start(uint32_t start)
 {
@@ -35,20 +36,18 @@ void ets_clock_init(void)
 
 uint32_t roundup2(uint32_t size, uint32_t align)
 {
-    return (size + align - 1u) & -align;
+    uint32_t mask = align - 1u;
+    return (size + mask) & ~mask;
 }
 
 bool ets_spi_download_disabled(void)
 {
-    if (ets_efuse_download_modes_disabled()) {
-        return true;
-    }
-    return ets_efuse_security_download_modes_enabled();
+    return ets_efuse_download_modes_disabled() || ets_efuse_security_download_modes_enabled();
 }
 
 bool ets_loader_is_direct_boot_jump(const uint32_t *magic)
 {
-    return magic[0] == 0xAEDB041Du && magic[1] == 0x5124FBE3u;
+    return magic[0] == 0xAEDB041Du && magic[1] == 0xAEDB041Du;
 }
 
 void ets_clk_assist_debug_clock_enable(void)
@@ -81,13 +80,15 @@ int ets_uart_download(uint32_t baud)
 
 void esp_rom_newlib_init_common_mutexes(void **lock_common, void **lock_common_recursive)
 {
-    *(void *volatile *)0x4084FFBCu = *lock_common;
-    *(void *volatile *)0x4084FFB8u = *lock_common_recursive;
+    common_recursive_mutex = *lock_common;
+    common_mutex = *lock_common_recursive;
 }
 
 uint32_t multofup(uint32_t size, uint32_t align)
 {
-    return (size + align - 1u) / align;
+    uint32_t up = align - 1u;
+    up += size;
+    return up / align;
 }
 
 void systimer_hal_on_apb_freq_update(void *hal, uint32_t apb_ticks_per_us)
@@ -238,11 +239,14 @@ void copy_to_hardware(volatile uint32_t *dst, const void *src, uint32_t words)
         return;
     }
     const uint8_t *p = (const uint8_t *)src;
-    for (uint32_t i = 0; i < words; i++) {
+    uint32_t off = 0u;
+    /* As in the ROM: no words == 0 check on the unaligned path, so it would overrun */
+    do {
         uint32_t word;
-        memcpy(&word, p + (i << 2), 4u);
-        dst[i] = word;
-    }
+        memcpy(&word, p + off, 4u);
+        *(volatile uint32_t *)(off + (uintptr_t)dst) = word;
+        off += 4u;
+    } while (off != (words << 2));
 }
 
 bool digest_matches(const void *a, const void *b)

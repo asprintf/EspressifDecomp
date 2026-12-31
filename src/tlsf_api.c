@@ -147,8 +147,7 @@ void tlsf_walk_pool(void *pool, tlsf_walker_t walker, void *user)
     while (block && (block->size & ~(size_t)3u) != 0u) {
         void *ptr = (uint8_t *)block + 8u;
         walker(ptr, block->size & ~(size_t)3u, !(block->size & 1u), user);
-        uint32_t next_off = block->size & ~(size_t)3u;
-        block = (block_header_t *)((uint8_t *)ptr + next_off - 4u);
+        block = (block_header_t *)((uintptr_t)ptr + (block->size & ~(size_t)3u) - 4u);
     }
 }
 
@@ -310,7 +309,7 @@ block_header_t *multi_heap_get_next_block(const heap_t *heap, const block_header
         __assert_func("multi_heap.c", 133, "multi_heap_get_next_block", "heap != NULL");
     }
     assert_valid_block(heap, block);
-    block_header_t *next = (block_header_t *)((uint8_t *)block + (block->size & ~3u) + 4u);
+    block_header_t *next = (block_header_t *)((uint8_t *)block + 4u + (block->size & ~3u));
     if ((next->size & ~3u) == 0u) {
         return NULL;
     }
@@ -463,8 +462,9 @@ void integrity_walker(void *ptr, size_t size, int used, void *user)
     size_t this_block_size = block->size & ~(size_t)3u;
 
     int err = (integ->prev_status != this_prev_status);
+    int delta = (this_block_size == size) ? -err : ~err;
     integ->prev_status = this_status;
-    integ->status += (this_block_size == size) ? -err : ~err;
+    integ->status += delta;
 }
 
 int tlsf_check_pool(void *pool)

@@ -519,11 +519,9 @@ int spi_flash_common_set_io_mode(void *chip_ptr, void *wrsr_fn_ptr, void *rdsr_f
     }
     err = chip->chip_drv->wait_idle(chip, chip->chip_drv->timeout->idle_timeout);
     if (err == ESP_ERR_NOT_SUPPORTED) {
-        err = chip->chip_drv->set_chip_write_protect(chip, true);
+        chip->chip_drv->set_chip_write_protect(chip, true);
     } else if (err != ESP_OK) {
         return err;
-    } else {
-        chip->chip_drv->set_chip_write_protect(chip, true);
     }
     err = rdsr_fn(chip, &sr);
     if (err != ESP_OK) {

@@ -85,7 +85,7 @@ int esp_flash_chip_driver_initialized(const esp_flash_t *chip)
 
 void memspi_host_set_max_read_len(uint8_t max_len)
 {
-    *(volatile uint8_t *)0x4084FF70u = max_len;
+    *(volatile uint8_t *)G_SPI_FLASH_HAL_MAX_READ_LEN_ADDR = max_len;
 }
 
 int esp_flash_read_chip_id(esp_flash_t *chip, uint32_t *out_id)

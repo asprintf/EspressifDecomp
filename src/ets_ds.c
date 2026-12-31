@@ -65,7 +65,7 @@ int ets_ds_finish_sign(void *signature, const ets_ds_data_t *data)
     }
     uint32_t nbytes = (rsa_len + 1u) * 4u;
     for (uint32_t i = 0u; i != nbytes; i += 4u) {
-        *(uint32_t *)((uint8_t *)signature + i) = REG_READ(0x6008CA00u + i);
+        *(uint32_t *)((uint8_t *)signature + i) = REG_READ(DS_Z_MEM + i);
     }
 cleanup:
     REG_WRITE(DS_SET_FINISH_REG, 1u);

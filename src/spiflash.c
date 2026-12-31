@@ -765,7 +765,7 @@ int SPI_read_data(const rom_spiflash_chip_t *chip, uint32_t addr, uint32_t *dst,
         while (REG_READ(SPI1_MEM_CMD_REG) != 0u) {
         }
         for (uint8_t i = 0u; i < (cb[1] >> 2); i++) {
-            *dst++ = REG_READ(0x60003058u + (uint32_t)i * 4u);
+            *dst++ = REG_READ(SPI1_MEM_W0_REG + (uint32_t)i * 4u);
         }
         len -= (int32_t)cb[1];
         addr += cb[1];

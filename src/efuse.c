@@ -146,8 +146,8 @@ __attribute__((noinline)) bool ets_efuse_program(uint32_t block)
     if (block > 10u) {
         return true;
     }
-    *(volatile uint32_t *)0x600B09CCu = 0x5A5Au;
-    *(volatile uint32_t *)0x600B09D4u = (block << 2) | 2u;
+    REG_WRITE(EFUSE_CONF_REG, 0x5A5Au);
+    REG_WRITE(EFUSE_CMD_REG, (block << 2) | 2u);
     while (*(volatile uint32_t *)EFUSE_CMD_REG & 2u) {
     }
     efuse_clear_program_registers();

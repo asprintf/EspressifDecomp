@@ -430,6 +430,7 @@ extern volatile efuse_dev_t EFUSE;
 #define DS_BOX_MEM                                   0x6008C600u
 #define DS_IV_MEM                                    0x6008C630u
 #define DS_X_MEM                                     0x6008C800u
+#define DS_Z_MEM                                     0x6008CA00u
 #define DS_SET_START_REG                             0x6008CE00u
 #define DS_SET_CONTINUE_REG                          0x6008CE04u
 #define DS_SET_FINISH_REG                            0x6008CE08u

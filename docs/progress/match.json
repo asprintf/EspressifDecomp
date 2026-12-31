@@ -2430,7 +2430,7 @@
       "obj_insns": 4,
       "rom_insns": 4,
       "score": 1.0,
-      "src": "src/uart.c",
+      "src": "src/uart_dwnld.c",
       "status": "match"
     },
     "0x4000BBEC": {
@@ -2446,7 +2446,7 @@
       "obj_insns": 3,
       "rom_insns": 3,
       "score": 1.0,
-      "src": "src/uart.c",
+      "src": "src/uart_dwnld.c",
       "status": "match"
     },
     "0x4000BE62": {
@@ -2459,10 +2459,10 @@
     },
     "0x4000BE84": {
       "name": "UartConnCheck",
-      "obj_insns": 48,
+      "obj_insns": 51,
       "rom_insns": 74,
-      "score": 0.3934,
-      "src": "src/uart.c",
+      "score": 0.432,
+      "src": "src/uart_dwnld.c",
       "status": "diff"
     },
     "0x4000BF58": {
@@ -2518,7 +2518,7 @@
       "obj_insns": 5,
       "rom_insns": 5,
       "score": 1.0,
-      "src": "src/uart.c",
+      "src": "src/uart_dwnld.c",
       "status": "match"
     },
     "0x4000C1E2": {
@@ -2542,7 +2542,7 @@
       "obj_insns": 9,
       "rom_insns": 9,
       "score": 1.0,
-      "src": "src/uart.c",
+      "src": "src/uart_dwnld.c",
       "status": "match"
     },
     "0x4000C2B0": {
@@ -2558,7 +2558,7 @@
       "obj_insns": 11,
       "rom_insns": 11,
       "score": 1.0,
-      "src": "src/uart.c",
+      "src": "src/uart_dwnld.c",
       "status": "match"
     },
     "0x4000C2FC": {

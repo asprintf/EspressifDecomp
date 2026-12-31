@@ -368,3 +368,69 @@ int UartGetCmdLn(uint8_t *buf)
     UartDev.rcv_state = 0u;
     return 0;
 }
+
+int RcvMsg(uint8_t *p, int len)
+{
+    return recv_packet(p, len) == 0;
+}
+
+void *GetUartDevice(void)
+{
+    return &UartDev;
+}
+
+int UartConnCheck(uint32_t uart_no)
+{
+    uart_buff_switch((uint8_t)uart_no);
+    uint32_t *state = (uint32_t *)0x4084FF14u;
+    if (uart_no <= 1u && *state <= 1u) {
+        uint16_t div = (uint16_t)uart_baudrate_detect(uart_no);
+        if (div == 0u) {
+            return 0;
+        }
+        uart_div_modify(uart_no, div);
+        *state = 2u;
+    }
+    void (*delay_us)(uint32_t) = *(void (*volatile *)(uint32_t))0x4084FFF8u;
+    delay_us(1000u);
+    uint8_t *pkt = (uint8_t *)0x40847A78u;
+    if (RcvMsg(pkt, 0x2000) == 0 && (pkt[0] | ((uint32_t)pkt[1] << 8)) == 0x0800u) {
+        int retries = 8;
+        while (SendMsg(pkt, 0x10) != 1) {
+            if (--retries == 0) {
+                if (uart_no == 0u) {
+                    REG_WRITE(0x60010088u, 0u);
+                }
+                return 2;
+            }
+        }
+    }
+    return 0;
+}
+
+int UartConnectProc(const uart_dev_info_t *dev, uint32_t *out_zero, uint32_t *out_baud)
+{
+    *out_baud = dev->baud_rate;
+    *out_zero = 0u;
+    return 0;
+}
+
+int UartSpiAttachProc(const uart_cmd_info_t *dev, uint32_t *out_zero)
+{
+    spi_flash_attach(dev->param0, dev->param1 != 0u);
+    *out_zero = 0u;
+    return 0;
+}
+
+int UartSetBaudProc(const uart_cmd_info_t *dev, uint32_t *out_zero, uint32_t *out_baud)
+{
+    uint32_t flag = dev->param1 & 0xFFu;
+    uint32_t baud = dev->param0;
+    if (flag != 0u) {
+        *out_baud = baud;
+    } else {
+        *out_baud = 512000000u / baud;
+    }
+    *out_zero = 0u;
+    return 0;
+}

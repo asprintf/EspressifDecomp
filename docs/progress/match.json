@@ -1435,9 +1435,9 @@
     },
     "0x40008F16": {
       "name": "spi_flash_hal_read",
-      "obj_insns": 42,
+      "obj_insns": 43,
       "rom_insns": 43,
-      "score": 0.6118,
+      "score": 0.9767,
       "src": "src/spi_flash_hal.c",
       "status": "diff"
     },
@@ -1499,9 +1499,9 @@
     },
     "0x400090F8": {
       "name": "spi_flash_hal_setup_read_suspend",
-      "obj_insns": 40,
+      "obj_insns": 58,
       "rom_insns": 61,
-      "score": 0.3168,
+      "score": 0.521,
       "src": "src/spi_flash_hal.c",
       "status": "diff"
     },
@@ -1541,9 +1541,9 @@
       "name": "spi_flash_hal_device_config",
       "obj_insns": 35,
       "rom_insns": 35,
-      "score": 0.4,
+      "score": 1.0,
       "src": "src/spi_flash_hal.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000934C": {
       "name": "spi_flash_hal_resume",
@@ -5530,7 +5530,7 @@
       "status": "match"
     }
   },
-  "matched": 597,
+  "matched": 598,
   "target": "esp32h2",
   "total": 692
 }

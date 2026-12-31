@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-/* CFLAGS: -Os -msave-restore -fno-ivopts -fno-tree-ch */
+/* CFLAGS: -Os -msave-restore -fno-ivopts -fno-tree-ch -fno-tree-dominator-opts */
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -81,16 +81,18 @@ uint32_t spi_flash_hal_check_status(spi_flash_host_inst_t *host)
     return ((cmd & 0xFu) == 0u) | (u.flash_sus << 1);
 }
 
-void spi_flash_hal_setup_auto_resume_mode(void)
+void spi_flash_hal_setup_auto_resume_mode(spi_flash_host_inst_t *host)
 {
+    (void)host;
     volatile uint32_t *spi0 = (volatile uint32_t *)SPI0_BASE;
     spi0[39] |= (1u << 4);
     spi0[39] = (spi0[39] & 0x01FFFFFFu) | (10u << 24);
     spi0[39] |= (1u << 23);
 }
 
-void spi_flash_hal_disable_auto_resume_mode(void)
+void spi_flash_hal_disable_auto_resume_mode(spi_flash_host_inst_t *host)
 {
+    (void)host;
     volatile uint32_t *spi0 = (volatile uint32_t *)SPI0_BASE;
     spi0[39] &= ~(1u << 4);
     spi0[39] = (spi0[39] & 0x01FFFFFFu) | (10u << 24);
@@ -169,15 +171,24 @@ typedef struct {
     uint8_t pad2;
 } flash_sus_cmd_conf_t;
 
+static inline __attribute__((always_inline))
+void spi_flash_hal_set_field(volatile uint32_t *reg, uint32_t mask, uint32_t shift, uint32_t value)
+{
+    uint32_t val = *reg;
+    volatile uint32_t tmp = val;
+    tmp = (tmp & ~mask) | ((value & (mask >> shift)) << shift);
+    *reg = tmp;
+}
+
 int spi_flash_hal_setup_read_suspend(spi_flash_host_inst_t *host, const flash_sus_cmd_conf_t *sus_conf)
 {
     memcpy(host->sus_conf, sus_conf, 8u);
     volatile uint32_t *spi0 = (volatile uint32_t *)SPI0_BASE;
     spi0[39] &= ~(1u << 22);
-    spi0[39] = (spi0[39] & ~0x003FFFC0u) | (((uint32_t)sus_conf->cmd_bit_len) << 6);
-    spi0[40] = (spi0[40] & ~0x0000FFFFu) | sus_conf->sus_cmd;
-    spi0[41] = (spi0[41] & ~0xFFFF0000u) | (((uint32_t)sus_conf->res_cmd) << 16);
-    spi0[40] = (spi0[40] & ~0xFFFF0000u) | (((uint32_t)sus_conf->sus_mask) << 16);
+    spi_flash_hal_set_field(&spi0[39], 0x003FFFC0u, 6u, sus_conf->cmd_bit_len);
+    spi_flash_hal_set_field(&spi0[40], 0x0000FFFFu, 0u, sus_conf->sus_cmd);
+    spi_flash_hal_set_field(&spi0[41], 0xFFFF0000u, 16u, sus_conf->res_cmd);
+    spi_flash_hal_set_field(&spi0[40], 0xFFFF0000u, 16u, sus_conf->sus_mask);
     return 0;
 }
 
@@ -213,14 +224,17 @@ void spi_flash_hal_disable_auto_suspend_mode(void)
     spi0[39] &= ~(1u << 24);
 }
 
+__attribute__((optimize("no-caller-saves")))
 int spi_flash_hal_device_config(spi_flash_host_inst_t *host)
 {
     volatile uint32_t *spi = host->spi;
     uint32_t cs = host->cs_num;
     spi[6] = 0u;
     spi[2] = 0u;
-    spi[13] = (spi[13] & ~1u) | (cs != 0u);
-    spi[13] = (spi[13] & ~2u) | ((uint32_t)(cs != 1u) << 1);
+    uint32_t cs0 = (cs != 0u);
+    uint32_t cs1 = (cs != 1u);
+    spi[13] = (spi[13] & ~1u) | cs0;
+    spi[13] = (spi[13] & ~2u) | (cs1 << 1);
     spi[5] = host->clock_conf;
     if (host->flags & 1u) {
         spi_flash_hal_setup_auto_suspend_mode();
@@ -228,9 +242,9 @@ int spi_flash_hal_device_config(spi_flash_host_inst_t *host)
         spi_flash_hal_disable_auto_suspend_mode();
     }
     if (host->flags & 2u) {
-        spi_flash_hal_setup_auto_resume_mode();
+        spi_flash_hal_setup_auto_resume_mode(host);
     } else {
-        spi_flash_hal_disable_auto_resume_mode();
+        spi_flash_hal_disable_auto_resume_mode(host);
     }
     return 0;
 }
@@ -259,7 +273,7 @@ int spi_flash_hal_read(spi_flash_host_inst_t *host, void *buffer, uint32_t addre
     }
     spi[1] = address;
     uint32_t bitlen = read_len * 8u;
-    spi[6] = (spi[6] & 0xEFFFFFFFu) | ((bitlen != 0u) << 28);
+    spi[6] = ((uint32_t)(bitlen != 0u) << 28) | (spi[6] & 0xEFFFFFFFu);
     uint32_t dlen = (bitlen != 0u) ? ((bitlen - 1u) & 0x3FFu) : 0u;
     spi[10] = (spi[10] & ~0x3FFu) | dlen;
     spi[0] |= (1u << 18);

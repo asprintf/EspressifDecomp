@@ -31,6 +31,7 @@ typedef struct mmap_entry_t {
 void *(*flash_mmap_malloc_internal_cb)(uint32_t size);
 void (*flash_mmap_free_internal_cb)(void *ptr);
 mmap_entry_t *s_mmap_entries_head;
+uint32_t s_mmap_last_handle;
 uint8_t *s_mmap_page_refcnt;
 uint32_t s_mmap_page_num;
 
@@ -163,6 +164,113 @@ uint32_t spi_flash_phys2cache(uint32_t phys_offs, uint32_t memory)
 }
 
 
+
+/* Maps the given flash pages into a free (or compatible) run of MMU entries, as in ESP-IDF 4.4. */
+int spi_flash_mmap_pages(const int *pages, uint32_t page_count, uint32_t memory, const void **out_ptr,
+                         uint32_t *out_handle)
+{
+    int ret;
+
+    if (page_count == 0) {
+        return 0x102;
+    }
+    for (uint32_t i = 0; i < page_count; i++) {
+        if (pages[i] < 0 || PAGE_SIZE * pages[i] >= spi_flash_get_chip_size()) {
+            return 0x102;
+        }
+    }
+    if (flash_mmap_malloc_internal_cb == NULL || flash_mmap_free_internal_cb == NULL) {
+        __assert_func("spi_flash_mmap.c", 106, "spi_flash_mmap_pages",
+                      "flash_mmap_malloc_internal_cb != NULL && flash_mmap_free_internal_cb != NULL");
+    }
+    mmap_entry_t *new_entry = flash_mmap_malloc_internal_cb(sizeof(mmap_entry_t));
+    if (new_entry == NULL) {
+        return 0x101;
+    }
+    if (g_flash_guard_ops != NULL && g_flash_guard_ops->start != NULL) {
+        g_flash_guard_ops->start();
+    }
+    spi_flash_mmap_init();
+
+    int region_begin;
+    int region_size;
+    uint32_t region_addr;
+    if (memory == 0) {
+        rom_get_mmu_region((uint32_t *)&region_begin, (uint32_t *)&region_size, &region_addr);
+    } else {
+        region_begin = 0;
+        region_size = IROM_END_PAGE - region_begin;
+        region_addr = 0x42000000;
+    }
+    if ((uint32_t)region_size < page_count) {
+        /* The ROM leaks new_entry here */
+        if (g_flash_guard_ops != NULL && g_flash_guard_ops->end != NULL) {
+            g_flash_guard_ops->end();
+        }
+        return 0x101;
+    }
+
+    int start;
+    int limit = region_begin + region_size - page_count + 1;
+    for (start = region_begin; start < limit; start++) {
+        int i;
+        int pos = 0;
+        for (i = start; i < start + page_count; i++, pos++) {
+            uint32_t entry = read_mmu_entry(i);
+            if (s_mmap_page_refcnt[i] != 0 && (entry ^ 0x200) != pages[pos]) {
+                break;
+            }
+        }
+        if (i - start == page_count) {
+            break;
+        }
+    }
+
+    if (start == limit) {
+        *out_handle = 0;
+        *out_ptr = NULL;
+        ret = 0x101;
+    } else {
+        int pageno = 0;
+        for (int i = start; i != start + page_count; i++, pageno++) {
+            uint32_t entry = read_mmu_entry(i) ^ 0x200;
+            if (s_mmap_page_refcnt[i] != 0 && entry != pages[pageno]) {
+                __assert_func("spi_flash_mmap.c", 157, "spi_flash_mmap_pages",
+                              "s_mmap_page_refcnt[i] == 0 || (entry_pro == PAGE_IN_FLASH(pages[pageno]))");
+            }
+            if (entry != pages[pageno]) {
+                uint32_t value = pages[pageno];
+                if (flash_encryption_enabled()) {
+                    value |= 1u << 10;
+                }
+                SPI_MEM_MMU_ITEM_INDEX = i;
+                SPI_MEM_MMU_ITEM_CONTENT = value ^ 0x200;
+                Cache_Invalidate_Addr(region_addr + (i - region_begin) * PAGE_SIZE, PAGE_SIZE);
+            }
+            s_mmap_page_refcnt[i]++;
+        }
+        new_entry->next = s_mmap_entries_head;
+        if (s_mmap_entries_head != NULL) {
+            s_mmap_entries_head->prev = &new_entry->next;
+        }
+        s_mmap_entries_head = new_entry;
+        new_entry->prev = &s_mmap_entries_head;
+        new_entry->page = start;
+        new_entry->handle = ++s_mmap_last_handle;
+        new_entry->count = page_count;
+        *out_handle = s_mmap_last_handle;
+        *out_ptr = (const void *)(region_addr + (start - region_begin) * PAGE_SIZE);
+        ret = 0;
+    }
+
+    if (g_flash_guard_ops != NULL && g_flash_guard_ops->end != NULL) {
+        g_flash_guard_ops->end();
+    }
+    if (*out_ptr == NULL) {
+        flash_mmap_free_internal_cb(new_entry);
+    }
+    return ret;
+}
 
 int spi_flash_mmap(uint32_t src_addr, uint32_t size, uint32_t memory, const void **out_ptr, uint32_t *out_handle)
 {

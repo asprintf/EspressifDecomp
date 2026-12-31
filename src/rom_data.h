@@ -25,6 +25,11 @@ struct ets_ops {
 };
 
 extern const struct ets_ops *ets_ops_table_ptr;
+
+/* Boot state set up by main(). */
+extern void (*user_code_start)(void);
+extern void (*ets_startup_callback)(void);
+extern uint32_t g_saved_pc;
 typedef struct {
     void (*start)(void);
     void (*end)(void);

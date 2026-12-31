@@ -174,9 +174,9 @@ void uart_rx_intr_handler(void *arg)
     uart_serial_rx_isr_handler(arg);
 }
 
-void uartAttach(void *rx_fn, uint32_t uart_no)
+void uartAttach(void *rx_buffer)
 {
-    uart_serial_param_attach(rx_fn, uart_no);
+    uart_serial_param_attach(rx_buffer);
 }
 
 int uart_tx_one_char2(uint8_t ch)
@@ -299,10 +299,9 @@ void uart_serial_config(uint32_t uart_no)
     uart_hal_set_rxfifo_trigger(uart_no, dev->rxfifo_full_thrhd);
 }
 
-void uart_serial_param_attach(void *rx_fn, uint32_t buf_len)
+void uart_serial_param_attach(void *rx_buffer)
 {
-    (void)buf_len;
-    uint32_t buf_addr = (uint32_t)(uintptr_t)rx_fn;
+    uint32_t buf_addr = (uint32_t)(uintptr_t)rx_buffer;
     uart_device_t *dev = &UartDev;
     dev->baud_rate = 115200u;
     dev->data_bits = 3u;

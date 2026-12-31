@@ -161,7 +161,7 @@ uint32_t ets_clk_get_xtal_freq(void)
     return mhz * 1000000u;
 }
 
-void ets_clock_init(void)
+__attribute__((noinline)) void ets_clock_init(void)
 {
     ets_update_cpu_frequency(ets_clk_get_cpu_freq() / 1000000u);
 }
@@ -172,12 +172,12 @@ uint32_t roundup2(uint32_t size, uint32_t align)
     return (size + mask) & ~mask;
 }
 
-bool ets_spi_download_disabled(void)
+__attribute__((noinline)) bool ets_spi_download_disabled(void)
 {
     return ets_efuse_download_modes_disabled() || ets_efuse_security_download_modes_enabled();
 }
 
-void ets_clk_assist_debug_clock_enable(void)
+__attribute__((noinline)) void ets_clk_assist_debug_clock_enable(void)
 {
     REG_SET_BIT(PCR_ASSIST_CONF_REG, 1u);
     REG_SET_BIT(PCR_ASSIST_CONF_REG, 2u);
@@ -217,7 +217,7 @@ void print_hash(const char *label, const uint8_t *hash)
     ets_printf("\n");
 }
 
-int detect_uart_usb_spi_sdio_boot_mode(void)
+__attribute__((noinline)) int detect_uart_usb_spi_sdio_boot_mode(void)
 {
     int mode;
 
@@ -259,7 +259,7 @@ int detect_uart_usb_spi_sdio_boot_mode(void)
     return mode;
 }
 
-void ets_run(void)
+__attribute__((noinline)) void ets_run(void)
 {
     for (;;) {
         for (;;) {
@@ -292,7 +292,7 @@ void ets_run(void)
     }
 }
 
-void fatal_handlers_attach(void)
+__attribute__((noinline)) void fatal_handlers_attach(void)
 {
 }
 
@@ -318,4 +318,232 @@ void copy_to_hardware(volatile uint32_t *dst, const void *src, uint32_t words)
         *(volatile uint32_t *)(off + (uintptr_t)dst) = word;
         off += 4u;
     } while (off != (words << 2));
+}
+
+/* Names of the values of rtc_get_reset_reason(). */
+const char *const reset_reasons[25] = {
+    "SW_CLR", "POWERON", "N/A", "LP_SW_HPSYS", "N/A", "SLEEP_WAKEUP", "SDIO_HPSYS",
+    "TG0_WDT_HPSYS", "TG1_WDT_HPSYS", "LP_WDT_HPSYS", "N/A", "TG0_WDT_CPU", "SW_CPU",
+    "LP_WDT_CPU", "N/A", "LP_BOD_SYS", "LP_WDT_SYS", "TG1_WDT_CPU", "LP_SWDT_SYS", "N/A",
+    "EFUSE_HPSYS", "USB_UART_HPSYS", "USB_JTAG_HPSYS", "POWER_GLITCH_SYS", "JTAG_CPU",
+};
+
+void (*user_code_start)(void);
+void (*ets_startup_callback)(void);
+uint32_t g_saved_pc;
+
+#define BOOT_STRAP()    REG_READ(GPIO_STRAP_REG)
+
+/* The ROM's boot flow: choose the console, boot from flash or wait for a download, run the code. */
+int main(void)
+{
+    static uint8_t uart_rx_buff[2048];
+
+    uint32_t reason = rtc_get_reset_reason();
+    Cache_Mask_All();
+    rtc_unhold_all_pads();
+    ets_clock_init();
+    uartAttach(NULL);
+    Uart_Init(0);
+    uart_tx_switch(0);
+    ets_install_putc1(NULL);
+    ets_install_putc2(NULL);
+
+    if (!(BOOT_STRAP() & 8)) {
+        ets_install_uart_printf();
+        if (!ets_efuse_usb_download_mode_disabled(3)) {
+            ets_install_usb_printf();
+        }
+    } else if (!(REG_READ(LP_AON_STORE4_REG) & LP_AON_DISABLE_ROM_LOG)) {
+        switch (ets_efuse_get_uart_print_control()) {
+        case 1:
+            if (!((BOOT_STRAP() >> 2) & 1)) {
+                ets_install_uart_printf();
+            }
+            break;
+        case 2:
+            if ((BOOT_STRAP() >> 2) & 1) {
+                ets_install_uart_printf();
+            }
+            break;
+        case 3:
+            break;
+        default:
+            ets_install_uart_printf();
+            break;
+        }
+        if (!ets_efuse_usb_print_is_disabled()) {
+            ets_install_usb_printf();
+        }
+    }
+
+    const char *boot_mode = (BOOT_STRAP() & 0xF) == 2 ? "UART0_BOOT" : "unk";
+    if ((BOOT_STRAP() & 0xF) == 0) {
+        boot_mode = "USB_BOOT";
+    }
+    if ((BOOT_STRAP() & 0xC) == 4) {
+        boot_mode = "DOWNLOAD(USB/UART0)";
+    }
+    if (BOOT_STRAP() & 8) {
+        boot_mode = (BOOT_STRAP() & 8) ? "SPI_FAST_FLASH_BOOT" : "SPI_FLASH_BOOT";
+    }
+    if ((BOOT_STRAP() & 0xF) == 1) {
+        boot_mode = "SPI_DOWNLOAD_BOOT";
+    }
+    if ((BOOT_STRAP() & 0xF) == 3) {
+        ets_printf("%s %u \n", "ets_main.c", 242);
+        for (;;) {
+        }
+    }
+
+    const char *reason_name = reason <= 24 ? reset_reasons[reason] : "unk";
+    ets_printf("ESP-ROM:%s\n", "esp32h2-20221101");
+    ets_printf("Build:%s\n", "Nov  1 2022");
+    ets_printf("rst:0x%x (%s),boot:0x%x (%s)\n", reason, reason_name, BOOT_STRAP(), boot_mode);
+
+    ets_clk_assist_debug_clock_enable();
+    g_saved_pc = REG_READ(ASSIST_DEBUG_RCD_PDEBUGPC_REG);
+    if (g_saved_pc) {
+        ets_printf("Saved PC:0x%08x\n", g_saved_pc);
+    }
+    REG_WRITE(ASSIST_DEBUG_RCD_EN_REG, 3);
+    fatal_handlers_attach();
+    if (analog_super_wdt_reset_happened(reason)) {
+        ets_printf("analog super wdt reset\n");
+    }
+    clear_super_wdt_reset_flag();
+
+    /* 5 is the deep sleep wake-up; the other accepted reasons boot as usual. */
+    if (reason == 5) {
+        if (BOOT_STRAP() & 8) {
+            void (*wake_stub)(void) = (void (*)(void))esp_rom_get_rtc_wake_addr();
+            if (wake_stub) {
+                wake_stub();
+            }
+        }
+    } else if (reason > 24 || !((0x1F7BBCAu >> reason) & 1)) {
+        ets_printf("invalid reset\n");
+        uart_tx_flush(UartDev.buff_uart_no);
+        ets_ops_table_ptr->delay_us(200);
+        software_reset();
+    }
+
+    if (BOOT_STRAP() & 8) {
+        spi_flash_boot_attach(0, 0, 0);
+        if (ets_run_flash_bootloader()) {
+            ets_printf("%s %u \n", "ets_main.c", 320);
+            for (;;) {
+            }
+        }
+    } else {
+        if (ets_efuse_download_modes_disabled()) {
+            ets_printf("Download boot modes disabled\n");
+            uart_tx_flush(UartDev.buff_uart_no);
+            ets_ops_table_ptr->delay_us(200);
+            software_reset();
+        }
+        uartAttach(uart_rx_buff);
+
+        if (ets_efuse_security_download_modes_enabled()) {
+            if ((BOOT_STRAP() & 0xC) != 4 && (BOOT_STRAP() & 0xF) != 2) {
+                ets_printf("Invalid mode for secure boot download\n");
+                uart_tx_flush(UartDev.buff_uart_no);
+                ets_ops_table_ptr->delay_us(200);
+                software_reset();
+            }
+            check_cond_boot_mode();
+            check_cond_boot_mode();
+            check_cond_boot_mode();
+            check_cond_boot_mode();
+            check_cond_boot_mode();
+            check_cond_boot_mode();
+            check_cond_boot_mode();
+            ets_printf("wait uart download(secure mode)\n");
+            if ((BOOT_STRAP() & 0xF) == 2) {
+                uart_div_modify(0, uart_baudrate_detect(0, 0));
+            } else {
+                detect_uart_usb_spi_sdio_boot_mode();
+            }
+            ets_uart_download(NULL);
+            ets_printf("Done");
+            uart_tx_flush(UartDev.buff_uart_no);
+            ets_ops_table_ptr->delay_us(200);
+            software_reset();
+        }
+
+        int mode = 0;
+        check_cond_main_download();
+        check_cond_main_download();
+        check_cond_main_download();
+        check_cond_main_download();
+        check_cond_main_download();
+        check_cond_main_download();
+        check_cond_main_download();
+        if ((BOOT_STRAP() & 0xF) == 2) {
+            ets_printf("wait uart0 download\n");
+            uint16_t divider = uart_baudrate_detect(0, 0);
+            uart_div_modify(0, divider);
+            mode = 2;
+        }
+        if ((BOOT_STRAP() & 0xF) == 0) {
+            ets_printf("wait usb download\n");
+            check_cond_boot_mode();
+            check_cond_boot_mode();
+            check_cond_boot_mode();
+            check_cond_boot_mode();
+            check_cond_boot_mode();
+            check_cond_boot_mode();
+            check_cond_boot_mode();
+            while (mode == 0) {
+                while (ets_efuse_usb_download_mode_disabled(3)) {
+                }
+                mode = UartConnCheck(3);
+            }
+        }
+        if ((BOOT_STRAP() & 0xF) == 1) {
+            check_cond_main_download();
+            check_cond_main_download();
+            check_cond_main_download();
+            check_cond_main_download();
+            check_cond_main_download();
+            check_cond_main_download();
+            check_cond_main_download();
+            ets_printf("wait spi download\n");
+            spi_slave_download((uint32_t *)&user_code_start);
+            mode = 4;
+        }
+        if ((BOOT_STRAP() & 0xC) == 4) {
+            ets_printf("waiting for download\n");
+            if (mode == 0) {
+                mode = detect_uart_usb_spi_sdio_boot_mode();
+            }
+        }
+        if (mode == 2) {
+            if (ets_uart_download((uint32_t *)&user_code_start)) {
+                ets_printf("%s %u \n", "ets_main.c", 640);
+                for (;;) {
+                }
+            }
+        } else if (!ets_spi_download_disabled()) {
+            spi_slave_download((uint32_t *)&user_code_start);
+        }
+    }
+
+    check_cond_main_secure();
+    check_cond_main_secure();
+    check_cond_main_secure();
+    check_cond_main_secure();
+    check_cond_main_secure();
+    check_cond_main_secure();
+    check_cond_main_secure();
+    if (user_code_start) {
+        user_code_start();
+    }
+    ets_printf("user code done\n");
+    if (!ets_startup_callback) {
+        ets_run();
+    } else {
+        ets_startup_callback();
+    }
+    return 0;
 }

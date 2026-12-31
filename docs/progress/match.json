@@ -425,6 +425,14 @@
       "src": "src/ets_misc.c",
       "status": "match"
     },
+    "0x40002432": {
+      "name": "main",
+      "obj_insns": 388,
+      "rom_insns": 387,
+      "score": 0.7252,
+      "src": "src/ets_misc.c",
+      "status": "diff"
+    },
     "0x40002900": {
       "name": "ets_write_char",
       "obj_insns": 12,
@@ -5788,5 +5796,5 @@
   },
   "matched": 650,
   "target": "esp32h2",
-  "total": 725
+  "total": 726
 }

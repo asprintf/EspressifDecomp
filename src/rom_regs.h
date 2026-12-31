@@ -536,6 +536,10 @@ extern volatile efuse_dev_t EFUSE;
 #define G_SPI_SLAVE_DWNLD_BUF_ADDR                   0x4084B378u /* in _bss_start_shared_bufs */
 
 /* Debug assist and RISC-V trigger module */
+#define ASSIST_DEBUG_RCD_EN_REG                      0x600C2044u
+#define ASSIST_DEBUG_RCD_PDEBUGPC_REG                0x600C2048u
+#define LP_AON_STORE4_REG                            0x600B1010u
+#define LP_AON_DISABLE_ROM_LOG                       (1u << 0)
 #define ASSIST_DEBUG_DEBUG_MODE_REG                  0x600C2074u
 #define ASSIST_DEBUG_DEBUG_MODULE_ACTIVE             (1u << 1)
 #define TCONTROL_MTE                                 (1u << 3)

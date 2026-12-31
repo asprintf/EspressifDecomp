@@ -1989,9 +1989,9 @@
       "name": "uart_serial_config",
       "obj_insns": 27,
       "rom_insns": 27,
-      "score": 0.8889,
+      "score": 1.0,
       "src": "src/uart.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000B584": {
       "name": "uart_serial_intr_config",
@@ -2003,11 +2003,11 @@
     },
     "0x4000B5B8": {
       "name": "uart_serial_param_attach",
-      "obj_insns": 30,
+      "obj_insns": 31,
       "rom_insns": 31,
-      "score": 0.2623,
+      "score": 1.0,
       "src": "src/uart.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000B61C": {
       "name": "uart_serial_baudrate_detect",
@@ -2203,11 +2203,11 @@
     },
     "0x4000B964": {
       "name": "send_packet",
-      "obj_insns": 27,
+      "obj_insns": 29,
       "rom_insns": 29,
-      "score": 0.6071,
+      "score": 1.0,
       "src": "src/uart.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000B9CA": {
       "name": "SendMsg",
@@ -2227,11 +2227,11 @@
     },
     "0x4000BA24": {
       "name": "uart_buff_switch",
-      "obj_insns": 21,
+      "obj_insns": 22,
       "rom_insns": 22,
-      "score": 0.6977,
-      "src": "src/uart.c",
-      "status": "diff"
+      "score": 1.0,
+      "src": "src/uart_dwnld.c",
+      "status": "match"
     },
     "0x4000BBDC": {
       "name": "RcvMsg",
@@ -2243,10 +2243,10 @@
     },
     "0x4000BBEC": {
       "name": "UartGetCmdLn",
-      "obj_insns": 24,
+      "obj_insns": 25,
       "rom_insns": 25,
-      "score": 0.4082,
-      "src": "src/uart.c",
+      "score": 0.84,
+      "src": "src/uart_dwnld.c",
       "status": "diff"
     },
     "0x4000BC3A": {
@@ -2323,19 +2323,19 @@
     },
     "0x4000C1E2": {
       "name": "UartRegWriteProc",
-      "obj_insns": 25,
+      "obj_insns": 36,
       "rom_insns": 36,
-      "score": 0.3934,
+      "score": 1.0,
       "src": "src/uart_dwnld.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000C254": {
       "name": "UartRegReadProc",
-      "obj_insns": 6,
+      "obj_insns": 22,
       "rom_insns": 22,
-      "score": 0.3571,
+      "score": 1.0,
       "src": "src/uart_dwnld.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000C294": {
       "name": "UartSpiAttachProc",
@@ -2501,9 +2501,9 @@
       "name": "SPI_chip_erase",
       "obj_insns": 19,
       "rom_insns": 19,
-      "score": 0.9474,
+      "score": 1.0,
       "src": "src/spiflash.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000CE3C": {
       "name": "SPI_sector_erase",
@@ -2517,9 +2517,9 @@
       "name": "SPI_block_erase",
       "obj_insns": 24,
       "rom_insns": 24,
-      "score": 0.9583,
+      "score": 1.0,
       "src": "src/spiflash.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000CEC6": {
       "name": "esp_rom_spiflash_read_statushigh",
@@ -2533,17 +2533,17 @@
       "name": "esp_rom_spiflash_write_status",
       "obj_insns": 30,
       "rom_insns": 30,
-      "score": 0.9667,
+      "score": 1.0,
       "src": "src/spiflash.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000D12C": {
       "name": "_SPI_write_enable",
       "obj_insns": 26,
       "rom_insns": 26,
-      "score": 0.9615,
+      "score": 1.0,
       "src": "src/spiflash.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000D172": {
       "name": "SPI_write_enable",
@@ -2555,11 +2555,11 @@
     },
     "0x4000D2AC": {
       "name": "esp_rom_spiflash_wait_idle",
-      "obj_insns": 10,
+      "obj_insns": 11,
       "rom_insns": 11,
-      "score": 0.5714,
+      "score": 1.0,
       "src": "src/spiflash.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000D2D0": {
       "name": "Enable_QMode",
@@ -2573,15 +2573,15 @@
       "name": "Disable_QMode",
       "obj_insns": 28,
       "rom_insns": 28,
-      "score": 0.8929,
+      "score": 1.0,
       "src": "src/spiflash.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000D36E": {
       "name": "spi_cache_mode_switch",
-      "obj_insns": 88,
+      "obj_insns": 86,
       "rom_insns": 99,
-      "score": 0.1925,
+      "score": 0.1622,
       "src": "src/spiflash.c",
       "status": "diff"
     },
@@ -2619,11 +2619,11 @@
     },
     "0x4000D694": {
       "name": "_esp_rom_spiflash_unlock",
-      "obj_insns": 26,
+      "obj_insns": 27,
       "rom_insns": 27,
-      "score": 0.7547,
+      "score": 1.0,
       "src": "src/spiflash.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000D6E0": {
       "name": "esp_rom_spiflash_unlock",
@@ -2635,11 +2635,11 @@
     },
     "0x4000D6FC": {
       "name": "SPILock",
-      "obj_insns": 24,
+      "obj_insns": 25,
       "rom_insns": 25,
-      "score": 0.7347,
+      "score": 1.0,
       "src": "src/spiflash.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000D744": {
       "name": "esp_rom_spiflash_config_readmode",
@@ -2685,17 +2685,17 @@
       "name": "esp_rom_spiflash_erase_chip",
       "obj_insns": 12,
       "rom_insns": 12,
-      "score": 0.6667,
+      "score": 1.0,
       "src": "src/spiflash.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000D8CC": {
       "name": "_esp_rom_spiflash_erase_block",
-      "obj_insns": 29,
+      "obj_insns": 30,
       "rom_insns": 30,
-      "score": 0.5763,
+      "score": 1.0,
       "src": "src/spiflash.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000D928": {
       "name": "esp_rom_spiflash_erase_block",
@@ -2707,11 +2707,11 @@
     },
     "0x4000D944": {
       "name": "_esp_rom_spiflash_erase_sector",
-      "obj_insns": 29,
+      "obj_insns": 30,
       "rom_insns": 30,
-      "score": 0.5763,
+      "score": 1.0,
       "src": "src/spiflash.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000D9A0": {
       "name": "esp_rom_spiflash_erase_sector",
@@ -2723,9 +2723,9 @@
     },
     "0x4000D9BC": {
       "name": "_esp_rom_spiflash_write",
-      "obj_insns": 67,
+      "obj_insns": 64,
       "rom_insns": 64,
-      "score": 0.6107,
+      "score": 0.7969,
       "src": "src/spiflash.c",
       "status": "diff"
     },
@@ -2739,9 +2739,9 @@
     },
     "0x4000DA9A": {
       "name": "_esp_rom_spiflash_read",
-      "obj_insns": 82,
+      "obj_insns": 83,
       "rom_insns": 100,
-      "score": 0.1099,
+      "score": 0.1093,
       "src": "src/spiflash.c",
       "status": "diff"
     },
@@ -2755,9 +2755,9 @@
     },
     "0x4000DBCC": {
       "name": "_SPIEraseArea",
-      "obj_insns": 55,
+      "obj_insns": 54,
       "rom_insns": 54,
-      "score": 0.2202,
+      "score": 0.3519,
       "src": "src/spiflash.c",
       "status": "diff"
     },
@@ -2781,9 +2781,9 @@
       "name": "esp_rom_spi_flash_send_resume",
       "obj_insns": 19,
       "rom_insns": 19,
-      "score": 0.7368,
+      "score": 1.0,
       "src": "src/spiflash.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000DCF2": {
       "name": "esp_rom_spi_flash_auto_sus_res",
@@ -5266,7 +5266,7 @@
       "status": "diff"
     }
   },
-  "matched": 521,
+  "matched": 539,
   "target": "esp32h2",
   "total": 659
 }

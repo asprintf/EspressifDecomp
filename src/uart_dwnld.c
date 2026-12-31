@@ -9,6 +9,8 @@
 #include <string.h>
 #include "rom_ext.h"
 #include "rom_regs.h"
+#include "rom_data.h"
+#include "uart_dev.h"
 
 typedef struct {
     uint16_t cmd;
@@ -296,6 +298,13 @@ typedef struct {
 
 int UartRegReadProc(const uart_dwnld_pkt_t *pkt, uint32_t *err, uint32_t *out_val)
 {
+    check_cond_uart_dwnld();
+    check_cond_uart_dwnld();
+    check_cond_uart_dwnld();
+    check_cond_uart_dwnld();
+    check_cond_uart_dwnld();
+    check_cond_uart_dwnld();
+    check_cond_uart_dwnld();
     volatile uint32_t *reg = (volatile uint32_t *)pkt->p0;
     *out_val = *reg;
     *err = 0u;
@@ -307,12 +316,48 @@ int UartRegWriteProc(const uart_dwnld_pkt_t *pkt, uint32_t *err)
     const uart_reg_write_item_t *item = (const uart_reg_write_item_t *)(uintptr_t)&pkt->p0;
     uint32_t count = pkt->size >> 4;
     while (count != 0u) {
-        ets_delay_us(item->delay_us);
+        ets_ops_table_ptr->delay_us(item->delay_us);
         uint32_t old = *item->addr;
+        check_cond_uart_dwnld();
+        check_cond_uart_dwnld();
+        check_cond_uart_dwnld();
+        check_cond_uart_dwnld();
+        check_cond_uart_dwnld();
+        check_cond_uart_dwnld();
+        check_cond_uart_dwnld();
         *item->addr = ((old ^ item->val) & item->mask) ^ old;
         item++;
         count--;
     }
     *err = 0u;
+    return 0;
+}
+
+void uart_buff_switch(uint8_t uart_no)
+{
+    if (uart_no > 1u) {
+        uart_serial_rx_intr_disable(0u);
+    }
+    uint8_t ch;
+    while (uart_rx_readbuff(&UartDev.rcv_buff, &ch) == 0) {
+    }
+    UartDev.rcv_state = 0u;
+    UartDev.buff_uart_no = uart_no;
+    if (uart_no <= 1u) {
+        uart_serial_rx_intr_enable(uart_no);
+    }
+}
+
+int UartGetCmdLn(uint8_t *buf)
+{
+    if (UartDev.rcv_state != 2u) {
+        return 1;
+    }
+    uint8_t ch;
+    while (uart_rx_readbuff(&UartDev.rcv_buff, &ch) == 0) {
+        *buf++ = ch;
+    }
+    *buf = 0u;
+    UartDev.rcv_state = 0u;
     return 0;
 }

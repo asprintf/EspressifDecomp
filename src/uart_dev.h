@@ -1,0 +1,53 @@
+/*
+ * SPDX-FileCopyrightText: 2026 EspressifDecomp contributors
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/* The ROM's UART device state. UartDev is defined in uart.c. */
+
+#pragma once
+
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+typedef struct {
+    uint8_t *buf;
+    uint8_t *write_pos;
+    uint8_t *read_pos;
+} uart_rcv_msg_buff_t;
+
+typedef struct {
+    uint32_t baud_rate;
+    uint32_t data_bits;
+    uint32_t exist_parity;
+    uint32_t parity;
+    uint32_t stop_bits;
+    uint32_t flow_ctrl;
+    uint8_t buff_uart_no;
+    uint8_t pad[3];
+    uart_rcv_msg_buff_t rcv_buff;
+    uint8_t rxfifo_full_thrhd;
+    uint8_t pad2[3];
+    uint32_t rcv_state;
+    uint32_t tx_wait;
+    uint32_t rcv_tmp;
+} uart_device_t;
+
+extern uart_device_t UartDev;
+
+/*
+ * Power-glitch counter check. The compiler cloned it once per translation unit,
+ * so the ROM symbol carries a numeric suffix.
+ */
+void check_cond_uart_dwnld(void) __asm__("check_condCOUNTER.5223");
+
+int uart_rx_readbuff(uart_rcv_msg_buff_t *p_rcv_buff, uint8_t *p_data);
+void uart_buff_switch(uint8_t uart_no);
+
+#ifdef __cplusplus
+}
+#endif

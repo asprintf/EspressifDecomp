@@ -9,7 +9,11 @@
 #include "ets_intr.h"
 #include "rom_ext.h"
 #include "rom_regs.h"
+#include "uart_dev.h"
 #include "uart_hal.h"
+
+/* Defined here so that GCC addresses it through a section anchor, as the ROM does. */
+uart_device_t UartDev;
 
 void uart_serial_intr_config(uint32_t uart_no)
 {
@@ -149,7 +153,7 @@ void uart_tx_wait_idle(uint32_t uart_no)
 
 uint8_t uart_rx_one_char_block(void)
 {
-    uint32_t ch = *(const uint8_t *)G_UART_RX_CHAN_ADDR;
+    uint32_t ch = UartDev.buff_uart_no;
     if (ch == 3u) {
         return usb_serial_device_rx_one_char_block();
     }
@@ -158,7 +162,7 @@ uint8_t uart_rx_one_char_block(void)
 
 int uart_rx_one_char(uint8_t *p_rx_char)
 {
-    uint32_t ch = *(const uint8_t *)G_UART_RX_CHAN_ADDR;
+    uint32_t ch = UartDev.buff_uart_no;
     if (ch == 3u) {
         return usb_serial_device_rx_one_char(p_rx_char);
     }
@@ -172,7 +176,7 @@ void uart_rx_intr_handler(void *arg)
 
 void *GetUartDevice(void)
 {
-    return (void *)0x4084FEE4u;
+    return &UartDev;
 }
 
 void uartAttach(void *rx_fn, uint32_t uart_no)
@@ -194,7 +198,7 @@ int UartConnectProc(const uart_dev_info_t *dev, uint32_t *out_zero, uint32_t *ou
 
 int uart_tx_one_char2(uint8_t ch)
 {
-    uint32_t chan = *(const uint8_t *)G_UART_RX_CHAN_ADDR;
+    uint32_t chan = UartDev.buff_uart_no;
     if (chan == 3u) {
         int ret = usb_serial_device_tx_one_char(ch);
         if (ch == '\n') {
@@ -208,15 +212,10 @@ int uart_tx_one_char2(uint8_t ch)
     return 0;
 }
 
-typedef struct {
-    uint8_t *buf;
-    uint8_t *write_pos;
-    uint8_t *read_pos;
-} uart_rcv_msg_buff_t;
 
 int uart_rx_readbuff(uart_rcv_msg_buff_t *p_rcv_buff, uint8_t *p_data)
 {
-    uint32_t chan = *(const uint8_t *)G_UART_RX_CHAN_ADDR;
+    uint32_t chan = UartDev.buff_uart_no;
     if (chan == 3u) {
         return usb_serial_device_rx_one_char(p_data);
     }
@@ -230,22 +229,6 @@ int uart_rx_readbuff(uart_rcv_msg_buff_t *p_rcv_buff, uint8_t *p_data)
         p_rcv_buff->read_pos = p_rcv_buff->buf;
     }
     return 0;
-}
-
-void uart_buff_switch(uint8_t uart_no)
-{
-    if (uart_no > 1u) {
-        uart_serial_rx_intr_disable(0u);
-    }
-    uint8_t ch;
-    while (uart_rx_readbuff((uart_rcv_msg_buff_t *)0x4084FF00u, &ch) == 0) {
-    }
-    uint8_t *dev = (uint8_t *)0x4084FEE4u;
-    *(uint32_t *)(dev + 44) = 0u;
-    dev[24] = uart_no;
-    if (uart_no <= 1u) {
-        uart_serial_rx_intr_enable(uart_no);
-    }
 }
 
 int SendMsg(const uint8_t *p, int len)
@@ -321,21 +304,6 @@ int UartRxString(uint8_t *str, uint8_t max_len)
     return 0;
 }
 
-int UartGetCmdLn(uint8_t *buf)
-{
-    uint32_t *state = (uint32_t *)(0x4084FEE4u + 44u);
-    if (*state != 2u) {
-        return 1;
-    }
-    uint8_t ch;
-    while (uart_rx_readbuff((uart_rcv_msg_buff_t *)0x4084FF00u, &ch) == 0) {
-        *buf++ = ch;
-    }
-    *buf = 0u;
-    *state = 0u;
-    return 0;
-}
-
 typedef struct {
     uint8_t *buf;
     uint8_t *write_pos;
@@ -347,7 +315,7 @@ typedef struct {
 void uart_serial_rx_isr_handler(void *arg)
 {
     uart_isr_rcv_t *rcv = (uart_isr_rcv_t *)arg;
-    uint32_t uart_no = *(const uint8_t *)0x4084FEFCu;
+    uint32_t uart_no = UartDev.buff_uart_no;
     if (uart_hal_get_intsts_mask(uart_no, 1u) != 1u) {
         return;
     }
@@ -365,28 +333,10 @@ void uart_serial_rx_isr_handler(void *arg)
     uart_hal_clr_intsts_mask(uart_no, 1u);
 }
 
-typedef struct {
-    uint32_t baud_rate;
-    uint32_t data_bits;
-    uint32_t exist_parity;
-    uint32_t parity;
-    uint32_t stop_bits;
-    uint32_t flow_ctrl;
-    uint8_t buff_uart_no;
-    uint8_t pad[3];
-    uint32_t rcv_buff_buf;
-    uint32_t rcv_buff_write;
-    uint32_t rcv_buff_read;
-    uint8_t rxfifo_full_thrhd;
-    uint8_t pad2[3];
-    uint32_t rcv_state;
-    uint32_t tx_wait;
-    uint32_t rcv_tmp;
-} uart_device_t;
 
 void uart_serial_config(uint32_t uart_no)
 {
-    uart_device_t *dev = (uart_device_t *)0x4084FEE4u;
+    uart_device_t *dev = &UartDev;
     uart_div_modify(uart_no, 512000000u / dev->baud_rate);
     uart_hal_set_parity(uart_no, dev->parity);
     uart_hal_set_stop_bits_num(uart_no, dev->stop_bits);
@@ -401,12 +351,12 @@ void uart_serial_param_attach(void *rx_fn, uint32_t buf_len)
 {
     (void)buf_len;
     uint32_t buf_addr = (uint32_t)(uintptr_t)rx_fn;
-    uart_device_t *dev = (uart_device_t *)0x4084FEE4u;
+    uart_device_t *dev = &UartDev;
     dev->baud_rate = 115200u;
     dev->data_bits = 3u;
-    dev->rcv_buff_buf = buf_addr;
-    dev->rcv_buff_write = buf_addr;
-    dev->rcv_buff_read = buf_addr;
+    dev->rcv_buff.buf = (uint8_t *)buf_addr;
+    dev->rcv_buff.write_pos = (uint8_t *)buf_addr;
+    dev->rcv_buff.read_pos = (uint8_t *)buf_addr;
     dev->flow_ctrl = 0u;
     dev->exist_parity = 0u;
     dev->parity = 0u;
@@ -418,29 +368,32 @@ void uart_serial_param_attach(void *rx_fn, uint32_t buf_len)
     dev->buff_uart_no = 0u;
     ets_isr_mask(32u);
     if (buf_addr != 0u) {
-        ets_isr_attach(5, uart_serial_rx_isr_handler, &dev->rcv_buff_buf);
+        ets_isr_attach(5, uart_serial_rx_isr_handler, &dev->rcv_buff);
     }
 }
 
 void send_packet(const uint8_t *p, int len)
 {
-    const uint8_t *end = p + len;
     uart_tx_one_char2(0xC0u);
+    const uint8_t *end = p + len;
     while (p != end) {
-        uint8_t c = *p;
-        if (c == 0xC0u) {
+        switch (*p) {
+        case 0xC0:
             uart_tx_one_char2(0xDBu);
             uart_tx_one_char2(0xDCu);
-        } else if (c == 0xDBu) {
+            break;
+        case 0xDB:
             uart_tx_one_char2(0xDBu);
             uart_tx_one_char2(0xDDu);
-        } else {
-            uart_tx_one_char2(c);
+            break;
+        default:
+            uart_tx_one_char2(*p);
+            break;
         }
         p++;
     }
     uart_tx_one_char2(0xC0u);
-    uart_tx_send_queued_data(*(const uint8_t *)0x4084FEFCu);
+    uart_tx_send_queued_data(UartDev.buff_uart_no);
 }
 
 void uart_serial_init(uint32_t uart_no)

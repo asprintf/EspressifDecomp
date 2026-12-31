@@ -49,13 +49,11 @@ uint32_t esp_rom_get_rtc_wake_addr(void)
     if (entry_addr == 0) {
         return 0;
     }
-    if ((length - 1u) >= 0x4000u || ((entry_addr | length) & 3u) != 0) {
-        return 0;
+    if ((length - 1u) < 0x4000u && ((entry_addr | length) & 3u) == 0
+            && crc32_le(0, (const uint8_t *)entry_addr, length) == crc) {
+        return entry_addr;
     }
-    if (crc32_le(0, (const uint8_t *)entry_addr, length) != crc) {
-        return 0;
-    }
-    return entry_addr;
+    return 0;
 }
 
 void rtc_unhold_all_pads(void)
@@ -83,9 +81,13 @@ void software_reset_cpu(void)
 
 bool analog_super_wdt_reset_happened(uint32_t cpu_no)
 {
-    if (cpu_no == 1u && (REG_READ(LP_WDT_SWD_CONFIG_REG) & 1u)) {
-        REG_SET_BIT(LP_WDT_SWD_CONFIG_REG, 1u << 19);
-        return true;
+    uint32_t happened = 0;
+
+    if (cpu_no == 1u) {
+        happened = REG_READ(LP_WDT_SWD_CONFIG_REG) & 1u;
+        if (happened) {
+            REG_SET_BIT(LP_WDT_SWD_CONFIG_REG, 1u << 19);
+        }
     }
-    return false;
+    return happened;
 }

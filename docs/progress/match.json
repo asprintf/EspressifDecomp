@@ -219,11 +219,11 @@
     },
     "0x4000204C": {
       "name": "hmac_write_block",
-      "obj_insns": 17,
+      "obj_insns": 15,
       "rom_insns": 15,
-      "score": 0.3125,
+      "score": 1.0,
       "src": "src/ets_hmac.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000207A": {
       "name": "hmac_start",
@@ -317,9 +317,9 @@
       "name": "intr_matrix_set",
       "obj_insns": 5,
       "rom_insns": 5,
-      "score": 0.6,
+      "score": 1.0,
       "src": "src/ets_intr.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x400022F2": {
       "name": "check_condCOUNTER.6031",
@@ -499,11 +499,11 @@
     },
     "0x400030B6": {
       "name": "analog_super_wdt_reset_happened",
-      "obj_insns": 15,
+      "obj_insns": 13,
       "rom_insns": 13,
-      "score": 0.6429,
+      "score": 1.0,
       "src": "src/rtc.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x400030DC": {
       "name": "rtc_get_reset_reason",
@@ -539,9 +539,9 @@
     },
     "0x40003144": {
       "name": "esp_rom_get_rtc_wake_addr",
-      "obj_insns": 19,
+      "obj_insns": 20,
       "rom_insns": 20,
-      "score": 0.6667,
+      "score": 0.85,
       "src": "src/rtc.c",
       "status": "diff"
     },
@@ -859,9 +859,9 @@
     },
     "0x4000423E": {
       "name": "ets_loader_map_range",
-      "obj_insns": 106,
+      "obj_insns": 105,
       "rom_insns": 108,
-      "score": 0.6262,
+      "score": 0.6854,
       "src": "src/ets_loader.c",
       "status": "diff"
     },
@@ -5490,7 +5490,7 @@
       "status": "match"
     }
   },
-  "matched": 571,
+  "matched": 574,
   "target": "esp32h2",
   "total": 687
 }

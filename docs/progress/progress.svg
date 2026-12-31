@@ -8,10 +8,10 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 571/752 functions byte-matched (75.9%), 49.6% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 574/752 functions byte-matched (76.3%), 49.7% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">684/752 reconstructed, 4 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">571</tspan></text>
-<rect class="f2" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">written, untested <tspan class="m">113</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">574</tspan></text>
+<rect class="f2" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">written, untested <tspan class="m">110</tspan></text>
 <rect class="f3" x="336" y="55" width="11" height="11" rx="2"/><text font-size="12" x="352" y="65">named <tspan class="m">68</tspan></text>
 <g><title>0x004000: 25 of 29 functions reconstructed</title>
 <rect class="f0 sep1" x="21.0" y="88.0" width="72.1" height="93.6"><title>40004C40 MD5Transform, 2312 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -163,12 +163,12 @@
 <rect class="f0 sep1" x="275.0" y="179.9" width="12.5" height="13.1"><title>40003258 check_condCOUNTER.3631, 56 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f2 sep1" x="275.0" y="192.9" width="12.5" height="12.6"><title>400032B4 check_condCOUNTER.3698, 54 bytes, written, untested</title></rect>
 <rect class="f2 sep1" x="275.0" y="205.5" width="12.5" height="12.1"><title>40002256 ets_hmac_invalidate_downstream, 52 bytes, written, untested</title></rect>
-<rect class="f2 sep1" x="275.0" y="217.7" width="12.5" height="10.7"><title>4000204C hmac_write_block, 46 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="275.0" y="217.7" width="12.5" height="10.7"><title>4000204C hmac_write_block, 46 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="275.0" y="228.4" width="12.5" height="10.7"><title>40003358 check_condCOUNTER.3727, 46 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="287.5" y="179.9" width="12.1" height="11.1"><title>40003CC8 ets_sha_init, 46 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="299.6" y="179.9" width="11.1" height="11.1"><title>400023FE check_condCOUNTER.6024, 42 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="310.7" y="179.9" width="10.6" height="11.1"><title>400032EA check_condCOUNTER.3703, 40 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="321.3" y="179.9" width="10.0" height="11.1"><title>400030B6 analog_super_wdt_reset_happened, 38 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="321.3" y="179.9" width="10.0" height="11.1"><title>400030B6 analog_super_wdt_reset_happened, 38 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="331.3" y="179.9" width="9.5" height="11.1"><title>40002900 ets_write_char, 36 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="287.5" y="190.9" width="10.7" height="9.9"><title>40003290 check_condCOUNTER.3652, 36 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="287.5" y="200.8" width="10.7" height="9.9"><title>40003334 check_condCOUNTER.3709, 36 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -201,7 +201,7 @@
 <rect class="f0 sep1" x="328.6" y="215.8" width="6.1" height="5.8"><title>400022C2 ets_isr_attach, 12 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="334.7" y="215.8" width="6.1" height="5.8"><title>400022CE ets_isr_mask, 12 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="321.5" y="221.6" width="6.0" height="5.9"><title>400022DA ets_isr_unmask, 12 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="321.5" y="227.4" width="6.0" height="5.9"><title>400022E6 intr_matrix_set, 12 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="321.5" y="227.4" width="6.0" height="5.9"><title>400022E6 intr_matrix_set, 12 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="321.5" y="233.3" width="6.0" height="5.9"><title>400030DC rtc_get_reset_reason, 12 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="327.5" y="221.6" width="4.4" height="6.6"><title>40002042 hmac_wait_idle, 10 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="331.9" y="221.6" width="4.4" height="6.6"><title>40002428 ets_set_user_start, 10 bytes, written, untested, byte-matched (GCC)</title></rect>

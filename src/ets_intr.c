@@ -50,5 +50,5 @@ void ets_isr_unmask(uint32_t mask)
 void intr_matrix_set(int cpu_no, uint32_t model_num, uint32_t intr_num)
 {
     (void)cpu_no;
-    REG_WRITE(INTERRUPT_CORE0_BASE + (model_num * 4u), intr_num);
+    REG_WRITE((model_num << 2) + INTERRUPT_CORE0_BASE, intr_num);
 }

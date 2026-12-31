@@ -37,7 +37,7 @@ const void *ets_loader_map_range(ets_loader_map_t *map, uint32_t offset, uint32_
     }
     if (offset < map->offset || map_offset + map_len < end) {
         map->offset = offset & -(0x10000 >> MMU_Get_Page_Mode());
-        map->len = (offset + len - 1u + (0x10000 >> MMU_Get_Page_Mode()) - map->offset)
+        map->len = (offset + len - 1u - map->offset + (0x10000 >> MMU_Get_Page_Mode()))
                    & -(0x10000 >> MMU_Get_Page_Mode());
         uint32_t autoload = Cache_Suspend_ICache();
         Cache_Invalidate_ICache_All();

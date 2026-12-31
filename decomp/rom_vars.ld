@@ -9,3 +9,5 @@ heap_tlsf_table_ptr = 0x4084FFD8;
 __itoa = 0x40018148;
 __utoa = 0x40019C04;
 __errno = 0x40019E8A;
+__sfputs_r = 0x40018560;
+__swsetup_r = 0x40019D7A;

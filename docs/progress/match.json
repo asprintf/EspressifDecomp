@@ -3701,9 +3701,9 @@
       "name": "spi_flash_mmap_dump",
       "obj_insns": 45,
       "rom_insns": 45,
-      "score": 0.9778,
+      "score": 1.0,
       "src": "src/spi_flash_mmap.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000FD40": {
       "name": "spi_flash_mmap_get_free_pages",
@@ -5153,12 +5153,36 @@
       "src": "src/newlib_memset.S",
       "status": "diff"
     },
+    "0x400185CA": {
+      "name": "_vfiprintf_r",
+      "obj_insns": 278,
+      "rom_insns": 278,
+      "score": 1.0,
+      "src": "src/newlib_vfprintf.c",
+      "status": "match"
+    },
     "0x400188C6": {
       "name": "vfiprintf",
       "obj_insns": 15,
       "rom_insns": 15,
       "score": 1.0,
-      "src": "src/newlib_printf.c",
+      "src": "src/newlib_vfprintf.c",
+      "status": "match"
+    },
+    "0x400188E6": {
+      "name": "_printf_common",
+      "obj_insns": 108,
+      "rom_insns": 108,
+      "score": 1.0,
+      "src": "src/newlib_vfprintf_i.c",
+      "status": "match"
+    },
+    "0x400189F2": {
+      "name": "_printf_i",
+      "obj_insns": 242,
+      "rom_insns": 242,
+      "score": 1.0,
+      "src": "src/newlib_vfprintf_i.c",
       "status": "match"
     },
     "0x40018C92": {
@@ -5562,7 +5586,7 @@
       "status": "match"
     }
   },
-  "matched": 611,
+  "matched": 616,
   "target": "esp32h2",
-  "total": 696
+  "total": 700
 }

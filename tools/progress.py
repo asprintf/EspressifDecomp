@@ -57,6 +57,7 @@ class GitRef:
         return sorted(l for l in r.stdout.splitlines() if l.endswith(suffix))
 
 DEF = re.compile(r"^[A-Za-z_][^;{}()\n:]*?\b(\w+)\s*\([^;{}/]*\)\s*\{", re.M)
+ATTRIBUTE = re.compile(r"__attribute__\(\([^\n;{}]*?\)\)\s*")
 ASM_LABEL = re.compile(r"^([A-Za-z_]\w*):", re.M)
 _DEFAULT_NAMES = None
 
@@ -77,6 +78,7 @@ def addrs(text, by_name=None):
     decomp/names.tsv, `was <name> (0x400xxxxx)` tags, or a `covered: 0x...` line."""
     if by_name is None:
         by_name = _load_default_names()
+    text = ATTRIBUTE.sub("", text)
     found = {int(m, 16) for m in re.findall(r"\bwas\s+\w+\s+\(0x([0-9A-Fa-f]{8})\)", text, re.I)}
     if by_name:
         found |= {by_name[m.group(1)] for m in DEF.finditer(text) if m.group(1) in by_name}
@@ -90,7 +92,7 @@ def measure(src):
     for l in src.text("decomp/funcs.txt").splitlines():
         p = l.split()
         if len(p) >= 2 and not p[0].startswith("#"):
-            funcs[int(p[0], 16)] = "Thumb" if p[1] == "1" else "ARM"
+            funcs[int(p[0], 16)] = "RV32"
             sizes[int(p[0], 16)] = int(p[2]) if len(p) > 2 else 0
     named = {}
     tsv = src.text("decomp/names.tsv")
@@ -266,8 +268,8 @@ def progress_svg(m):
     head = ['<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" role="img" aria-label="Reconstruction progress: %.1f%% of functions, %.1f%% of code bytes">'
             % (W, ty + 22 + 12 * 17, percent(c), byte_percent(c)), STYLE,
             '<rect class="bg" width="%d" height="%d" rx="8"/>' % (W, ty + 22 + 12 * 17),
-            '<text x="%d" y="26" font-size="15" font-weight="600">CX II BootROM: %d/%d functions byte-matched (%.1f%%), %.1f%% of code bytes</text>'
-            % (pad, c["matched"], c["total"], match_percent(c), match_byte_percent(c)),
+            '<text x="%d" y="26" font-size="15" font-weight="600">%s BootROM: %d/%d functions byte-matched (%.1f%%), %.1f%% of code bytes</text>'
+            % (pad, _CFG.get("name", ""), c["matched"], c["total"], match_percent(c), match_byte_percent(c)),
             '<text class="m" font-size="11" x="%d" y="46">%d/%d reconstructed, %d tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC.</text>'
             % (pad, c["tested"] + c["reconstructed"], c["total"], c["tested"])]
     lx = pad
@@ -287,7 +289,7 @@ def progress_svg(m):
     for a in rows:
         bw = 420.0 * sizes[a] / mx
         nm = named.get(a, ("sub_%08X" % a, ""))[0]
-        sc = "" if un else ", %.0f%%" % (100 * m.get("scores", {}).get(a, 0.0))
+        sc = "" if un else ", %.1f%%" % min(99.9, 100 * m.get("scores", {}).get(a, 0.0))
         body.append('<text class="m" font-size="11" x="%d" y="%d">%08X</text><text font-size="11" x="%d" y="%d">%s</text><rect class="%s" x="%d" y="%d" width="%.1f" height="9" rx="2"/><text font-size="11" x="%.1f" y="%d">%d%s</text>'
                     % (pad, y + 9, a, pad + 66, y + 9, esc(nm[:26]), cls, pad + 230, y, bw, pad + 236 + bw, y + 9, sizes[a], sc)); y += 17
     return "\n".join(head + body + ["</svg>"])
@@ -326,7 +328,7 @@ def checklist_md(m):
     out += ["## Unidentified (%d)" % len(un), ""]
     if un:
         out += ["<details><summary>show addresses</summary>", "",
-                ", ".join("%08X%s" % (a, "t" if funcs[a] == "Thumb" else "a") for a in un), "", "</details>", ""]
+                ", ".join("%08X" % a for a in un), "", "</details>", ""]
     if m.get("omitted"):
         om = m["omitted"]
         out += ["## Omitted (%d)" % len(om), "",

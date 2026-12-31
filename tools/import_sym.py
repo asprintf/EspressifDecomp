@@ -58,12 +58,13 @@ def sanitize_c_name(name: str) -> str:
     return name.strip()
 
 
-def is_data_sym(name: str, addr: int, size: int, rom_base: int, rom_end: int) -> bool:
+def is_data_sym(name: str, addr: int, size: int, rom_base: int, rom_end: int, text_end: int) -> bool:
     if not (rom_base <= addr < rom_end):
         return True
     if size == 0:
         return False
-    if DATA_NAME_HINTS.search(name):
+    # Everything past the end of the code is .rodata
+    if addr >= text_end or DATA_NAME_HINTS.search(name):
         return True
     return False
 
@@ -77,6 +78,7 @@ def main(argv=None) -> int:
     rom_base = int(cfg["rom_base"], 16)
     rom_size = int(cfg["rom_size"], 16)
     rom_end = rom_base + rom_size
+    text_end = int(cfg.get("text_end", hex(rom_end)), 16)
     sym_path = ROOT / cfg["sym_path"]
     ld_dir = ROOT / cfg["ld_dir"]
 
@@ -92,7 +94,7 @@ def main(argv=None) -> int:
         if not name:
             continue
         if rom_base <= addr < rom_end:
-            if is_data_sym(name, addr, size, rom_base, rom_end):
+            if is_data_sym(name, addr, size, rom_base, rom_end, text_end):
                 data_syms.setdefault(addr, (name, "wokwisym"))
                 continue
             if size == 0:
@@ -139,9 +141,18 @@ def main(argv=None) -> int:
         for addr, size, _name, _ev in funcs:
             f.write(f"0x{addr:08X}\t0\t{size}\n")
 
-    with (decomp / "names.tsv").open("w") as f:
+    # Names added by hand (evidence other than the two imported sources) are kept
+    names_path = decomp / "names.tsv"
+    rows = {addr: (name, ev) for addr, _size, name, ev in funcs}
+    if names_path.is_file():
+        for line in names_path.read_text().splitlines()[1:]:
+            addr, name, ev = line.split("\t")
+            if "wokwisym" not in ev and "esp-idf-ld" not in ev:
+                rows[int(addr, 16)] = (name, ev)
+    with names_path.open("w") as f:
         f.write("addr\tname\tevidence\n")
-        for addr, _size, name, ev in funcs:
+        for addr in sorted(rows):
+            name, ev = rows[addr]
             f.write(f"0x{addr:08X}\t{name}\t{ev}\n")
 
     with (decomp / "data_syms.tsv").open("w") as f:

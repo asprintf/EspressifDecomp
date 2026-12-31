@@ -8,32 +8,12 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
+#include "ets_intr.h"
 #include "rom_ext.h"
 #include "rom_regs.h"
 #include "rom_data.h"
 #include "uart_dev.h"
-
-typedef struct {
-    uint16_t cmd;
-    uint16_t size;
-    uint32_t value;
-    uint32_t p0;
-    uint32_t p1;
-    uint32_t p2;
-    uint32_t p3;
-    uint32_t p4;
-    uint32_t p5;
-} uart_dwnld_pkt_t;
-
-typedef struct {
-    uint32_t remain_size;
-    uint32_t total_size;
-    uint32_t block_size;
-    uint32_t written_size;
-    uint32_t start_addr;
-    uint32_t entry_addr;
-    uint32_t state;
-} uart_dwnld_ctx_t;
+#include "uart_dwnld.h"
 
 int MemDwnLdStopReqMsgProc(const uart_dwnld_pkt_t *pkt, uint32_t *err, uart_dwnld_ctx_t *ctx, uint32_t *entry)
 {
@@ -113,15 +93,6 @@ int FlashDwnLdStopReqMsgProc(const uart_dwnld_pkt_t *pkt, uint32_t *err, uart_dw
     return 0;
 }
 
-/* Reply to the "get security info" command. */
-typedef struct {
-    uint32_t flags;
-    uint8_t flash_crypt_cnt;
-    uint8_t key_purposes[7];
-    uint32_t chip_id;
-    uint32_t eco_version;
-} uart_security_info_t;
-
 int GetSecurityInfoProc(const void *pkt, uint32_t *err, void *out_buf)
 {
     (void)pkt;
@@ -166,31 +137,11 @@ int GetSecurityInfoProc(const void *pkt, uint32_t *err, void *out_buf)
     return 0;
 }
 
-/* The start of miniz's inflator state: tinfl_init() only has to clear m_state. */
-typedef struct {
-    uint32_t m_state;
-} tinfl_decompressor;
-
 #define TINFL_FLAG_PARSE_ZLIB_HEADER    1u
 #define TINFL_FLAG_HAS_MORE_INPUT       2u
 
 int tinfl_decompress(tinfl_decompressor *r, const uint8_t *in_next, size_t *in_size, uint8_t *out_start,
                      uint8_t *out_next, size_t *out_size, uint32_t flags);
-
-typedef struct {
-    uint32_t remain_size;
-    uint32_t total_size;
-    uint32_t block_size;
-    uint32_t written_size;
-    uint32_t start_addr;
-    uint32_t entry_addr;
-    uint32_t state;
-    uint8_t encrypted;
-    uint8_t pad[3];
-    uint8_t *buf_ptr;
-    uint8_t buf[32768];
-    tinfl_decompressor inflator;
-} flash_dwnld_ctx_t;
 
 int FlashDwnLdStartMsgProc(const uart_dwnld_pkt_t *pkt, uint32_t *err, flash_dwnld_ctx_t *ctx)
 {
@@ -489,11 +440,13 @@ int UartGetCmdLn(uint8_t *buf)
     return 0;
 }
 
+__attribute__((noinline))
 int RcvMsg(uint8_t *p, int len, int is_sync)
 {
     return recv_packet(p, len, is_sync) == 0;
 }
 
+__attribute__((noinline))
 void *GetUartDevice(void)
 {
     return &UartDev;
@@ -568,5 +521,383 @@ int UartSetBaudProc(const uart_cmd_info_t *dev, uint32_t *out_zero, uint32_t *ou
         *out_baud = 512000000u / baud;
     }
     *out_zero = 0u;
+    return 0;
+}
+
+int recv_packet(uint8_t *p, int len, int is_sync)
+{
+    uint8_t ch = 0;
+    uint8_t saved;
+    int count;
+
+    if (!is_sync) {
+        do {
+            while (uart_rx_readbuff(&UartDev.rcv_buff, &ch) == 1) {
+            }
+        } while (ch != SLIP_END);
+        count = 0;
+    } else {
+        /* The download mode's baud rate state and byte count survive between calls */
+        count = UartDev.rcv_tmp;
+        if (UartDev.tx_wait == 2) {
+            for (;;) {
+                if (uart_rx_readbuff(&UartDev.rcv_buff, &ch) != 0) {
+                    if (ch != SLIP_END) {
+                        return 0;
+                    }
+                    break;
+                }
+                if (ch == SLIP_END) {
+                    UartDev.tx_wait = 3;
+                    break;
+                }
+            }
+        }
+    }
+
+    saved = 0;
+    for (;;) {
+        if (uart_rx_readbuff(&UartDev.rcv_buff, &ch) != 0) {
+            if (is_sync) {
+                return count;
+            }
+            continue;
+        }
+        if (is_sync && UartDev.tx_wait == 4) {
+            saved = ch;
+            ch = SLIP_ESC;
+        }
+        if (ch == SLIP_END) {
+            if (count == 0) {
+                continue;
+            }
+            if (is_sync) {
+                UartDev.rcv_tmp = 0;
+                UartDev.tx_wait = 2;
+            }
+            return count;
+        }
+        if (ch == SLIP_ESC) {
+            if (!is_sync) {
+                while (uart_rx_readbuff(&UartDev.rcv_buff, &ch) == 1) {
+                }
+            } else if (UartDev.tx_wait == 3) {
+                UartDev.tx_wait = 4;
+                if (uart_rx_readbuff(&UartDev.rcv_buff, &ch) == 1) {
+                    return count;
+                }
+            } else {
+                ch = saved;
+            }
+            if (ch == SLIP_ESC_END) {
+                ch = SLIP_END;
+            } else if (ch == SLIP_ESC_ESC) {
+                ch = SLIP_ESC;
+            }
+            if (is_sync) {
+                UartDev.tx_wait = 3;
+            }
+        }
+        if (count < len) {
+            p[count++] = ch;
+            UartDev.rcv_tmp++;
+        }
+    }
+}
+
+/* Each SLIP_END the host sees ends a frame; two flush anything half sent. */
+__attribute__((always_inline))
+static inline void uart_send_frame_end(void)
+{
+    uart_tx_one_char2(SLIP_END);
+    uart_tx_one_char2(SLIP_END);
+}
+
+__attribute__((always_inline))
+static inline void download_disabled_check(const char *file, int line)
+{
+    if (ets_efuse_download_modes_disabled()) {
+        ets_printf("%s %u \n", file, line);
+        for (;;) {
+        }
+    }
+}
+
+__attribute__((always_inline))
+static inline void check_cond_uart_dwnld_repeated(void)
+{
+    check_cond_uart_dwnld();
+    check_cond_uart_dwnld();
+    check_cond_uart_dwnld();
+    check_cond_uart_dwnld();
+    check_cond_uart_dwnld();
+    check_cond_uart_dwnld();
+    check_cond_uart_dwnld();
+}
+
+/* The commands allowed when secure download mode is on. */
+int UartSecureDwnLdProc(void *buf, uint32_t len)
+{
+    uart_dwnld_pkt_t *pkt = (uart_dwnld_pkt_t *)buf;
+    uart_dwnld_secure_resp_t resp;
+    uart_dwnld_ctx_t ctx;
+    uint32_t err;
+    uint32_t baud;
+    int restart = 0;
+
+    memset(&resp, 0, sizeof(resp));
+    err = 0;
+    baud = 0;
+    download_disabled_check("msg_proc_secure_boot.c", 42);
+    resp.direction = 1;
+    resp.size = 4;
+    ctx.state = 0;
+    ets_isr_unmask(1u << 5);
+    while (ctx.state != 2) {
+        download_disabled_check("msg_proc_secure_boot.c", 54);
+        if (RcvMsg(buf, (uint16_t)len, 0) == 1) {
+            ets_isr_mask(1u << 5);
+            return 1;
+        }
+
+        int extra = 0;
+        int status;
+        switch (pkt->cmd & 0xFF ? 0 : pkt->cmd >> 8) {
+        case 2:
+            status = FlashDwnLdStartMsgProc(pkt, &err, (flash_dwnld_ctx_t *)&ctx);
+            resp.command = 2;
+            break;
+        case 3:
+            status = FilePacketSendReqMsgProc(pkt, &err, (flash_dwnld_ctx_t *)&ctx);
+            resp.command = 3;
+            break;
+        case 4:
+            status = FlashDwnLdStopReqMsgProc(pkt, &err, &ctx);
+            resp.command = 4;
+            break;
+        case 8:
+            status = UartConnectProc((const uart_dev_info_t *)pkt, &err, &resp.value);
+            resp.command = 8;
+            break;
+        case 11:
+            status = FlashDwnLdParamCfgMsgProc(pkt, &err);
+            resp.command = 11;
+            break;
+        case 13:
+            status = UartSpiAttachProc((const uart_cmd_info_t *)pkt, &err);
+            resp.command = 13;
+            break;
+        case 15:
+            status = UartSetBaudProc((const uart_cmd_info_t *)pkt, &err, &baud);
+            resp.command = 15;
+            break;
+        case 20:
+            status = GetSecurityInfoProc(pkt, &err, resp.data);
+            resp.command = 20;
+            extra = sizeof(uart_security_info_t);
+            break;
+        default:
+            err = 5;
+            status = 1;
+            break;
+        }
+
+        if (err == 0xC7) {
+            err = 0;
+            restart = 1;
+        }
+        resp.data[extra] = status != 0;
+        resp.data[extra + 1] = err;
+        resp.size = extra + 4;
+        int tries = resp.command == 8 ? 8 : 1;
+        do {
+            download_disabled_check("msg_proc_secure_boot.c", 172);
+            if (SendMsg((const uint8_t *)&resp, (uint16_t)extra + 12) == 1) {
+                ets_isr_mask(1u << 5);
+                return 1;
+            }
+        } while (--tries != 0);
+
+        if (restart) {
+            uart_device_t *dev = (uart_device_t *)GetUartDevice();
+            uart_send_frame_end();
+            uart_tx_wait_idle(dev->buff_uart_no);
+            software_reset();
+        }
+        if (baud != 0) {
+            uart_device_t *dev = (uart_device_t *)GetUartDevice();
+            uart_send_frame_end();
+            uart_tx_wait_idle(dev->buff_uart_no);
+            uart_div_modify(dev->buff_uart_no, baud);
+            baud = 0;
+        }
+    }
+
+    ets_isr_mask(1u << 5);
+    uart_tx_wait_idle(((uart_device_t *)GetUartDevice())->buff_uart_no);
+    software_reset();
+    for (;;) {
+    }
+}
+
+int UartDwnLdProc(void *buf, uint32_t len, uint32_t *entry)
+{
+    uart_dwnld_pkt_t *pkt = (uart_dwnld_pkt_t *)buf;
+    flash_dwnld_ctx_t *flash_ctx = (flash_dwnld_ctx_t *)G_UART_FLASH_CTX_ADDR;
+    uart_dwnld_resp_t resp;
+    uart_dwnld_ctx_t ctx;
+    uint32_t err;
+    uint32_t baud;
+    int restart = 0;
+
+    memset(&resp, 0, sizeof(resp));
+    err = 0;
+    baud = 0;
+    if (ets_efuse_download_modes_disabled() || ets_efuse_security_download_modes_enabled()) {
+        ets_printf("%s %u \n", "msg_proc.c", 122);
+        for (;;) {
+        }
+    }
+    resp.direction = 1;
+    resp.size = 4;
+    /* The ROM clears the word byte by byte */
+    uint8_t *flash_state = (uint8_t *)&flash_ctx->state;
+    flash_state[0] = 0;
+    flash_state[1] = 0;
+    flash_state[2] = 0;
+    flash_state[3] = 0;
+    ctx.state = 0;
+    ets_isr_unmask(1u << 5);
+    while (ctx.state != 2) {
+        check_cond_uart_dwnld_repeated();
+        if (RcvMsg(buf, (uint16_t)len, 0) == 1) {
+            ets_isr_mask(1u << 5);
+            return 1;
+        }
+
+        int extra = 0;
+        int status;
+        uint8_t command = ((uint8_t *)pkt)[1];
+        if (((uint8_t *)pkt)[0] != 0) {
+            command = 0;
+        }
+        switch (command) {
+        case 2:
+            status = FlashDwnLdStartMsgProc(pkt, &err, (flash_dwnld_ctx_t *)&ctx);
+            resp.command = 2;
+            break;
+        case 3:
+            status = FilePacketSendReqMsgProc(pkt, &err, (flash_dwnld_ctx_t *)&ctx);
+            resp.command = 3;
+            break;
+        case 4:
+            status = FlashDwnLdStopReqMsgProc(pkt, &err, &ctx);
+            resp.command = 4;
+            *entry = 0;
+            break;
+        case 5:
+            status = MemDwnLdStartMsgProc(pkt, &err, &ctx);
+            resp.command = 5;
+            break;
+        case 6:
+            status = MemDwnLdStopReqMsgProc(pkt, &err, &ctx, entry);
+            resp.command = 6;
+            break;
+        case 7:
+            status = MemPacketSendReqMsgProc(pkt, &err, &ctx);
+            resp.command = 7;
+            break;
+        case 8:
+            err = 0;
+            status = 0;
+            resp.value = pkt->p0;
+            resp.command = 8;
+            break;
+        case 9:
+            status = UartRegWriteProc(pkt, &err);
+            resp.command = 9;
+            break;
+        case 10:
+            status = UartRegReadProc(pkt, &err, &resp.value);
+            resp.command = 10;
+            break;
+        case 11:
+            status = FlashDwnLdParamCfgMsgProc(pkt, &err);
+            resp.command = 11;
+            break;
+        case 13:
+            status = UartSpiAttachProc((const uart_cmd_info_t *)pkt, &err);
+            resp.command = 13;
+            break;
+        case 14:
+            status = UartSpiReadProc(pkt, &err, resp.data);
+            resp.command = 14;
+            extra = 64;
+            break;
+        case 15:
+            status = UartSetBaudProc((const uart_cmd_info_t *)pkt, &err, &baud);
+            resp.command = 15;
+            break;
+        case 16:
+            status = FlashDwnLdDeflatedStartMsgProc(pkt, &err, flash_ctx);
+            resp.command = 16;
+            break;
+        case 17:
+            status = FilePacketSendDeflatedReqMsgProc(pkt, &err, flash_ctx);
+            resp.command = 17;
+            break;
+        case 18:
+            status = FlashDwnLdStopDeflatedReqMsgProc(pkt, &err, (uart_dwnld_ctx_t *)flash_ctx);
+            resp.command = 18;
+            *entry = 0;
+            break;
+        case 19:
+            status = VerifyFlashMd5Proc(pkt, &err, resp.data);
+            resp.command = 19;
+            extra = 32;
+            break;
+        case 20:
+            status = GetSecurityInfoProc(pkt, &err, resp.data);
+            resp.command = 20;
+            extra = sizeof(uart_security_info_t);
+            break;
+        default:
+            err = 5;
+            status = 1;
+            break;
+        }
+
+        if (err == 0xC7) {
+            err = 0;
+            restart = 1;
+        }
+        resp.data[extra] = status != 0;
+        resp.data[extra + 1] = err;
+        resp.size = extra + 4;
+        int tries = resp.command == 8 ? 8 : 1;
+        do {
+            check_cond_uart_dwnld_repeated();
+            if (SendMsg((const uint8_t *)&resp, (uint16_t)extra + 12) == 1) {
+                ets_isr_mask(1u << 5);
+                return 1;
+            }
+        } while (--tries != 0);
+
+        if (restart) {
+            uart_device_t *dev = (uart_device_t *)GetUartDevice();
+            uart_send_frame_end();
+            uart_tx_wait_idle(dev->buff_uart_no);
+            software_reset();
+        }
+        if (baud != 0) {
+            uart_device_t *dev = (uart_device_t *)GetUartDevice();
+            uart_send_frame_end();
+            uart_tx_wait_idle(dev->buff_uart_no);
+            uart_div_modify(dev->buff_uart_no, baud);
+            baud = 0;
+        }
+    }
+
+    ets_isr_mask(1u << 5);
     return 0;
 }

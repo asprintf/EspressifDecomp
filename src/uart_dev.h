@@ -56,6 +56,16 @@ typedef struct {
  */
 void check_cond_uart_dwnld(void) __asm__("check_condCOUNTER.5223");
 
+/* SLIP framing of the download protocol */
+#define SLIP_END        0xC0
+#define SLIP_ESC        0xDB
+#define SLIP_ESC_END    0xDC
+#define SLIP_ESC_ESC    0xDD
+
+int uart_tx_one_char2(uint8_t ch);
+int recv_packet(uint8_t *p, int len, int is_sync);
+int RcvMsg(uint8_t *p, int len, int is_sync);
+void *GetUartDevice(void);
 int uart_rx_readbuff(uart_rcv_msg_buff_t *p_rcv_buff, uint8_t *p_data);
 void uart_buff_switch(uint32_t uart_no);
 int SendMsg(const uint8_t *p, int len);

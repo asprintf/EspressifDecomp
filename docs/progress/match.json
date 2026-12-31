@@ -99,9 +99,9 @@
     },
     "0x40000ECE": {
       "name": "ets_bigint_multiply",
-      "obj_insns": 39,
+      "obj_insns": 38,
       "rom_insns": 39,
-      "score": 0.4615,
+      "score": 0.4935,
       "src": "src/ets_bigint.c",
       "status": "diff"
     },
@@ -2521,6 +2521,14 @@
       "src": "src/uart_dwnld.c",
       "status": "match"
     },
+    "0x4000BA6C": {
+      "name": "recv_packet",
+      "obj_insns": 110,
+      "rom_insns": 113,
+      "score": 0.3767,
+      "src": "src/uart_dwnld.c",
+      "status": "diff"
+    },
     "0x4000BBDC": {
       "name": "RcvMsg",
       "obj_insns": 4,
@@ -2544,6 +2552,14 @@
       "score": 1.0,
       "src": "src/uart_dwnld.c",
       "status": "match"
+    },
+    "0x4000BC44": {
+      "name": "UartSecureDwnLdProc",
+      "obj_insns": 188,
+      "rom_insns": 188,
+      "score": 0.8085,
+      "src": "src/uart_dwnld.c",
+      "status": "diff"
     },
     "0x4000BE62": {
       "name": "check_condCOUNTER.5223",
@@ -2573,7 +2589,7 @@
       "name": "FilePacketSendReqMsgProc",
       "obj_insns": 77,
       "rom_insns": 73,
-      "score": 0.5867,
+      "score": 0.6,
       "src": "src/uart_dwnld.c",
       "status": "diff"
     },
@@ -2605,7 +2621,7 @@
       "name": "MemPacketSendReqMsgProc",
       "obj_insns": 48,
       "rom_insns": 48,
-      "score": 0.9583,
+      "score": 0.9792,
       "src": "src/uart_dwnld.c",
       "status": "diff"
     },
@@ -2702,6 +2718,14 @@
       "obj_insns": 94,
       "rom_insns": 93,
       "score": 0.4813,
+      "src": "src/uart_dwnld.c",
+      "status": "diff"
+    },
+    "0x4000C660": {
+      "name": "UartDwnLdProc",
+      "obj_insns": 256,
+      "rom_insns": 257,
+      "score": 0.6433,
       "src": "src/uart_dwnld.c",
       "status": "diff"
     },
@@ -4321,6 +4345,14 @@
       "src": "src/gpio.c",
       "status": "match"
     },
+    "0x40010B3A": {
+      "name": "spi_slave_rom_isr_handler",
+      "obj_insns": 58,
+      "rom_insns": 59,
+      "score": 0.735,
+      "src": "src/spi_slave_rom.c",
+      "status": "diff"
+    },
     "0x40010BF0": {
       "name": "spi_slave_rom_check_conn",
       "obj_insns": 5,
@@ -4328,6 +4360,22 @@
       "score": 1.0,
       "src": "src/spi_slave_rom.c",
       "status": "match"
+    },
+    "0x40010C02": {
+      "name": "spi_slave_rom_init",
+      "obj_insns": 207,
+      "rom_insns": 208,
+      "score": 0.988,
+      "src": "src/spi_slave_rom.c",
+      "status": "diff"
+    },
+    "0x40010E92": {
+      "name": "spi_slave_download",
+      "obj_insns": 162,
+      "rom_insns": 161,
+      "score": 0.6006,
+      "src": "src/spi_slave_rom.c",
+      "status": "diff"
     },
     "0x40011084": {
       "name": "_isatty_r",
@@ -4664,6 +4712,14 @@
       "score": 1.0,
       "src": "src/ets_misc.c",
       "status": "match"
+    },
+    "0x40011544": {
+      "name": "ets_fatal_exception_handler",
+      "obj_insns": 101,
+      "rom_insns": 102,
+      "score": 0.5419,
+      "src": "src/ets_misc.c",
+      "status": "diff"
     },
     "0x40011692": {
       "name": "lldesc_setup",
@@ -5684,5 +5740,5 @@
   },
   "matched": 650,
   "target": "esp32h2",
-  "total": 712
+  "total": 719
 }

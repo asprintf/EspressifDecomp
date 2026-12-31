@@ -7,8 +7,13 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+#include <string.h>
+#include "gpio.h"
+#include "ets_intr.h"
 #include "rom_ext.h"
 #include "rom_regs.h"
+#include "rom_data.h"
+#include "uart_dwnld.h"
 
 typedef struct lldesc_s {
     volatile uint32_t size : 12;
@@ -147,4 +152,205 @@ void lldesc_setup(void *desc_ptr, uint32_t len, void *buf_ptr, int is_rx)
     }
     dmadesc[i - 1].empty = 0;
     dmadesc[i - 1].eof = 1;
+}
+
+void spi_slave_rom_isr_handler(void *arg)
+{
+    spi_slave_state_t *state = (spi_slave_state_t *)arg;
+
+    if ((REG_READ(SPI2_DMA_INT_RAW_REG) >> 9) & 1) {
+        while (!((REG_READ(GDMA_IN_INT_RAW_CH0_REG) >> 1) & 1)) {
+        }
+        REG_SET_BIT(GDMA_IN_INT_CLR_CH0_REG, GDMA_IN_SUC_EOF_INT);
+        REG_SET_BIT(SPI2_DMA_INT_CLR_REG, SPI2_CMD7_INT);
+        REG_WRITE(SPI2_W1_REG, state->rx_state);
+    }
+    if ((REG_READ(SPI2_DMA_INT_RAW_REG) >> 8) & 1) {
+        while (!(REG_READ(GDMA_OUT_INT_RAW_CH0_REG) & GDMA_OUT_DONE_INT)) {
+        }
+        REG_SET_BIT(GDMA_OUT_INT_CLR_CH0_REG, GDMA_OUT_DONE_INT);
+        REG_SET_BIT(SPI2_DMA_INT_CLR_REG, SPI2_CMD8_INT);
+        REG_WRITE(SPI2_W2_REG, state->tx_state);
+        state->tx_busy = 0;
+    }
+    if (REG_READ(SPI2_DMA_INT_RAW_REG) & SPI2_CMDA_INT) {
+        REG_SET_BIT(SPI2_DMA_INT_CLR_REG, SPI2_CMDA_INT);
+        (void)REG_READ(SPI2_SLAVE1_REG);
+        uint32_t cmd = REG_READ(SPI2_W3_REG);
+        if (cmd == 0xA5) {
+            REG_WRITE(SPI2_W3_REG, cmd);
+        } else if (cmd == 0xFE) {
+            software_reset();
+        }
+    }
+}
+
+#define SPI_SLAVE_PIN_INPUT(pin)                                                           \
+    do {                                                                                   \
+        gpio_pad_input_enable(pin);                                                        \
+        gpio_pad_pullup(pin);                                                              \
+        REG_WRITE(IO_MUX_PIN_REG(pin),                                                     \
+                  (REG_READ(IO_MUX_PIN_REG(pin)) & ~IO_MUX_MCU_SEL_M) | IO_MUX_MCU_SEL_FSPI); \
+    } while (0)
+
+void spi_slave_rom_init(void)
+{
+    static bool init_flg;
+    static const spi_slave_state_t initial_state = { .rx_state = 3, .tx_state = 3 };
+
+    if (init_flg) {
+        return;
+    }
+    REG_SET_BIT(PCR_SPI2_CONF_REG, PCR_RST_EN);
+    REG_SET_BIT(PCR_SPI2_CONF_REG, PCR_RST_EN);
+    REG_CLR_BIT(PCR_SPI2_CONF_REG, PCR_RST_EN);
+    while (!(REG_READ(PCR_SPI2_CONF_REG) & PCR_READY)) {
+    }
+    spi_slave_rom_init_hw((volatile uint32_t *)DR_REG_SPI2_BASE);
+    SPI_SLAVE_PIN_INPUT(1);
+    SPI_SLAVE_PIN_INPUT(4);
+    SPI_SLAVE_PIN_INPUT(5);
+    gpio_output_enable(5);
+    SPI_SLAVE_PIN_INPUT(0);
+    gpio_output_enable(0);
+    SPI_SLAVE_PIN_INPUT(3);
+    gpio_output_enable(3);
+    SPI_SLAVE_PIN_INPUT(2);
+    gpio_output_enable(2);
+    memcpy(&_data_start_spi_slave, &initial_state, sizeof(initial_state));
+    REG_WRITE(SPI2_W3_REG, 0xFE);
+    REG_CLR_BIT(SPI2_DMA_CONF_REG, SPI2_DMA_AFIFO_RST_BITS_28);
+    REG_SET_BIT(GDMA_OUT_LINK_CH0_REG, 1u << 20);
+    REG_CLR_BIT(SPI2_DMA_CONF_REG, SPI2_DMA_AFIFO_RST_BITS_27);
+    REG_SET_BIT(GDMA_IN_LINK_CH0_REG, 1u << 21);
+    REG_WRITE(SPI2_W0_REG, 0x20200618);
+    REG_WRITE(SPI2_W1_REG, 3);
+    REG_WRITE(SPI2_W2_REG, 3);
+    REG_WRITE(SPI2_W3_REG, 0xAA);
+    REG_SET_BIT(PCR_GDMA_CONF_REG, PCR_CLK_EN);
+    REG_SET_BIT(PCR_GDMA_CONF_REG, PCR_RST_EN);
+    REG_CLR_BIT(PCR_GDMA_CONF_REG, PCR_RST_EN);
+    REG_SET_BIT(GDMA_IN_CONF0_CH0_REG, 1u << 0);
+    REG_CLR_BIT(GDMA_IN_CONF0_CH0_REG, 1u << 0);
+    REG_SET_BIT(GDMA_OUT_CONF0_CH0_REG, 1u << 0);
+    REG_CLR_BIT(GDMA_OUT_CONF0_CH0_REG, 1u << 0);
+    REG_CLR_BIT(GDMA_IN_CONF0_CH0_REG, 1u << 2);
+    REG_CLR_BIT(GDMA_OUT_CONF0_CH0_REG, 1u << 5);
+    REG_CLR_BIT(GDMA_IN_CONF0_CH0_REG, 1u << 3);
+    REG_WRITE(GDMA_OUT_CONF1_CH0_REG, 0);
+    REG_WRITE(GDMA_IN_CONF1_CH0_REG, 0);
+    REG_CLR_BIT(GDMA_IN_CONF1_CH0_REG, 1u << 12);
+    REG_CLR_BIT(GDMA_OUT_CONF1_CH0_REG, 1u << 12);
+    REG_CLR_BIT(GDMA_OUT_PERI_SEL_CH0_REG, 0x3F);
+    REG_CLR_BIT(GDMA_IN_PERI_SEL_CH0_REG, 0x3F);
+    _data_start_spi_slave.rx_state = 0;
+    spi_slave_rom_rxdma_load((volatile uint32_t *)DR_REG_SPI2_BASE,
+                             (void *)G_SPI_SLAVE_DWNLD_BUF_ADDR, 0x2000);
+    REG_WRITE(SPI2_W1_REG, 0x8002);
+    init_flg = true;
+    REG_WRITE(INTMTX_CORE0_SPI_INTR_2_MAP_REG, 1);
+    ets_isr_mask(1u << 1);
+    ets_isr_attach(1, spi_slave_rom_isr_handler, &_data_start_spi_slave);
+    ets_isr_unmask(1u << 1);
+    esprv_intc_int_set_type(1, 0);
+    esprv_intc_int_set_priority(1, 1);
+    REG_SET_BIT(SPI2_DMA_INT_CLR_REG, SPI2_CMD7_INT);
+    REG_SET_BIT(SPI2_DMA_INT_CLR_REG, SPI2_CMD8_INT);
+    REG_SET_BIT(SPI2_DMA_INT_CLR_REG, SPI2_CMDA_INT);
+    REG_WRITE(SPI2_W3_REG, 0xAA);
+    spi_slave_rom_intr_enable((volatile uint32_t *)DR_REG_SPI2_BASE);
+}
+
+#define SPI_SLAVE_BUSY_LEN(reg) ((REG_READ(reg) >> 2) & 0xFFFFFF)
+
+/* The download protocol of the UART, carried over the SPI slave port. */
+void spi_slave_download(uint32_t *entry)
+{
+    volatile uint32_t *spi = (volatile uint32_t *)DR_REG_SPI2_BASE;
+    uint8_t *buf = (uint8_t *)G_SPI_SLAVE_DWNLD_BUF_ADDR;
+    uart_dwnld_pkt_t *pkt = (uart_dwnld_pkt_t *)buf;
+    uart_dwnld_resp_t resp;
+    uart_dwnld_ctx_t ctx;
+    uint32_t err;
+
+    tee_hal_config_master_mode(16, 0);
+    spi_slave_rom_init();
+    if (REG_READ(SPI2_W3_REG) == 0x55) {
+        return;
+    }
+    memset(&resp, 0, sizeof(resp));
+    err = 0;
+    if (ets_efuse_download_modes_disabled()) {
+        ets_printf("%s %u \n", "esp32h2/spi_slave_download.c", 325);
+        for (;;) {
+        }
+    }
+    ctx.state = 0;
+    while (ctx.state != 2) {
+        if (ets_efuse_download_modes_disabled()) {
+            ets_printf("%s %u \n", "esp32h2/spi_slave_download.c", 329);
+            for (;;) {
+            }
+        }
+        memset(&resp, 0, sizeof(resp));
+        resp.direction = 1;
+        resp.size = 4;
+        memset(buf, 0, 0x2000);
+        spi_slave_rom_intr_enable(spi);
+
+        uint32_t rx = _data_start_spi_slave.rx_state ^ 1;
+        _data_start_spi_slave.rx_state = rx & ~2u;
+        spi_slave_rom_rxdma_load(spi, buf, 0x2000);
+        REG_WRITE(SPI2_W1_REG, rx | 0x8000);
+        while (SPI_SLAVE_BUSY_LEN(SPI2_W1_REG) != 0) {
+        }
+        (void)REG_READ(SPI2_SLAVE1_REG);
+
+        int status;
+        if (buf[0] != 0) {
+            goto bad_command;
+        }
+        switch (buf[1]) {
+        case 5:
+            status = MemDwnLdStartMsgProc(pkt, &err, &ctx);
+            resp.command = 5;
+            break;
+        case 6:
+            status = MemDwnLdStopReqMsgProc(pkt, &err, &ctx, entry);
+            resp.command = 6;
+            break;
+        case 7:
+            status = MemPacketSendReqMsgProc(pkt, &err, &ctx);
+            resp.command = 7;
+            break;
+        case 9:
+            status = UartRegWriteProc(pkt, &err);
+            resp.command = 9;
+            break;
+        case 10:
+            status = UartRegReadProc(pkt, &err, &resp.value);
+            resp.command = 10;
+            break;
+        default:
+        bad_command:
+            err = 5;
+            status = 1;
+            break;
+        }
+        resp.data[0] = status != 0;
+        resp.data[1] = err;
+        resp.size = 4;
+
+        spi_slave_rom_intr_enable(spi);
+        if (!_data_start_spi_slave.tx_busy) {
+            _data_start_spi_slave.tx_busy = 1;
+            uint32_t tx = _data_start_spi_slave.tx_state ^ 1;
+            _data_start_spi_slave.tx_state = tx & ~2u;
+            spi_slave_rom_txdma_load(spi, &resp, 12);
+            REG_WRITE(SPI2_W2_REG, tx | 0x30);
+            while (SPI_SLAVE_BUSY_LEN(SPI2_W2_REG) != 0) {
+            }
+        }
+    }
+    REG_WRITE(SPI2_W3_REG, 0x55);
 }

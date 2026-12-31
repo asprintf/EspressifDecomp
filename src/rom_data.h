@@ -41,6 +41,16 @@ extern void *(*flash_mmap_malloc_internal_cb)(uint32_t size);
 extern void (*flash_mmap_free_internal_cb)(void *ptr);
 extern volatile uint32_t SYSTIMER[];
 
+/* State of the SPI slave download protocol (the start of its .data). */
+typedef struct {
+    uint32_t rx_state;
+    uint32_t tx_state;
+    uint8_t tx_busy;
+    uint32_t reserved;
+} spi_slave_state_t;
+
+extern spi_slave_state_t _data_start_spi_slave;
+
 #ifdef __cplusplus
 }
 #endif

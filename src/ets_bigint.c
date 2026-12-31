@@ -100,11 +100,11 @@ int ets_bigint_multiply(const uint32_t *x, const uint32_t *y, uint32_t num_words
         return 1;
     }
     uint32_t nbytes = num_words * 4u;
-    for (int i = 0; i != num_words; i++) {
-        REG_WRITE(RSA_X_MEM_REG + i * 4, x[i]);
+    for (uint32_t i = 0; i != nbytes; i += 4) {
+        REG_WRITE(RSA_X_MEM_REG + i, *(const uint32_t *)((const uint8_t *)x + i));
     }
-    for (int i = 0; i != num_words; i++) {
-        REG_WRITE(RSA_Z_BASE + nbytes + i * 4, y[i]);
+    for (uint32_t i = 0; i != nbytes; i += 4) {
+        REG_WRITE(RSA_Z_BASE + nbytes + i, *(const uint32_t *)((const uint8_t *)y + i));
     }
     REG_WRITE(RSA_M_PRIME_REG, 0u);
     REG_WRITE(RSA_MODE_REG, (num_words * 2u) - 1u);

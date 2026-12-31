@@ -291,6 +291,19 @@ def load_section_labels(tc_bin: Path, prefix: str, obj: Path, func_name: str) ->
     return {name: value for name, sec, value in syms if sec == section}
 
 
+def _rom_static_name(sym: str, data_syms: dict[str, int] | None) -> str:
+    """The ROM name of a function-local static.
+
+    GCC appends a number that differs between builds (init_flg.6616 in the ROM), so
+    the base name is matched when exactly one numbered ROM symbol has it.
+    """
+    m = re.fullmatch(r"([A-Za-z_]\w*)\.\d+", sym)
+    if not m or not data_syms or sym in data_syms:
+        return sym
+    found = [s for s in data_syms if re.fullmatch(rf"{m.group(1)}\.\d+", s)]
+    return found[0] if len(found) == 1 else sym
+
+
 def parse_objdump_section(
     tc_bin: Path,
     prefix: str,
@@ -341,6 +354,7 @@ def parse_objdump_section(
                 continue
             anchor, plus, addend = rm.group(3).partition("+")
             anchor = anchor_syms.get(anchor, anchor)
+            anchor = _rom_static_name(anchor, data_syms)
             relocs[int(rm.group(1), 16)] = (rm.group(2), renames.get(anchor, anchor) + plus + addend)
             continue
         im = INSN_RE.match(line)

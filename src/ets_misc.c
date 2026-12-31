@@ -14,6 +14,13 @@
 #include "rom_data.h"
 #include "uart_dev.h"
 
+/* As in ESP-IDF's riscv/csr.h: the old value is read into a register even if unused. */
+#define RV_SET_CSR(reg, mask) ({                                                   \
+        uint32_t old_value;                                                        \
+        __asm__ volatile ("csrrs %0, " #reg ", %1" : "=r"(old_value) : "rK"(mask)); \
+        old_value;                                                                 \
+    })
+
 typedef struct {
     void (*handler)(void *event);
     void *queue;
@@ -82,6 +89,67 @@ __attribute__((noinline)) void check_cond_exception(void)
     }
 }
 
+/* Prints the panic report, or arms a breakpoint on the faulting address if a debugger is attached. */
+uint32_t *ets_fatal_exception_handler(uint32_t *frame, uint32_t cause)
+{
+    static const char *const exc_cause_table[] = {
+     "Instruction address misaligned", "Instruction access fault", "Illegal instruction",
+        "Breakpoint", "Load address misaligned", "Load access fault", "Store/AMO address misaligned",
+        "Store/AMO access fault", "Environment call from U-mode", "Environment call from S-mode",
+        "Reserved", "Environment call from M-mode", "Instruction page fault", "Load page fault",
+        "Reserved", "Store/AMO page fault", "Reserved",
+    };
+    static const char *const sdesc[] = {
+     "PC", "RA", "SP", "GP", "TP", "T0", "T1", "T2", "S0", "S1", "A0", "A1", "A2", "A3", "A4", "A5",
+        "A6", "A7", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S10", "S11", "T3", "T4", "T5",
+        "T6", "MSTATUS", "MCAUSE", "MTVAL", "INTLEVEL",
+    };
+    uint32_t core_id;
+
+    __asm__ volatile ("csrr %0, mhartid" : "=r"(core_id));
+    if (ets_efuse_jtag_disabled()) {
+        ets_printf("Guru Meditation Error: Core %d panic'ed\n", core_id);
+        for (;;) {
+        }
+    }
+    check_cond_exception();
+    check_cond_exception();
+    check_cond_exception();
+    check_cond_exception();
+    check_cond_exception();
+    check_cond_exception();
+    check_cond_exception();
+
+    if (REG_READ(ASSIST_DEBUG_DEBUG_MODE_REG) & ASSIST_DEBUG_DEBUG_MODULE_ACTIVE) {
+        __asm__ volatile ("csrwi tselect, 0");
+        RV_SET_CSR(tcontrol, TCONTROL_MTE);
+        RV_SET_CSR(tdata1, TDATA1_MACHINE | TDATA1_USER | TDATA1_EXECUTE);
+        __asm__ volatile ("csrw tdata2, %0" :: "r"(frame[0]));
+        return frame;
+    }
+
+    const char *desc = cause <= 16 ? exc_cause_table[cause] : "Unknown";
+    ets_printf("Guru Meditation Error: Core %d panic'ed (%s)\n", core_id, desc);
+    ets_printf("Core %d register dump:\n", core_id);
+    for (int i = 0; i < 36; i++) {
+        if (sdesc[i][0] != 0) {
+            ets_printf((i + 1) % 4 ? "%-8s: 0x%08x  " : "%-8s: 0x%08x\n", sdesc[i], frame[i]);
+        }
+    }
+    ets_printf("\n\nStack memory:\n");
+    uint32_t sp = frame[2];
+    for (int i = 0; i < 1024; i += 32) {
+        ets_printf("%08x: ", sp + i);
+        const uint32_t *words = (const uint32_t *)(sp + i);
+        for (int x = 0; x < 8; x++) {
+            ets_printf("0x%08x%c", words[x], x == 7 ? '\n' : ' ');
+        }
+    }
+    ets_printf("\n");
+    for (;;) {
+    }
+}
+
 void ets_set_user_start(uint32_t start)
 {
     REG_WRITE(G_USER_START_ADDR, start);
@@ -116,13 +184,13 @@ void ets_clk_assist_debug_clock_enable(void)
     REG_CLR_BIT(PCR_ASSIST_CONF_REG, 2u);
 }
 
-int ets_uart_download(uint32_t baud)
+int ets_uart_download(uint32_t *entry)
 {
     if (ets_efuse_download_modes_disabled()) {
         return 1;
     }
     if (!ets_efuse_security_download_modes_enabled()) {
-        return UartDwnLdProc((void *)G_UART_DWNLD_BUF_ADDR, 0x2000u, baud) != 0;
+        return UartDwnLdProc((void *)G_UART_DWNLD_BUF_ADDR, 0x2000u, entry) != 0;
     }
     return UartSecureDwnLdProc((void *)G_UART_DWNLD_BUF_ADDR, 0x2000u) != 0;
 }

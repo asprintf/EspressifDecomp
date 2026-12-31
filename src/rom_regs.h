@@ -149,6 +149,7 @@ extern "C" {
 #define IO_MUX_MAX_PIN        27u
 #define IO_MUX_MCU_SEL_M      (0x7u << 12)
 #define IO_MUX_MCU_SEL_GPIO   (1u << 12)
+#define IO_MUX_MCU_SEL_FSPI   (2u << 12)
 #define IO_MUX_FUN_DRV_M      (0x3u << 10)
 #define IO_MUX_FUN_IE         (1u << 9)
 #define IO_MUX_FUN_WPU        (1u << 8)
@@ -425,6 +426,32 @@ extern volatile efuse_dev_t EFUSE;
 #define INTMTX_CORE0_UART1_INTR_MAP_REG              0x60010088u
 #define GDMA_IN_INT_RAW_CH0_REG                      0x60080000u
 #define DR_REG_SPI2_BASE                             0x60081000u
+#define SPI2_DMA_CONF_REG                            (DR_REG_SPI2_BASE + 0x30u)
+#define SPI2_DMA_AFIFO_RST_BITS_27                   (1u << 27)
+#define SPI2_DMA_AFIFO_RST_BITS_28                   (1u << 28)
+#define SPI2_W0_REG                                  (DR_REG_SPI2_BASE + 0x98u)
+#define SPI2_DMA_INT_CLR_REG                         (DR_REG_SPI2_BASE + 0x38u)
+#define SPI2_DMA_INT_RAW_REG                         (DR_REG_SPI2_BASE + 0x3Cu)
+#define SPI2_CMD8_INT                                (1u << 8)
+#define SPI2_CMD7_INT                                (1u << 9)
+#define SPI2_CMDA_INT                                (1u << 11)
+#define SPI2_W1_REG                                  (DR_REG_SPI2_BASE + 0x9Cu)
+#define SPI2_W2_REG                                  (DR_REG_SPI2_BASE + 0xA0u)
+#define SPI2_W3_REG                                  (DR_REG_SPI2_BASE + 0xA4u)
+#define SPI2_SLAVE1_REG                              (DR_REG_SPI2_BASE + 0xE4u)
+#define GDMA_IN_CONF0_CH0_REG                        0x60080070u
+#define GDMA_IN_CONF1_CH0_REG                        0x60080074u
+#define GDMA_IN_LINK_CH0_REG                         0x60080080u
+#define GDMA_IN_PERI_SEL_CH0_REG                     0x600800A0u
+#define GDMA_OUT_CONF0_CH0_REG                       0x600800D0u
+#define GDMA_OUT_CONF1_CH0_REG                       0x600800D4u
+#define GDMA_OUT_LINK_CH0_REG                        0x600800E0u
+#define GDMA_OUT_PERI_SEL_CH0_REG                    0x60080100u
+#define GDMA_IN_INT_CLR_CH0_REG                      0x6008000Cu
+#define GDMA_OUT_INT_RAW_CH0_REG                     0x60080030u
+#define GDMA_OUT_INT_CLR_CH0_REG                     0x6008003Cu
+#define GDMA_IN_SUC_EOF_INT                          (1u << 1)
+#define GDMA_OUT_DONE_INT                            (1u << 0)
 #define SHA_MODE_REG                                 0x60089000u
 #define SHA_START_REG                                0x60089010u
 #define SHA_CONTINUE_REG                             0x60089014u
@@ -485,6 +512,23 @@ extern volatile efuse_dev_t EFUSE;
 #define CACHE_L1_CACHE_WAY_OBJECT_REG                0x600C824Cu
 #define CACHE_L1_CACHE_VADDR_REG                     0x600C8250u
 #define CACHE_L1_CACHE_DEBUG_BUS_REG                 0x600C8254u
+#define PCR_GDMA_CONF_REG                            0x600960B8u
+#define PCR_SPI2_CONF_REG                            0x600960BCu
+#define PCR_CLK_EN                                   (1u << 0)
+#define PCR_RST_EN                                   (1u << 1)
+#define PCR_READY                                    (1u << 2)
+#define INTMTX_CORE0_SPI_INTR_2_MAP_REG              0x600100ECu
+#define G_UART_FLASH_CTX_ADDR                        0x4083BA78u /* _bss_start_shared_bufs */
+#define G_SPI_SLAVE_DWNLD_BUF_ADDR                   0x4084B378u /* in _bss_start_shared_bufs */
+
+/* Debug assist and RISC-V trigger module */
+#define ASSIST_DEBUG_DEBUG_MODE_REG                  0x600C2074u
+#define ASSIST_DEBUG_DEBUG_MODULE_ACTIVE             (1u << 1)
+#define TCONTROL_MTE                                 (1u << 3)
+#define TDATA1_EXECUTE                               (1u << 2)
+#define TDATA1_USER                                  (1u << 3)
+#define TDATA1_MACHINE                               (1u << 6)
+
 /* SPI memory command, user-phase and length fields */
 #define SPI_MEM_USR                                  (1u << 18)
 #define SPI_MEM_FLASH_RDID                           (1u << 28)

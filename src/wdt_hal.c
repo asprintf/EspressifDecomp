@@ -30,6 +30,43 @@
 #define MWDT_STG3_MASK      0x01800000u
 #define MWDT_CONF_UPDATE_EN (1u << 22)
 
+typedef union {
+    struct {
+        uint32_t reserved0 : 12;
+        uint32_t appcpu_reset_en : 1;
+        uint32_t procpu_reset_en : 1;
+        uint32_t flashboot_mod_en : 1;
+        uint32_t sys_reset_length : 3;
+        uint32_t cpu_reset_length : 3;
+        uint32_t use_xtal : 1;
+        uint32_t conf_update_en : 1;
+        uint32_t stg3 : 2;
+        uint32_t stg2 : 2;
+        uint32_t stg1 : 2;
+        uint32_t stg0 : 2;
+        uint32_t en : 1;
+    };
+    uint32_t val;
+} mwdt_config0_t;
+
+typedef union {
+    struct {
+        uint32_t reserved0 : 9;
+        uint32_t pause_in_slp : 1;
+        uint32_t appcpu_reset_en : 1;
+        uint32_t procpu_reset_en : 1;
+        uint32_t flashboot_mod_en : 1;
+        uint32_t sys_reset_length : 3;
+        uint32_t cpu_reset_length : 3;
+        uint32_t stg3 : 3;
+        uint32_t stg2 : 3;
+        uint32_t stg1 : 3;
+        uint32_t stg0 : 3;
+        uint32_t en : 1;
+    };
+    uint32_t val;
+} rwdt_config0_t;
+
 typedef struct {
     uint32_t inst;
     volatile uint32_t *regs;
@@ -113,54 +150,51 @@ void wdt_hal_deinit(wdt_hal_context_t *hal)
 
 void wdt_hal_config_stage(wdt_hal_context_t *hal, uint32_t stage, uint32_t timeout, uint32_t behavior)
 {
-    uint32_t inst = hal->inst;
     volatile uint32_t *regs = hal->regs;
 
-    if (inst == 0u) {
-        behavior &= 7u;
+    if (hal->inst == 0u) {
         switch (stage) {
         case 0:
-            regs[0] = (regs[0] & ~RWDT_STG0_MASK) | (behavior << 28);
+            ((volatile rwdt_config0_t *)regs)->stg0 = behavior;
             regs[1] = timeout >> (((LP_CLKRST_WDT_DIV >> 16) & 3u) + 1u);
             break;
         case 1:
-            regs[0] = (regs[0] & ~RWDT_STG1_MASK) | (behavior << 25);
+            ((volatile rwdt_config0_t *)regs)->stg1 = behavior;
             regs[2] = timeout;
             break;
         case 2:
-            regs[0] = (regs[0] & ~RWDT_STG2_MASK) | (behavior << 22);
+            ((volatile rwdt_config0_t *)regs)->stg2 = behavior;
             regs[3] = timeout;
             break;
         case 3:
-            regs[0] = (regs[0] & ~RWDT_STG3_MASK) | (behavior << 19);
+            ((volatile rwdt_config0_t *)regs)->stg3 = behavior;
             regs[4] = timeout;
             break;
         default:
             abort();
         }
     } else {
-        behavior &= 3u;
         switch (stage) {
         case 0:
-            regs[18] = (regs[18] & ~MWDT_STG0_MASK) | (behavior << 29);
+            ((volatile mwdt_config0_t *)&regs[18])->stg0 = behavior;
             regs[20] = timeout;
             break;
         case 1:
-            regs[18] = (regs[18] & ~MWDT_STG1_MASK) | (behavior << 27);
+            ((volatile mwdt_config0_t *)&regs[18])->stg1 = behavior;
             regs[21] = timeout;
             break;
         case 2:
-            regs[18] = (regs[18] & ~MWDT_STG2_MASK) | (behavior << 25);
+            ((volatile mwdt_config0_t *)&regs[18])->stg2 = behavior;
             regs[22] = timeout;
             break;
         case 3:
-            regs[18] = (regs[18] & ~MWDT_STG3_MASK) | (behavior << 23);
+            ((volatile mwdt_config0_t *)&regs[18])->stg3 = behavior;
             regs[23] = timeout;
             break;
         default:
             break;
         }
-        regs[18] |= MWDT_CONF_UPDATE_EN;
+        ((volatile mwdt_config0_t *)&regs[18])->conf_update_en = 1;
     }
 }
 

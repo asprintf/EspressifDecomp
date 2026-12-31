@@ -1827,9 +1827,9 @@
     },
     "0x400098FE": {
       "name": "wdt_hal_config_stage",
-      "obj_insns": 105,
+      "obj_insns": 111,
       "rom_insns": 108,
-      "score": 0.8075,
+      "score": 0.8493,
       "src": "src/wdt_hal.c",
       "status": "diff"
     },

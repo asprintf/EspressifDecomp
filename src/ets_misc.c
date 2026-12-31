@@ -13,6 +13,29 @@
 #include "rom_regs.h"
 #include "rom_data.h"
 
+typedef struct {
+    void (*handler)(void *event);
+    void *queue;
+    uint8_t qlen;
+    uint8_t put;
+    uint8_t get;
+    uint8_t cnt;
+    uint32_t mask;
+} ets_task_t;
+
+/* Defined here so that GCC addresses them through section anchors, as the ROM does. */
+uint32_t ets_readySet_;
+ets_task_t l_taskCB[32];
+void (*ets_idle_cb)(void *arg);
+void *ets_idle_arg;
+
+/*
+ * Power-glitch counter check. The compiler cloned it per caller, so the ROM
+ * symbols carry numeric suffixes.
+ */
+void check_cond_boot_mode(void) __asm__("check_condCOUNTER.6031");
+void check_cond_spi_slave(void) __asm__("check_condCOUNTER.6035");
+
 void ets_set_user_start(uint32_t start)
 {
     REG_WRITE(G_USER_START_ADDR, start);
@@ -130,57 +153,57 @@ void print_hash(const char *label, const uint8_t *hash)
 
 int detect_uart_usb_spi_sdio_boot_mode(void)
 {
-    int mode = 0;
+    int mode;
+
+    uart_tx_wait_idle(0u);
+    check_cond_boot_mode();
+    check_cond_boot_mode();
+    check_cond_boot_mode();
+    check_cond_boot_mode();
+    check_cond_boot_mode();
+    check_cond_boot_mode();
+    check_cond_boot_mode();
     ets_isr_unmask(32u);
     for (;;) {
         mode = UartConnCheck(0u);
         if (mode != 0) {
             break;
         }
-        if (ets_efuse_usb_download_mode_disabled(3u)) {
+        if (!ets_efuse_usb_download_mode_disabled(3u)) {
             mode = UartConnCheck(3u);
             if (mode != 0) {
                 break;
             }
         }
-        if (ets_spi_download_disabled()) {
-            continue;
-        }
-        mode = spi_slave_rom_check_conn();
-        if (mode != 0) {
-            break;
+        if (!ets_spi_download_disabled()) {
+            mode = spi_slave_rom_check_conn();
+            check_cond_spi_slave();
+            check_cond_spi_slave();
+            check_cond_spi_slave();
+            check_cond_spi_slave();
+            check_cond_spi_slave();
+            check_cond_spi_slave();
+            check_cond_spi_slave();
+            if (mode != 0) {
+                break;
+            }
         }
     }
     ets_isr_mask(32u);
     return mode;
 }
 
-typedef struct {
-    void (*handler)(void *event);
-    void *queue;
-    uint8_t qlen;
-    uint8_t put;
-    uint8_t get;
-    uint8_t cnt;
-    uint32_t mask;
-} ets_task_t;
-
 void ets_run(void)
 {
-    volatile uint32_t *pending = (volatile uint32_t *)0x4084FB98u;
-    ets_task_t *tasks = (ets_task_t *)0x4084FB9Cu;
-    void (**idle_cb)(void *) = (void (**)(void *))0x4084FB94u;
-    void **idle_arg = (void **)0x4084FB90u;
-
     for (;;) {
         for (;;) {
             ets_intr_lock();
-            uint32_t p = *pending;
+            uint32_t p = ets_readySet_;
             uint32_t prio = (uint8_t)(32u - (uint32_t)__builtin_clz(p));
             if (prio == 0u) {
                 break;
             }
-            ets_task_t *t = &tasks[prio - 1u];
+            ets_task_t *t = &l_taskCB[prio - 1u];
             uint8_t get = t->get;
             void *event = (uint8_t *)t->queue + (get * 8u);
             get++;
@@ -191,13 +214,13 @@ void ets_run(void)
             uint8_t cnt = (uint8_t)(t->cnt - 1u);
             t->cnt = cnt;
             if (cnt == 0u) {
-                *pending = p & ~t->mask;
+                ets_readySet_ = p & ~t->mask;
             }
             ets_intr_unlock();
             t->handler(event);
         }
-        if (*idle_cb) {
-            (*idle_cb)(*idle_arg);
+        if (ets_idle_cb) {
+            ets_idle_cb(ets_idle_arg);
         }
         ets_waiti0();
     }

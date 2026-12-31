@@ -232,12 +232,11 @@ int MemPacketSendReqMsgProc(const uart_dwnld_pkt_t *pkt, uint32_t *err, uart_dwn
         *err = 5u;
         return 1;
     }
-    uint32_t seq = pkt->p1;
-    if (ctx->written_size != seq || ctx->block_size < pkt->p0) {
+    if (pkt->p1 != ctx->written_size || ctx->block_size < pkt->p0) {
         *err = 5u;
         return 1;
     }
-    ctx->written_size = seq + 1u;
+    ctx->written_size = pkt->p1 + 1u;
     uint8_t expect = (uint8_t)pkt->value;
     const uint8_t *data = (const uint8_t *)&pkt->p4;
     uint8_t csum = 0xEFu;

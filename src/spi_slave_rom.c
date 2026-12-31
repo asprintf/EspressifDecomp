@@ -10,7 +10,21 @@
 #include "rom_ext.h"
 #include "rom_regs.h"
 
-bool spi_slave_rom_check_conn(void)
+typedef struct lldesc_s {
+    volatile uint32_t size : 12;
+    volatile uint32_t length : 12;
+    volatile uint32_t offset : 5;
+    volatile uint32_t sosf : 1;
+    volatile uint32_t eof : 1;
+    volatile uint32_t owner : 1;
+    uint32_t buf;
+    struct lldesc_s *empty;
+} lldesc_t;
+
+static lldesc_t dmadesc_rx[3];
+lldesc_t dmadesc_tx;
+
+int spi_slave_rom_check_conn(void)
 {
     return (*(volatile uint32_t *)(0x60081000u + 164u)) == 0xA5u;
 }
@@ -77,13 +91,13 @@ void spi_slave_rom_init_hw(volatile uint32_t *spi)
 int spi_slave_rom_rxdma_load(volatile uint32_t *spi, void *buf, uint32_t len)
 {
     volatile uint32_t *gdma = (volatile uint32_t *)0x60080000u;
-    void *desc = (void *)0x4084FDB0u;
+    void *desc = dmadesc_rx;
     lldesc_setup(desc, len, buf, 1);
     gdma[28] |= 1u;
     gdma[28] &= ~1u;
     spi[12] = 0xE0000000u;
     spi[12] |= 0x08000000u;
-    gdma[32] = (gdma[32] & 0xFFF00000u) | ((uintptr_t)desc & 0xFFFFFu);
+    gdma[32] = ((uintptr_t)desc & 0xFFFFFu) | (gdma[32] & 0xFFF00000u);
     gdma[3] |= (1u << 6);
     gdma[32] |= (1u << 22);
     return 0;
@@ -95,27 +109,16 @@ int spi_slave_rom_txdma_load(volatile uint32_t *spi, void *buf, uint32_t len)
         return 0x104;
     }
     volatile uint32_t *gdma = (volatile uint32_t *)0x60080000u;
-    void *desc = (void *)0x4084FDD4u;
+    void *desc = &dmadesc_tx;
     lldesc_setup(desc, len, buf, 0);
     gdma[52] |= 1u;
     gdma[52] &= ~1u;
-    gdma[56] = (gdma[56] & 0xFFF00000u) | ((uintptr_t)desc & 0xFFFFFu);
+    gdma[56] = ((uintptr_t)desc & 0xFFFFFu) | (gdma[56] & 0xFFF00000u);
     gdma[56] |= (1u << 21);
     spi[12] = 0xE0000000u;
     spi[12] |= 0x10000000u;
     return 0;
 }
-
-typedef struct lldesc_s {
-    volatile uint32_t size : 12;
-    volatile uint32_t length : 12;
-    volatile uint32_t offset : 5;
-    volatile uint32_t sosf : 1;
-    volatile uint32_t eof : 1;
-    volatile uint32_t owner : 1;
-    uint32_t buf;
-    struct lldesc_s *empty;
-} lldesc_t;
 
 void lldesc_setup(void *desc_ptr, uint32_t len, void *buf_ptr, int is_rx)
 {

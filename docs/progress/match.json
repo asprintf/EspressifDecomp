@@ -315,11 +315,11 @@
     },
     "0x40002362": {
       "name": "detect_uart_usb_spi_sdio_boot_mode",
-      "obj_insns": 24,
+      "obj_insns": 40,
       "rom_insns": 40,
-      "score": 0.5312,
+      "score": 1.0,
       "src": "src/ets_misc.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x400023C4": {
       "name": "ets_uart_download",
@@ -659,11 +659,11 @@
     },
     "0x4000407C": {
       "name": "ets_run",
-      "obj_insns": 48,
+      "obj_insns": 52,
       "rom_insns": 52,
-      "score": 0.4,
+      "score": 1.0,
       "src": "src/ets_misc.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x40004124": {
       "name": "print_hash",
@@ -2301,7 +2301,7 @@
       "name": "MemPacketSendReqMsgProc",
       "obj_insns": 48,
       "rom_insns": 48,
-      "score": 0.9375,
+      "score": 0.9583,
       "src": "src/uart_dwnld.c",
       "status": "diff"
     },
@@ -4323,17 +4323,17 @@
     },
     "0x40011948": {
       "name": "spi_slave_rom_rxdma_load",
-      "obj_insns": 38,
+      "obj_insns": 40,
       "rom_insns": 40,
-      "score": 0.7692,
+      "score": 0.95,
       "src": "src/spi_slave_rom.c",
       "status": "diff"
     },
     "0x400119C0": {
       "name": "spi_slave_rom_txdma_load",
-      "obj_insns": 40,
+      "obj_insns": 42,
       "rom_insns": 42,
-      "score": 0.8049,
+      "score": 0.9524,
       "src": "src/spi_slave_rom.c",
       "status": "diff"
     },
@@ -5266,7 +5266,7 @@
       "status": "diff"
     }
   },
-  "matched": 539,
+  "matched": 541,
   "target": "esp32h2",
   "total": 659
 }

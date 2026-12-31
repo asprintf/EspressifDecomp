@@ -11,15 +11,7 @@
 #include "gpio.h"
 #include "rom_ext.h"
 #include "rom_regs.h"
-
-typedef struct {
-    uint32_t device_id;
-    uint32_t chip_size;
-    uint32_t block_size;
-    uint32_t sector_size;
-    uint32_t page_size;
-    uint32_t status_mask;
-} rom_spiflash_chip_t;
+#include "spiflash.h"
 
 typedef struct {
     uint8_t pad0[12];

@@ -22,6 +22,10 @@ extern "C" {
 #define SIG_BLOCK_VERSION_ECDSA 3u
 #define CRC_SIGN_BLOCK_LEN      1196u
 #define ECDSA_CURVE_P256        2u
+#define SIG_SECTOR_SIZE         4096u
+#define ESP_IMAGE_HEADER_LEN    24u
+/* Digest kept in RTC memory to skip verification on a deep-sleep wake. */
+#define RTC_FAST_WAKE_HASH_ADDR 0x50003FE0u
 
 #define SB_SUCCESS 0x3A5A5AA5
 #define SB_FAILED  0x7533885E
@@ -53,6 +57,11 @@ typedef struct {
 typedef struct {
     ets_secure_boot_sig_block_t block[SECURE_BOOT_NUM_BLOCKS];
 } ets_secure_boot_signature_t;
+
+typedef struct {
+    uint32_t load_addr;
+    uint32_t data_len;
+} esp_segment_header_t;
 
 typedef struct {
     const void *key_digests[SECURE_BOOT_NUM_BLOCKS];

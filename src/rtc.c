@@ -20,8 +20,9 @@ uint32_t rtc_get_wakeup_cause(void)
     return REG_READ(LP_AON_WAKEUP_CAUSE);
 }
 
-bool rtc_is_deep_sleep_reset(void)
+bool rtc_is_deep_sleep_reset(int cpu_no)
 {
+    (void)cpu_no;
     return (REG_READ(LP_AON_RESET_CAUSE) & 0x1Fu) == 5u;
 }
 

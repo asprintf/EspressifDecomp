@@ -190,6 +190,10 @@ uint32_t ets_efuse_get_read_register_address(uint32_t block);
 bool digest_matches(const void *a, const void *b);
 void copy_to_hardware(volatile uint32_t *dst, const void *src, uint32_t words);
 
+bool rtc_is_deep_sleep_reset(int cpu_no);
+bool ets_efuse_secure_boot_fast_wake_enabled(void);
+void Cache_Invalidate_ICache_All(void);
+
 #ifdef __cplusplus
 }
 int spi_flash_mmap_pages(const int *pages, uint32_t page_count, uint32_t memory,

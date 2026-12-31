@@ -329,37 +329,3 @@ bool digest_matches(const void *a, const void *b)
     memcpy(buf_b, b, 32u);
     return memcmp(buf_a, buf_b, 32u) == 0;
 }
-
-void check_cond_direct_boot(void) __asm__("check_condCOUNTER.4694");
-
-// covered: 0x400041AA check_condCOUNTER.4694 as check_cond_direct_boot
-__attribute__((noinline)) void check_cond_direct_boot(void)
-{
-    if (ets_efuse_secure_boot_enabled() || ets_efuse_direct_boot_mode_disabled()) {
-        software_reset();
-    }
-}
-
-void ets_run_direct_boot(void)
-{
-    ROM_Direct_Boot_Cache_Init();
-    if (ROM_Direct_Boot_MMU_Init() != 0) {
-        ets_printf("%s %u \n", "ets_loader.c", 250);
-        for (;;) {
-        }
-    }
-    check_cond_direct_boot();
-    check_cond_direct_boot();
-    check_cond_direct_boot();
-    check_cond_direct_boot();
-    check_cond_direct_boot();
-    check_cond_direct_boot();
-    check_cond_direct_boot();
-    ((void (*)(void))DIRECT_BOOT_ENTRY_ADDR)();
-    ets_printf("Direct boot returned");
-    uart_tx_flush(UartDev.buff_uart_no);
-    ets_ops_table_ptr->delay_us(200u);
-    software_reset();
-    for (;;) {
-    }
-}

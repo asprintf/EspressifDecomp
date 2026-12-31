@@ -8,10 +8,12 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <string.h>
+#include "ets_loader.h"
 #include "ets_rsa_pss.h"
 #include "rom_ext.h"
 #include "rom_regs.h"
 #include "secure_boot.h"
+#include "spiflash.h"
 
 /*
  * The power-glitch checks below are nested functions: the ROM clones named
@@ -224,6 +226,171 @@ int ets_secure_boot_verify_signature(const ets_secure_boot_signature_t *sig, con
             break;
         }
     } while (++i != SECURE_BOOT_NUM_BLOCKS);
+    return res;
+}
+
+int ets_secure_boot_verify_bootloader_with_keys(uint8_t *verified_hash,
+                                                const ets_secure_boot_key_digests_t *trusted_keys,
+                                                bool stage_load)
+{
+    bool staged = stage_load;
+    ets_loader_map_t map = {0u, 0u};
+    ets_sha_ctx_t ctx;
+    ets_sha_ctx_t block_ctx;
+    struct {
+        uint8_t image_hash[32];
+        uint8_t digest[32];
+        esp_segment_header_t segment;
+    } buf;
+    uint8_t *rtc_hash;
+    uint8_t *staging = stage_load ? (uint8_t *)LOADER_STAGING_ADDR : NULL;
+
+    // covered: 0x40003258 check_condCOUNTER.3631 as check_staging
+    __attribute__((noinline)) void check_staging(void)
+    {
+        if (staged) {
+            const esp_segment_header_t *seg = &buf.segment;
+            if ((uint32_t)staging - LOADER_STAGING_ADDR > LOADER_STAGING_SIZE
+                    || seg->data_len + (uint32_t)staging - LOADER_STAGING_ADDR > LOADER_STAGING_SIZE) {
+                software_reset();
+            }
+        }
+    }
+
+    // covered: 0x40003386 check_condCOUNTER.3644 as check_fast_wake
+    __attribute__((noinline)) void check_fast_wake(void)
+    {
+        if (!ets_efuse_secure_boot_fast_wake_enabled() || !rtc_is_deep_sleep_reset(0)) {
+            software_reset();
+            return;
+        }
+        const uint8_t *computed = buf.digest;
+        const uint8_t *stored = rtc_hash;
+        if (memcmp(stored, computed, 32u) != 0
+                || stored != (uint8_t *)RTC_FAST_WAKE_HASH_ADDR || stored == computed) {
+            software_reset();
+        }
+    }
+
+    // covered: 0x40003290 check_condCOUNTER.3652 as check_image_hash
+    __attribute__((noinline)) void check_image_hash(void)
+    {
+        if (memcmp(verified_hash, buf.image_hash, sizeof(buf.image_hash)) != 0) {
+            software_reset();
+        }
+    }
+
+    memset(verified_hash, 0xEE, 32u);
+    if (stage_load) {
+        staging = (uint8_t *)LOADER_STAGING_ADDR;
+        explicit_bzero(staging, LOADER_STAGING_SIZE);
+    }
+
+    const uint8_t *data = ets_loader_map_range(&map, 0u, ESP_IMAGE_HEADER_LEN, false);
+    uint8_t segments = data[1];
+    ets_sha_enable();
+    ets_sha_init(&ctx, SHA2_256);
+    ets_sha_update(&ctx, data, ESP_IMAGE_HEADER_LEN, 0);
+    if (staged) {
+        memcpy(staging, data, ESP_IMAGE_HEADER_LEN);
+        staging += ESP_IMAGE_HEADER_LEN;
+    }
+
+    uint32_t offset = ESP_IMAGE_HEADER_LEN;
+    while (segments != 0u) {
+        memcpy(&buf.segment, ets_loader_map_range(&map, offset, sizeof(buf.segment), false), sizeof(buf.segment));
+        if (((buf.segment.load_addr | buf.segment.data_len) & 3u) != 0u || buf.segment.data_len > 0x100000u) {
+            ets_printf("Invalid image block, can't verify.\n");
+            return SB_FAILED;
+        }
+        check_staging();
+        check_staging();
+        check_staging();
+        check_staging();
+        check_staging();
+        check_staging();
+        check_staging();
+        data = ets_loader_map_range(&map, offset, buf.segment.data_len + sizeof(buf.segment), false);
+        if (staged) {
+            memcpy(staging, data, buf.segment.data_len + sizeof(buf.segment));
+            ets_sha_update(&ctx, staging, buf.segment.data_len + sizeof(buf.segment), 0);
+            staging += buf.segment.data_len + sizeof(buf.segment);
+        } else {
+            ets_sha_update(&ctx, data, buf.segment.data_len + sizeof(buf.segment), 0);
+        }
+        segments--;
+        offset += buf.segment.data_len + sizeof(buf.segment);
+    }
+
+    uint32_t pad = 16u - (offset & 15u);
+    data = ets_loader_map_range(&map, offset, 16u, false);
+    ets_sha_update(&ctx, data, pad, 1);
+    if (staged) {
+        memcpy(staging, data, pad);
+        staging += pad;
+    }
+    ets_sha_clone(&block_ctx, &ctx);
+    ets_sha_finish(&ctx, buf.image_hash);
+    offset += pad;
+
+    data = ets_loader_map_range(&map, offset, sizeof(buf.image_hash), false);
+    if (memcmp(buf.image_hash, data, sizeof(buf.image_hash)) != 0) {
+        ets_printf("SHA-256 simple hash comparison failed.\n");
+        return SB_FAILED;
+    }
+    if (staged) {
+        memcpy(staging, data, sizeof(buf.image_hash));
+        staging += sizeof(buf.image_hash);
+    }
+    ets_sha_update(&block_ctx, data, sizeof(buf.image_hash), 0);
+    offset += sizeof(buf.image_hash);
+
+    uint32_t sector_size = rom_spiflash_legacy_data->sector_size;
+    if (offset % sector_size != 0u) {
+        uint32_t fill = sector_size - offset % sector_size;
+        data = ets_loader_map_range(&map, offset, fill, false);
+        ets_sha_update(&block_ctx, data, fill, 0);
+        offset += fill;
+    }
+    const void *signature = ets_loader_map_range(&map, offset, SIG_SECTOR_SIZE, false);
+    ets_sha_finish(&block_ctx, buf.digest);
+    ets_sha_disable();
+
+    rtc_hash = (uint8_t *)RTC_FAST_WAKE_HASH_ADDR;
+    if (ets_efuse_secure_boot_fast_wake_enabled() && rtc_is_deep_sleep_reset(0)) {
+        if (memcmp(rtc_hash, buf.digest, sizeof(buf.digest)) == 0) {
+            for (int i = 0; i < 32; i++) {
+                verified_hash[i] = rtc_hash[i] ^ buf.image_hash[i] ^ buf.digest[i];
+            }
+            check_fast_wake();
+            check_fast_wake();
+            check_fast_wake();
+            check_fast_wake();
+            check_fast_wake();
+            check_fast_wake();
+            check_fast_wake();
+            return SB_SUCCESS;
+        }
+        ets_printf("Fast wake failed.\n");
+    }
+
+    int res = ets_secure_boot_verify_signature(signature, buf.digest, trusted_keys, verified_hash);
+    if (res != SB_SUCCESS) {
+        return res;
+    }
+    for (int i = 0; i < 32; i++) {
+        verified_hash[i] ^= buf.image_hash[i] ^ buf.digest[i];
+    }
+    check_image_hash();
+    check_image_hash();
+    check_image_hash();
+    check_image_hash();
+    check_image_hash();
+    check_image_hash();
+    check_image_hash();
+    if (ets_efuse_secure_boot_fast_wake_enabled()) {
+        memcpy(rtc_hash, buf.digest, sizeof(buf.digest));
+    }
     return res;
 }
 

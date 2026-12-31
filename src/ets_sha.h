@@ -24,6 +24,8 @@ typedef struct {
     uint32_t total[4];
 } ets_sha_ctx_t;
 
+void ets_sha_clone(ets_sha_ctx_t *dst, const ets_sha_ctx_t *src);
+
 #ifdef __cplusplus
 }
 #endif

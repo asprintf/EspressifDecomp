@@ -601,6 +601,22 @@
       "src": "src/secure_boot.c",
       "status": "match"
     },
+    "0x40003258": {
+      "name": "check_condCOUNTER.3631",
+      "obj_insns": 15,
+      "rom_insns": 15,
+      "score": 1.0,
+      "src": "src/secure_boot.c",
+      "status": "match"
+    },
+    "0x40003290": {
+      "name": "check_condCOUNTER.3652",
+      "obj_insns": 8,
+      "rom_insns": 8,
+      "score": 1.0,
+      "src": "src/secure_boot.c",
+      "status": "match"
+    },
     "0x400032B4": {
       "name": "check_condCOUNTER.3698",
       "obj_insns": 16,
@@ -641,6 +657,14 @@
       "src": "src/secure_boot.c",
       "status": "match"
     },
+    "0x40003386": {
+      "name": "check_condCOUNTER.3644",
+      "obj_insns": 21,
+      "rom_insns": 21,
+      "score": 0.9048,
+      "src": "src/secure_boot.c",
+      "status": "diff"
+    },
     "0x400033CE": {
       "name": "ets_secure_boot_read_key_digests",
       "obj_insns": 75,
@@ -669,6 +693,14 @@
       "name": "ets_secure_boot_verify_signature",
       "obj_insns": 41,
       "rom_insns": 41,
+      "score": 1.0,
+      "src": "src/secure_boot.c",
+      "status": "match"
+    },
+    "0x400037F2": {
+      "name": "ets_secure_boot_verify_bootloader_with_keys",
+      "obj_insns": 301,
+      "rom_insns": 301,
       "score": 1.0,
       "src": "src/secure_boot.c",
       "status": "match"
@@ -814,7 +846,7 @@
       "obj_insns": 8,
       "rom_insns": 8,
       "score": 1.0,
-      "src": "src/ets_misc.c",
+      "src": "src/ets_loader.c",
       "status": "match"
     },
     "0x40004212": {
@@ -824,6 +856,14 @@
       "score": 1.0,
       "src": "src/ets_misc.c",
       "status": "match"
+    },
+    "0x4000423E": {
+      "name": "ets_loader_map_range",
+      "obj_insns": 106,
+      "rom_insns": 108,
+      "score": 0.6262,
+      "src": "src/ets_loader.c",
+      "status": "diff"
     },
     "0x4000446A": {
       "name": "ets_loader_is_direct_boot_jump",
@@ -838,7 +878,7 @@
       "obj_insns": 34,
       "rom_insns": 34,
       "score": 1.0,
-      "src": "src/ets_misc.c",
+      "src": "src/ets_loader.c",
       "status": "match"
     },
     "0x40004A54": {
@@ -5450,7 +5490,7 @@
       "status": "match"
     }
   },
-  "matched": 568,
+  "matched": 571,
   "target": "esp32h2",
-  "total": 682
+  "total": 687
 }

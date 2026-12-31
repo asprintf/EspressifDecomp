@@ -332,6 +332,7 @@ def parse_objdump_section(
         return []
     # Map every instruction byte offset to its relaxed token index so local
     # branch targets match even when unrelaxed auipc+jalr pairs shift byte offsets.
+    weak = load_weak_undefined(tc_bin, prefix, obj)
     off_to_idx: dict[int, int] = {}
     tidx = 0
     skip_next = False
@@ -340,6 +341,13 @@ def parse_objdump_section(
             skip_next = False
             continue
         off_to_idx[off] = tidx
+        sym = relocs.get(off, ("", ""))[1].split("+")[0]
+        if sym in weak and mnem == "lui":
+            continue  # the linker drops the lui of a zero address
+        if sym in weak and mnem == "auipc":
+            tidx += 2  # an unrelaxed call to address 0 stays two instructions
+            skip_next = True
+            continue
         tidx += 1
         if off in relocs and relocs[off][0].startswith("R_RISCV_CALL") and mnem == "auipc" and idx + 1 < len(insns):
             if insns[idx + 1][1] == "jalr":
@@ -357,6 +365,18 @@ def parse_objdump_section(
             _rtype, sym = relocs[off]
             sym = sym.split("+")[0]
             self_sym = renames.get(func_name, func_name)
+            if sym in weak:
+                rd = ops_nocomment.split(",")[0].strip()
+                if mnem == "lui":
+                    continue
+                if mnem == "auipc":
+                    skip_next = True
+                    tokens.append(("auipc", "x1,0x0"))
+                    tokens.append(("jalr", "x1,0(x0)"))
+                    continue
+                if mnem == "addi":
+                    tokens.append(("addi", f"{rd},x0,0"))
+                    continue
             # Collapse linker-relaxable auipc+jalr call/tail pairs (R_RISCV_CALL*)
             if _rtype.startswith("R_RISCV_CALL") and mnem == "auipc" and idx + 1 < len(insns):
                 _noff, nmnem, nops = insns[idx + 1]
@@ -443,6 +463,42 @@ def parse_objdump_section(
     return tokens
 
 
+def load_weak_undefined(tc_bin: Path, prefix: str, obj: Path) -> set[str]:
+    """Symbols the object only references weakly; with no definition they link to address 0."""
+    out = subprocess.check_output([str(tc_bin / f"{prefix}nm"), str(obj)], text=True)
+    return {line.split()[-1] for line in out.splitlines() if line.split()[0] == "w"}
+
+
+def ro_hi_regs_per_insn(insns: list[tuple[int, str, str]]) -> list[set[str]]:
+    """For each ROM instruction, the registers that may hold the upper half of a rodata address."""
+    index = {pc: i for i, (pc, _m, _o) in enumerate(insns)}
+    states: list[set[str]] = [set() for _ in insns]
+    changed = True
+    while changed:
+        changed = False
+        for i, (_pc, mnem, ops) in enumerate(insns):
+            ops = re.sub(r"\s*#.*$", "", ops).strip()
+            out = set(states[i])
+            m_rd = re.match(r"^(x\d+),", ops)
+            if m_rd and mnem not in BRANCH_MNEMS and mnem not in ("sw", "sh", "sb", "c.sw", "c.sh", "c.sb", "c.swsp"):
+                out.discard(m_rd.group(1))
+                if mnem in ("lui", "c.lui") and re.match(r"^x\d+,\s*0x(4001[cdef]|40020)$", ops):
+                    out.add(m_rd.group(1))
+            if mnem in ("jal", "jalr", "c.jal", "c.jalr") and not ops.startswith("x0,"):
+                out -= {f"x{r}" for r in (1, 5, 6, 7, *range(10, 18), *range(28, 32))}
+            succ = []
+            if mnem not in ("c.j", "c.jr") and not (mnem in ("jal", "jalr") and ops.startswith("x0,")):
+                succ.append(i + 1)
+            m_t = re.search(r"(?:0x)?([0-9a-f]{8})$", ops)
+            if m_t and (mnem in BRANCH_MNEMS or mnem in JUMP_MNEMS):
+                succ.append(index.get(int(m_t.group(1), 16), len(insns)))
+            for j in succ:
+                if j < len(insns) and not out <= states[j]:
+                    states[j] |= out
+                    changed = True
+    return states
+
+
 def parse_rom_slice(
     tc_bin: Path,
     prefix: str,
@@ -475,10 +531,11 @@ def parse_rom_slice(
             continue
         insns.append((int(im.group(1), 16), im.group(3), (im.group(4) or "").strip()))
     off_to_idx = {off: i for i, (off, _m, _o) in enumerate(insns)}
+    ro_in = ro_hi_regs_per_insn(insns)
     prev_ro_regs: dict[str, bool] = {}
     prev_hi_regs: dict[str, int] = {}
     tokens: list[tuple[str, str]] = []
-    for _pc, mnem, ops in insns:
+    for insn_idx, (_pc, mnem, ops) in enumerate(insns):
         if mnem == "lui":
             m_hi_any = re.match(r"^(x\d+),\s*0x([0-9a-f]+)$", ops)
             if m_hi_any:
@@ -526,7 +583,7 @@ def parse_rom_slice(
                     prev_hi_regs[m_code_hi.group(1)] = int(m_code_hi.group(2), 16)
             elif mnem == "addi" and _pc is not None:
                 m_lo = re.match(r"^(x\d+),\s*(x\d+),\s*(-?\d+)$", ops_nc)
-                if m_lo and prev_ro_regs.get(m_lo.group(2)):
+                if m_lo and (prev_ro_regs.get(m_lo.group(2)) or m_lo.group(2) in ro_in[insn_idx]):
                     if m_lo.group(1) == m_lo.group(2):
                         prev_ro_regs.pop(m_lo.group(2), None)
                     tokens.append((mnem, f"{m_lo.group(1)},{m_lo.group(2)},<ro-lo>"))

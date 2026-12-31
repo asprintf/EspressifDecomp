@@ -1859,11 +1859,11 @@
     },
     "0x40009BFC": {
       "name": "tlsf_check",
-      "obj_insns": 85,
+      "obj_insns": 87,
       "rom_insns": 87,
-      "score": 0.7442,
+      "score": 1.0,
       "src": "src/third_party/heap_tlsf.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x40009CF4": {
       "name": "tlsf_add_pool",
@@ -2235,9 +2235,9 @@
     },
     "0x4000B61C": {
       "name": "uart_serial_baudrate_detect",
-      "obj_insns": 38,
+      "obj_insns": 39,
       "rom_insns": 44,
-      "score": 0.3415,
+      "score": 0.3855,
       "src": "src/uart.c",
       "status": "diff"
     },
@@ -2491,9 +2491,9 @@
     },
     "0x4000BE84": {
       "name": "UartConnCheck",
-      "obj_insns": 51,
+      "obj_insns": 52,
       "rom_insns": 74,
-      "score": 0.432,
+      "score": 0.4444,
       "src": "src/uart_dwnld.c",
       "status": "diff"
     },
@@ -3715,11 +3715,11 @@
     },
     "0x4000FDAE": {
       "name": "spi_flash_cache2phys",
-      "obj_insns": 84,
+      "obj_insns": 85,
       "rom_insns": 85,
-      "score": 0.6391,
+      "score": 1.0,
       "src": "src/spi_flash_mmap.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000FEB8": {
       "name": "spi_flash_phys2cache",
@@ -4531,11 +4531,11 @@
     },
     "0x400114F2": {
       "name": "esprv_intc_int_set_type",
-      "obj_insns": 14,
+      "obj_insns": 11,
       "rom_insns": 11,
-      "score": 0.64,
+      "score": 1.0,
       "src": "src/esprv_intc.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4001150E": {
       "name": "esprv_intc_int_set_priority",
@@ -5586,7 +5586,7 @@
       "status": "match"
     }
   },
-  "matched": 621,
+  "matched": 624,
   "target": "esp32h2",
   "total": 700
 }

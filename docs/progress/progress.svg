@@ -8,10 +8,10 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 619/752 functions byte-matched (82.3%), 61.9% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">CX II BootROM: 622/752 functions byte-matched (82.7%), 62.5% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">696/752 reconstructed, 4 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">619</tspan></text>
-<rect class="f2" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">written, untested <tspan class="m">77</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">622</tspan></text>
+<rect class="f2" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">written, untested <tspan class="m">74</tspan></text>
 <rect class="f3" x="336" y="55" width="11" height="11" rx="2"/><text font-size="12" x="352" y="65">named <tspan class="m">56</tspan></text>
 <g><title>0x004000: 25 of 29 functions reconstructed</title>
 <rect class="f0 sep1" x="21.0" y="88.0" width="72.1" height="93.6"><title>40004C40 MD5Transform, 2312 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -50,7 +50,7 @@
 <rect class="f3 sep1" x="21.0" y="314.9" width="33.5" height="38.0"><title>4000E598 esp_flash_erase_region, 436 bytes, named</title></rect>
 <rect class="f2 sep1" x="21.0" y="352.9" width="33.5" height="25.1"><title>4000EA60 esp_flash_write, 288 bytes, written, untested</title></rect>
 <rect class="f2 sep1" x="21.0" y="377.9" width="33.5" height="25.1"><title>4000EB80 esp_flash_write_encrypted, 288 bytes, written, untested</title></rect>
-<rect class="f2 sep1" x="54.5" y="253.1" width="29.7" height="26.1"><title>4000FDAE spi_flash_cache2phys, 266 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="54.5" y="253.1" width="29.7" height="26.1"><title>4000FDAE spi_flash_cache2phys, 266 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f2 sep1" x="84.2" y="253.1" width="26.8" height="26.1"><title>4000E970 esp_flash_read, 240 bytes, written, untested</title></rect>
 <rect class="f2 sep1" x="111.0" y="253.1" width="24.1" height="26.1"><title>4000FEB8 spi_flash_phys2cache, 216 bytes, written, untested</title></rect>
 <rect class="f0 sep1" x="135.2" y="253.1" width="22.8" height="26.1"><title>4000FB16 spi_flash_mmap, 204 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -396,7 +396,7 @@
 <rect class="f0 sep1" x="539.5" y="88.0" width="27.9" height="26.9"><title>40009CF4 tlsf_add_pool, 258 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f2 sep1" x="567.4" y="88.0" width="27.7" height="26.9"><title>400098FE wdt_hal_config_stage, 256 bytes, written, untested</title></rect>
 <rect class="f0 sep1" x="595.1" y="88.0" width="27.4" height="26.9"><title>40008428 tdefl_init, 254 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="622.5" y="88.0" width="26.8" height="26.9"><title>40009BFC tlsf_check, 248 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="622.5" y="88.0" width="26.8" height="26.9"><title>40009BFC tlsf_check, 248 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f3 sep1" x="539.5" y="114.9" width="30.1" height="21.6"><title>40008E36 spi_flash_hal_common_command, 224 bytes, named</title></rect>
 <rect class="f2 sep1" x="569.6" y="114.9" width="22.5" height="21.6"><title>400090F8 spi_flash_hal_setup_read_suspend, 168 bytes, written, untested</title></rect>
 <rect class="f2 sep1" x="592.1" y="114.9" width="21.2" height="21.6"><title>400094C2 systimer_hal_set_alarm_period, 158 bytes, written, untested</title></rect>
@@ -563,7 +563,7 @@
 <rect class="f0 sep1" x="728.2" y="222.4" width="8.8" height="9.2"><title>40010146 ROM_Direct_Boot_Cache_Init, 28 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="737.0" y="162.5" width="9.2" height="8.8"><title>40010A28 gpio_output_disable, 28 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="746.3" y="162.5" width="9.2" height="8.8"><title>40010B06 gpio_pad_unhold, 28 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="755.5" y="162.5" width="9.2" height="8.8"><title>400114F2 esprv_intc_int_set_type, 28 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="755.5" y="162.5" width="9.2" height="8.8"><title>400114F2 esprv_intc_int_set_type, 28 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="764.7" y="162.5" width="8.6" height="8.8"><title>40010766 Cache_MMU_Init, 26 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="773.3" y="162.5" width="8.6" height="8.8"><title>40010AD2 gpio_pad_input_enable, 26 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="781.9" y="162.5" width="8.6" height="8.8"><title>40010AEC gpio_pad_input_disable, 26 bytes, written, untested, byte-matched (GCC)</title></rect>

@@ -9,7 +9,7 @@
 
 typedef int cmp_t(const void *, const void *);
 
-static inline char *med3(char *, char *, char *, cmp_t *, void *);
+static char *med3(char *, char *, char *, cmp_t *, void *);
 static inline void swapfunc(char *, char *, int, int);
 
 #define min(a, b) ((a) < (b) ? (a) : (b))
@@ -49,7 +49,9 @@ static inline void swapfunc(char *a, char *b, int n, int swaptype)
 #define vecswap(a, b, n) if ((n) > 0) swapfunc(a, b, (int)(n), swaptype)
 #define CMP(t, x, y) (cmp((x), (y)))
 
-static inline char *med3(char *a, char *b, char *c, cmp_t *cmp, void *thunk __attribute__((unused)))
+// covered: 0x40018D4E med3.isra.1 as med3
+__attribute__((noinline)) static char *med3(char *a, char *b, char *c, cmp_t *cmp,
+                                            void *thunk __attribute__((unused)))
 {
     return CMP(thunk, a, b) < 0 ?
            (CMP(thunk, b, c) < 0 ? b : (CMP(thunk, a, c) < 0 ? c : a)) :

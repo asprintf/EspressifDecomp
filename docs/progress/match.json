@@ -1213,9 +1213,9 @@
       "name": "ets_efuse_key_block_unused",
       "obj_insns": 38,
       "rom_insns": 38,
-      "score": 0.9737,
+      "score": 1.0,
       "src": "src/efuse.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x40008758": {
       "name": "ets_efuse_find_unused_key_block",
@@ -3197,9 +3197,9 @@
       "name": "find_region.isra.0",
       "obj_insns": 24,
       "rom_insns": 24,
-      "score": 0.4167,
+      "score": 1.0,
       "src": "src/esp_flash.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000E3F2": {
       "name": "esp_flash_chip_driver_initialized",
@@ -3369,12 +3369,28 @@
       "src": "src/spi_flash_api.c",
       "status": "match"
     },
+    "0x4000EE18": {
+      "name": "spi_flash_common_write_qe_sr.isra.2",
+      "obj_insns": 22,
+      "rom_insns": 22,
+      "score": 1.0,
+      "src": "src/spi_flash_chip_generic.c",
+      "status": "match"
+    },
     "0x4000EE4E": {
       "name": "spi_flash_common_write_status_16b_wrsr",
       "obj_insns": 7,
       "rom_insns": 7,
       "score": 1.0,
       "src": "src/spi_flash_api.c",
+      "status": "match"
+    },
+    "0x4000EE62": {
+      "name": "spi_flash_common_read_qe_sr.isra.1.constprop.3",
+      "obj_insns": 24,
+      "rom_insns": 24,
+      "score": 1.0,
+      "src": "src/spi_flash_chip_generic.c",
       "status": "match"
     },
     "0x4000EE9C": {
@@ -3987,11 +4003,11 @@
     },
     "0x40010718": {
       "name": "Cache_Set_IDROM_MMU_Size",
-      "obj_insns": 14,
+      "obj_insns": 16,
       "rom_insns": 16,
-      "score": 0.3333,
+      "score": 1.0,
       "src": "src/cache.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x40010748": {
       "name": "Cache_Get_IROM_MMU_End",
@@ -5137,6 +5153,14 @@
       "src": "src/newlib_qsort.c",
       "status": "match"
     },
+    "0x40018D4E": {
+      "name": "med3.isra.1",
+      "obj_insns": 39,
+      "rom_insns": 39,
+      "score": 1.0,
+      "src": "src/newlib_qsort.c",
+      "status": "match"
+    },
     "0x40018DA6": {
       "name": "qsort",
       "obj_insns": 256,
@@ -5490,7 +5514,7 @@
       "status": "match"
     }
   },
-  "matched": 574,
+  "matched": 580,
   "target": "esp32h2",
-  "total": 687
+  "total": 690
 }

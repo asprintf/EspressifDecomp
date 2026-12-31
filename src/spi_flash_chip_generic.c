@@ -143,6 +143,33 @@ int spi_flash_chip_gd_set_io_mode(esp_flash_chip_t *chip)
                                             2u);
 }
 
+// covered: 0x4000EE18 spi_flash_common_write_qe_sr.isra.2 as spi_flash_common_write_qe_sr
+__attribute__((noinline)) int spi_flash_common_write_qe_sr(void *host_ptr, uint8_t cmd, uint32_t bits, uint32_t status)
+{
+    spi_flash_host_inst_t *host = (spi_flash_host_inst_t *)host_ptr;
+    spi_flash_trans_t t;
+    memset(&t, 0, sizeof(t));
+    t.mosi_data = (const uint8_t *)&status;
+    t.mosi_len = bits >> 3;
+    t.command = cmd;
+    return host->driver->common_command(host, &t);
+}
+
+// covered: 0x4000EE62 spi_flash_common_read_qe_sr.isra.1.constprop.3 as spi_flash_common_read_qe_sr
+__attribute__((noinline)) int spi_flash_common_read_qe_sr(void *host_ptr, uint8_t cmd, uint32_t *out_status)
+{
+    spi_flash_host_inst_t *host = (spi_flash_host_inst_t *)host_ptr;
+    uint32_t status = 0;
+    spi_flash_trans_t t;
+    memset(&t, 0, sizeof(t));
+    t.miso_len = 1;
+    t.miso_data = (uint8_t *)&status;
+    t.command = cmd;
+    int err = host->driver->common_command(host, &t);
+    *out_status = status;
+    return err;
+}
+
 int spi_flash_chip_generic_reset(esp_flash_chip_t *chip)
 {
     spi_flash_trans_t t;

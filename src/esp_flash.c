@@ -229,12 +229,13 @@ __attribute__((noinline)) static int find_region(const esp_flash_chip_driver_t *
     if (region == NULL) {
         return ESP_ERR_INVALID_ARG;
     }
-    const esp_flash_chip_driver_t *drv = *chip_drv;
-    const esp_flash_region_t *regions = (const esp_flash_region_t *)drv->protectable_regions;
-    for (*index = 0; *index < drv->num_protectable_regions; (*index)++) {
-        if (memcmp(&regions[*index], region, sizeof(esp_flash_region_t)) == 0) {
+    *index = 0;
+    uint8_t i;
+    while ((i = *index) < (*chip_drv)->num_protectable_regions) {
+        if (memcmp((const esp_flash_region_t *)(*chip_drv)->protectable_regions + i, region, sizeof(esp_flash_region_t)) == 0) {
             return ESP_OK;
         }
+        *index = i + 1;
     }
     return ESP_ERR_NOT_FOUND;
 }

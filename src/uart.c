@@ -122,9 +122,8 @@ int uart_tx_one_char3(uint8_t ch)
         if (ch == '\n') {
             usb_serial_device_tx_flush();
         }
-        return ret;
     }
-    return 0;
+    return ret;
 }
 
 void uart_tx_flush(uint32_t uart_no)

@@ -1179,11 +1179,11 @@
     },
     "0x400085E4": {
       "name": "ets_efuse_program",
-      "obj_insns": 22,
+      "obj_insns": 34,
       "rom_insns": 34,
-      "score": 0.3214,
+      "score": 1.0,
       "src": "src/efuse.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x40008656": {
       "name": "ets_efuse_get_read_register_address",
@@ -1235,11 +1235,11 @@
     },
     "0x40008954": {
       "name": "ets_efuse_jtag_disabled",
-      "obj_insns": 22,
+      "obj_insns": 21,
       "rom_insns": 21,
-      "score": 0.4186,
+      "score": 1.0,
       "src": "src/efuse.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000898C": {
       "name": "ets_jtag_enable_temporarily",
@@ -2363,11 +2363,11 @@
     },
     "0x4000B85E": {
       "name": "uart_tx_one_char3",
-      "obj_insns": 16,
+      "obj_insns": 14,
       "rom_insns": 14,
-      "score": 0.8667,
+      "score": 1.0,
       "src": "src/uart.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000B886": {
       "name": "uart_tx_flush",
@@ -3539,9 +3539,9 @@
     },
     "0x4000F328": {
       "name": "spi_flash_chip_generic_yield",
-      "obj_insns": 22,
+      "obj_insns": 23,
       "rom_insns": 25,
-      "score": 0.766,
+      "score": 0.875,
       "src": "src/spi_flash_chip_generic.c",
       "status": "diff"
     },
@@ -5586,7 +5586,7 @@
       "status": "match"
     }
   },
-  "matched": 618,
+  "matched": 621,
   "target": "esp32h2",
   "total": 700
 }

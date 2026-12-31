@@ -126,7 +126,7 @@ int ets_efuse_read(void)
     return 0;
 }
 
-void ets_efuse_clear_program_registers(void)
+static inline __attribute__((always_inline)) void efuse_clear_program_registers(void)
 {
     for (uint32_t r = (uintptr_t)&EFUSE.pgm_data[0]; r <= (uintptr_t)&EFUSE.pgm_data[7]; r += 4u) {
         *(volatile uint32_t *)r = 0u;
@@ -136,16 +136,21 @@ void ets_efuse_clear_program_registers(void)
     }
 }
 
+void ets_efuse_clear_program_registers(void)
+{
+    efuse_clear_program_registers();
+}
+
 __attribute__((noinline)) bool ets_efuse_program(uint32_t block)
 {
     if (block > 10u) {
         return true;
     }
-    EFUSE.conf.val = 0x5A5Au;
-    EFUSE.cmd.val = (block << 2) | 2u;
-    while (EFUSE.cmd.pgm_cmd) {
+    *(volatile uint32_t *)0x600B09CCu = 0x5A5Au;
+    *(volatile uint32_t *)0x600B09D4u = (block << 2) | 2u;
+    while (*(volatile uint32_t *)0x600B09D4u & 2u) {
     }
-    ets_efuse_clear_program_registers();
+    efuse_clear_program_registers();
     return ets_efuse_read() != 0;
 }
 
@@ -221,8 +226,11 @@ uint32_t ets_efuse_key_block_unused(uint32_t block)
 
 uint32_t ets_efuse_jtag_disabled(void)
 {
-    if (EFUSE.rd_repeat_data0.dis_pad_jtag && EFUSE.rd_repeat_data0.dis_usb_jtag) {
-        return 1u;
+    if (EFUSE.rd_repeat_data0.dis_pad_jtag) {
+        uint32_t usb = EFUSE.rd_repeat_data0.dis_usb_jtag;
+        if (usb) {
+            return usb;
+        }
     }
     uint32_t parity = 0u;
     for (uint32_t val = EFUSE.rd_repeat_data0.soft_dis_jtag; val != 0u; val >>= 1) {

@@ -659,15 +659,18 @@ int spi_flash_chip_generic_read_reg(esp_flash_chip_t *chip, uint32_t reg, uint32
 
 int spi_flash_chip_generic_yield(esp_flash_chip_t *chip, uint32_t wip)
 {
+    const spi_flash_os_func_t *os = (const spi_flash_os_func_t *)chip->os_func;
     int err = 0;
 
-    if (chip->os_func->check_yield) {
+    if (os->check_yield) {
         uint32_t request;
-        err = chip->os_func->check_yield(chip->os_func_data, wip, &request);
+        err = os->check_yield(chip->os_func_data, wip, &request);
         if (err == 0) {
-            if (request & 1u) {
+            if ((request & 1u) && ((const spi_flash_os_func_t *)chip->os_func)->yield) {
                 uint32_t status;
-                err = chip->os_func->yield(chip->os_func_data, &status);
+                err = ((const spi_flash_os_func_t *)chip->os_func)->yield(chip->os_func_data, &status);
+            } else {
+                err = 0;
             }
         }
     }

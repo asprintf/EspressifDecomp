@@ -28,9 +28,9 @@ typedef struct {
     int (*read_cb)(uint32_t src_addr, uint32_t *dest, int32_t len);
     int (*write_cb)(uint32_t dest_addr, const uint32_t *src, int32_t len);
     int (*write_enc_cb)(uint32_t flash_addr, const uint32_t *data, uint32_t len);
-    void (*chip_erase_cb)(void);
+    void (*check_sus_cb)(void);
     int (*write_enable_cb)(void);
-    void (*wait_idle_cb)(void);
+    int (*wait_idle_cb)(void);
     int (*erase_area_cb)(uint32_t start_addr, uint32_t area_len);
 } rom_spi_flash_cb_t;
 
@@ -93,8 +93,8 @@ int SPI_chip_erase(void *flashchip)
     REG_WRITE(SPI1_MEM_CMD_REG, 1u << 22);
     rom_spi_flash_cb_t *cb;
     while (cb = rom_spiflash_legacy_funcs, REG_READ(SPI1_MEM_CMD_REG) != 0u) {
-        if (cb->chip_erase_cb) {
-            cb->chip_erase_cb();
+        if (cb->check_sus_cb) {
+            cb->check_sus_cb();
         }
     }
     Wait_SPI_Idle(flashchip);
@@ -155,8 +155,8 @@ int SPI_page_program(rom_spiflash_chip_t *flashchip, uint32_t addr, const uint32
         REG_WRITE(SPI1_MEM_USER2_REG, (7u << SPI_MEM_USR_COMMAND_BITLEN_S) | SPI_FLASH_CMD_PP);
         REG_WRITE(SPI1_MEM_CMD_REG, 0x60000u);
         while (cb = rom_spiflash_legacy_funcs, REG_READ(SPI1_MEM_CMD_REG) != 0u) {
-            if (cb->chip_erase_cb) {
-                cb->chip_erase_cb();
+            if (cb->check_sus_cb) {
+                cb->check_sus_cb();
             }
         }
         Wait_SPI_Idle(flashchip);
@@ -164,14 +164,13 @@ int SPI_page_program(rom_spiflash_chip_t *flashchip, uint32_t addr, const uint32
     return 0;
 }
 
-void esp_rom_spiflash_wait_idle(void)
+int esp_rom_spiflash_wait_idle(void)
 {
     rom_spi_flash_cb_t *cb = rom_spiflash_legacy_funcs;
     if (cb->wait_idle_cb) {
-        cb->wait_idle_cb();
-    } else {
-        Wait_SPI_Idle(rom_spiflash_legacy_data);
+        return cb->wait_idle_cb();
     }
+    return Wait_SPI_Idle(rom_spiflash_legacy_data);
 }
 
 int esp_rom_spiflash_unlock(void)
@@ -260,6 +259,94 @@ int esp_rom_spiflash_write_encrypted(uint32_t flash_addr, const uint32_t *data, 
     return esp_rom_spiflash_write_encrypted_dest(0u, flash_addr, data, len, 0u);
 }
 
+/*
+ * Encrypts and writes len bytes in blocks of 16, 32 or 64. dest picks internal (0) or
+ * external (1) memory; both addr and len must be 16-byte aligned.
+ */
+int esp_rom_spiflash_write_encrypted_dest(uint32_t dest, uint32_t flash_addr, const uint32_t *data,
+                                          uint32_t len, uint32_t use_user_cmd)
+{
+    const uint8_t *src = (const uint8_t *)data;
+    int ret;
+
+    if (((flash_addr | len) & 15) != 0) {
+        return 1;
+    }
+    esp_rom_spiflash_write_encrypted_enable();
+    if (dest == 0) {
+        REG_CLR_BIT(SPI0_MEM_XTS_DESTINATION_REG, 1);
+    } else if (dest == 1) {
+        REG_SET_BIT(SPI0_MEM_XTS_DESTINATION_REG, 1);
+    } else {
+        ret = 1;
+        goto out;
+    }
+    ret = esp_rom_spiflash_unlock();
+    if (ret != 0) {
+        goto out;
+    }
+
+    uint32_t cmd = use_user_cmd ? (SPI_MEM_USR | SPI_MEM_FLASH_PE) : SPI_MEM_FLASH_PP;
+    while (len != 0) {
+        uint32_t page_size = rom_spiflash_legacy_data->chip.page_size;
+        int block;
+        if ((flash_addr & 63) == 0 && len > 63 && page_size - flash_addr % page_size > 63) {
+            block = 64;
+        } else if ((flash_addr & 31) == 0 && len > 31 && page_size - flash_addr % page_size > 31) {
+            block = 32;
+        } else {
+            block = 16;
+        }
+        REG_WRITE(SPI0_MEM_XTS_LINESIZE_REG, (REG_READ(SPI0_MEM_XTS_LINESIZE_REG) & ~3) | (block >> 5));
+        memcpy((void *)(SPI0_MEM_XTS_PLAIN_BASE + (flash_addr & 63)), src, block);
+        REG_WRITE(SPI0_MEM_XTS_PHYSICAL_ADDR_REG,
+                  (REG_READ(SPI0_MEM_XTS_PHYSICAL_ADDR_REG) & 0xFC000000) | (flash_addr & 0x3FFFFFF));
+        REG_SET_BIT(SPI0_MEM_XTS_TRIGGER_REG, 1);
+        ret = SPI_write_enable(rom_spiflash_legacy_data);
+        if (ret != 0) {
+            goto out;
+        }
+        /* One timeout budget covers both waits */
+        int tries = 0;
+        while (REG_READ(SPI0_MEM_XTS_STATE_REG) != 2 && tries != 100000) {
+            tries++;
+        }
+        if (tries == 100000) {
+            ret = 2;
+            goto out;
+        }
+        esp_rom_spiflash_wait_idle();
+        REG_SET_BIT(SPI0_MEM_XTS_RELEASE_REG, 1);
+        while (REG_READ(SPI0_MEM_XTS_STATE_REG) != 3 && tries != 100000) {
+            tries++;
+        }
+        if (tries == 100000) {
+            ret = 2;
+            goto out;
+        }
+        ret = esp_rom_spiflash_wait_idle();
+        if (ret != 0) {
+            goto out;
+        }
+        REG_WRITE(SPI1_MEM_CMD_REG, cmd);
+        rom_spi_flash_cb_t *cb = rom_spiflash_legacy_funcs;
+        while (REG_READ(SPI1_MEM_CMD_REG) != 0) {
+            if (cb->check_sus_cb) {
+                cb->check_sus_cb();
+            }
+        }
+        REG_SET_BIT(SPI0_MEM_XTS_DESTROY_REG, 1);
+        len -= block;
+        src += block;
+        flash_addr += block;
+    }
+    ret = esp_rom_spiflash_wait_idle();
+
+out:
+    esp_rom_spiflash_write_encrypted_disable();
+    return ret;
+}
+
 int SPI_sector_erase(rom_spiflash_chip_t *flashchip, uint32_t sector_addr)
 {
     if (sector_addr % flashchip->sector_size != 0u) {
@@ -270,8 +357,8 @@ int SPI_sector_erase(rom_spiflash_chip_t *flashchip, uint32_t sector_addr)
     REG_WRITE(SPI1_MEM_CMD_REG, 0x01020000u);
     rom_spi_flash_cb_t *cb;
     while (cb = rom_spiflash_legacy_funcs, REG_READ(SPI1_MEM_CMD_REG) != 0u) {
-        if (cb->chip_erase_cb) {
-            cb->chip_erase_cb();
+        if (cb->check_sus_cb) {
+            cb->check_sus_cb();
         }
     }
     Wait_SPI_Idle(flashchip);
@@ -285,8 +372,8 @@ int SPI_block_erase(rom_spiflash_chip_t *flashchip, uint32_t block_addr)
     REG_WRITE(SPI1_MEM_CMD_REG, 0x00820000u);
     rom_spi_flash_cb_t *cb;
     while (cb = rom_spiflash_legacy_funcs, REG_READ(SPI1_MEM_CMD_REG) != 0u) {
-        if (cb->chip_erase_cb) {
-            cb->chip_erase_cb();
+        if (cb->check_sus_cb) {
+            cb->check_sus_cb();
         }
     }
     Wait_SPI_Idle(flashchip);
@@ -332,8 +419,8 @@ void esp_rom_spi_flash_send_resume(void)
     REG_SET_BIT(SPI1_MEM_SUSP_CTRL_REG, 1u);
     while (REG_READ(SPI1_MEM_SUSP_CTRL_REG) & 1u) {
         rom_spi_flash_cb_t *cb = rom_spiflash_legacy_funcs;
-        if (cb->chip_erase_cb) {
-            cb->chip_erase_cb();
+        if (cb->check_sus_cb) {
+            cb->check_sus_cb();
         }
     }
 }
@@ -425,6 +512,115 @@ int esp_rom_spiflash_read_user_cmd(uint32_t *status, uint8_t cmd)
     spi[7] = user1;
     spi[8] = user2;
     return 0;
+}
+
+/* Sends one user command on SPI1 and waits for it. */
+static inline void spi1_user_command(uint32_t user, uint8_t cmd)
+{
+    REG_WRITE(SPI1_MEM_USER_REG, user);
+    REG_WRITE(SPI1_MEM_USER2_REG, cmd | (7u << SPI_MEM_USR_COMMAND_BITLEN_S));
+}
+
+static inline void spi1_start_and_wait(void)
+{
+    REG_WRITE(SPI1_MEM_CMD_REG, SPI_MEM_USR);
+    while (REG_READ(SPI1_MEM_CMD_REG) != 0) {
+    }
+}
+
+int SPI_Common_Command(void *cmd)
+{
+    const spi_flash_status_op_t *op = (const spi_flash_status_op_t *)cmd;
+    uint32_t read_len = op->read_len;
+    uint32_t read_high_len = 0;
+    uint32_t write_len = 0;
+    uint32_t dummy_bits = 0;
+
+    if (op->check_only) {
+        dummy_bits = op->dummy_bytes * 8;
+        if (read_len == 0 || read_len == 3) {
+            return 1;
+        }
+    } else {
+        if (read_len == 0 || read_len == 3) {
+            return 1;
+        }
+        write_len = op->write_len;
+        if (read_len == 2) {
+            if (op->read_high_len != 0 || write_len != 2) {
+                return 1;
+            }
+        } else {
+            read_high_len = op->read_high_len;
+            if (read_high_len > 1 || write_len != read_high_len + 1) {
+                return 1;
+            }
+        }
+    }
+    int ret = !op->quiet;
+
+    Wait_SPI_Idle(rom_spiflash_legacy_data);
+    uint32_t ctrl = REG_READ(SPI1_MEM_CTRL_REG);
+    uint32_t user = REG_READ(SPI1_MEM_USER_REG);
+    uint32_t user1 = REG_READ(SPI1_MEM_USER1_REG);
+    uint32_t user2 = REG_READ(SPI1_MEM_USER2_REG);
+    REG_WRITE(SPI1_MEM_CTRL_REG, ctrl & SPI_MEM_WP_M);
+
+    uint32_t mask = op->mask;
+    if (mask == 0) {
+        /* Nothing to read back: just send read_cmd */
+        spi1_user_command(SPI_MEM_USR_COMMAND, op->read_cmd);
+        spi1_start_and_wait();
+    } else {
+        REG_WRITE(SPI1_MEM_MISO_DLEN_REG, read_len * 8 - 1);
+        uint32_t dummy = rom_spiflash_legacy_data->dummy_len_plus[1];
+        if (dummy_bits != 0) {
+            REG_WRITE(SPI1_MEM_USER_REG, SPI_MEM_USR_COMMAND | SPI_MEM_USR_MISO | SPI_MEM_USR_DUMMY);
+            REG_WRITE(SPI1_MEM_USER1_REG, dummy_bits + rom_spiflash_legacy_data->dummy_len_plus[1] - 1);
+        } else if (dummy != 0) {
+            REG_WRITE(SPI1_MEM_USER_REG, SPI_MEM_USR_COMMAND | SPI_MEM_USR_MISO | SPI_MEM_USR_DUMMY);
+            REG_WRITE(SPI1_MEM_USER1_REG, rom_spiflash_legacy_data->dummy_len_plus[1] - 1);
+        } else {
+            REG_WRITE(SPI1_MEM_USER_REG, SPI_MEM_USR_COMMAND | SPI_MEM_USR_MISO);
+        }
+        REG_WRITE(SPI1_MEM_USER2_REG, op->read_cmd | (7u << SPI_MEM_USR_COMMAND_BITLEN_S));
+        REG_WRITE(SPI1_MEM_W0_REG, 0);
+        spi1_start_and_wait();
+        uint32_t status = (uint16_t)REG_READ(SPI1_MEM_W0_REG);
+        if (read_len == 1) {
+            status &= 0xFF;
+        }
+        uint32_t high = read_high_len;
+        if (high != 0) {
+            spi1_user_command(SPI_MEM_USR_COMMAND | SPI_MEM_USR_MISO, op->read_high_cmd);
+            REG_WRITE(SPI1_MEM_W0_REG, 0);
+            spi1_start_and_wait();
+            high = REG_READ(SPI1_MEM_W0_REG) & 0xFF;
+        }
+        status |= high << 8;
+
+        uint32_t value = op->value;
+        if (op->check_only) {
+            if (value != status) {
+                ret = mask;
+            }
+            if (op->quiet) {
+                ret = 0;
+            }
+        } else if (((status ^ value) & mask) != 0) {
+            REG_WRITE(SPI1_MEM_MOSI_DLEN_REG, write_len * 8 - 1);
+            spi1_user_command(SPI_MEM_USR_COMMAND | SPI_MEM_USR_MOSI, op->write_cmd);
+            REG_WRITE(SPI1_MEM_W0_REG, value);
+            spi1_start_and_wait();
+        }
+    }
+
+    REG_WRITE(SPI1_MEM_CTRL_REG, ctrl);
+    REG_WRITE(SPI1_MEM_USER_REG, user);
+    REG_WRITE(SPI1_MEM_USER1_REG, user1);
+    REG_WRITE(SPI1_MEM_USER2_REG, user2);
+    Wait_SPI_Idle(rom_spiflash_legacy_data);
+    return ret;
 }
 
 int Wait_SPI_Idle(void *flashchip)
@@ -526,8 +722,8 @@ int _SPI_write_enable(void *flashchip)
         spi[0] = 0x40000000u;
         rom_spi_flash_cb_t *cb;
         while (cb = rom_spiflash_legacy_funcs, spi[0] != 0u) {
-            if (cb->chip_erase_cb) {
-                cb->chip_erase_cb();
+            if (cb->check_sus_cb) {
+                cb->check_sus_cb();
             }
         }
         esp_rom_spiflash_read_status(flashchip, &status);
@@ -580,8 +776,8 @@ int esp_rom_spiflash_write_status(void *flashchip, uint32_t status_value)
     REG_WRITE(SPI1_MEM_CMD_REG, 1u << 26);
     rom_spi_flash_cb_t *cb;
     while (cb = rom_spiflash_legacy_funcs, REG_READ(SPI1_MEM_CMD_REG) != 0u) {
-        if (cb->chip_erase_cb) {
-            cb->chip_erase_cb();
+        if (cb->check_sus_cb) {
+            cb->check_sus_cb();
         }
     }
     Wait_SPI_Idle(flashchip);

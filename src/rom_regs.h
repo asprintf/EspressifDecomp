@@ -531,7 +531,9 @@ extern volatile efuse_dev_t EFUSE;
 
 /* SPI memory command, user-phase and length fields */
 #define SPI_MEM_USR                                  (1u << 18)
+#define SPI_MEM_WP_M                                 (1u << 21)
 #define SPI_MEM_FLASH_RDID                           (1u << 28)
+#define SPI_MEM_FLASH_PP                             (1u << 25)
 #define SPI_MEM_FLASH_PE                             (1u << 17)
 #define SPI_MEM_USR_COMMAND                          (1u << 31)
 #define SPI_MEM_USR_ADDR                             (1u << 30)

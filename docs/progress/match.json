@@ -2873,6 +2873,14 @@
       "src": "src/spiflash.c",
       "status": "match"
     },
+    "0x4000CF3A": {
+      "name": "SPI_Common_Command",
+      "obj_insns": 151,
+      "rom_insns": 164,
+      "score": 0.0698,
+      "src": "src/spiflash.c",
+      "status": "diff"
+    },
     "0x4000D12C": {
       "name": "_SPI_write_enable",
       "obj_insns": 26,
@@ -3192,6 +3200,14 @@
       "score": 1.0,
       "src": "src/spiflash.c",
       "status": "match"
+    },
+    "0x4000DE4E": {
+      "name": "esp_rom_spiflash_write_encrypted_dest",
+      "obj_insns": 131,
+      "rom_insns": 128,
+      "score": 0.2857,
+      "src": "src/spiflash.c",
+      "status": "diff"
     },
     "0x4000DFE2": {
       "name": "esp_rom_spiflash_write_encrypted",
@@ -5740,5 +5756,5 @@
   },
   "matched": 650,
   "target": "esp32h2",
-  "total": 719
+  "total": 721
 }

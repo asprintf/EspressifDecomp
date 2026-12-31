@@ -27,6 +27,29 @@ typedef struct {
     uint8_t sig_matrix;
 } rom_spiflash_legacy_data_t;
 
+/* How to check and update a status register, as used by SPI_Common_Command(). */
+typedef struct {
+    union {
+        struct {
+            uint8_t read_len : 2;      /* bytes read by read_cmd, 1 or 2 */
+            uint8_t read_high_len : 2; /* 1 if the high byte needs read_high_cmd */
+            uint8_t write_len : 2;     /* bytes written by write_cmd */
+            uint8_t check_only : 1;
+            uint8_t quiet : 1;         /* always return 0 */
+        };
+        struct {
+            uint8_t reserved0 : 2;
+            uint8_t dummy_bytes : 4;   /* replaces the two fields above when check_only */
+            uint8_t reserved6 : 2;
+        };
+    };
+    uint8_t read_cmd;
+    uint8_t read_high_cmd;
+    uint8_t write_cmd;
+    uint16_t mask;
+    uint16_t value;
+} spi_flash_status_op_t;
+
 extern rom_spiflash_legacy_data_t *rom_spiflash_legacy_data;
 
 #ifdef __cplusplus

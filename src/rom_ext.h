@@ -50,7 +50,7 @@ int _esp_rom_spiflash_read(uint32_t src_addr, uint32_t *dest, int32_t len);
 int esp_rom_spiflash_write_encrypted(uint32_t flash_addr, const uint32_t *data, uint32_t len);
 int esp_rom_spiflash_write(uint32_t dest_addr, const uint32_t *src, int32_t len);
 int esp_rom_spiflash_write_encrypted_dest(uint32_t dest, uint32_t flash_addr, const uint32_t *data,
-                                          uint32_t len, uint32_t flag);
+                                          uint32_t len, uint32_t use_user_cmd);
 uint32_t MMU_Get_Page_Mode(void);
 uint32_t Cache_Suspend_ICache(void);
 void Cache_Enable_ICache(uint32_t autoload);

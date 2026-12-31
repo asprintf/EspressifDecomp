@@ -905,6 +905,14 @@
       "src": "src/ets_misc.c",
       "status": "match"
     },
+    "0x40004168": {
+      "name": "check_condCOUNTER.4714",
+      "obj_insns": 18,
+      "rom_insns": 18,
+      "score": 1.0,
+      "src": "src/ets_loader.c",
+      "status": "match"
+    },
     "0x400041AA": {
       "name": "check_condCOUNTER.4694",
       "obj_insns": 8,
@@ -912,6 +920,14 @@
       "score": 1.0,
       "src": "src/ets_loader.c",
       "status": "match"
+    },
+    "0x400041CC": {
+      "name": "check_condCOUNTER.4730",
+      "obj_insns": 20,
+      "rom_insns": 19,
+      "score": 0.6154,
+      "src": "src/ets_loader.c",
+      "status": "diff"
     },
     "0x40004212": {
       "name": "ets_common_command",
@@ -952,6 +968,14 @@
       "score": 1.0,
       "src": "src/ets_loader.c",
       "status": "match"
+    },
+    "0x40004510": {
+      "name": "ets_run_flash_bootloader",
+      "obj_insns": 436,
+      "rom_insns": 432,
+      "score": 0.6452,
+      "src": "src/ets_loader.c",
+      "status": "diff"
     },
     "0x40004A54": {
       "name": "crc32_le",
@@ -5794,7 +5818,7 @@
       "status": "match"
     }
   },
-  "matched": 650,
+  "matched": 651,
   "target": "esp32h2",
-  "total": 726
+  "total": 729
 }

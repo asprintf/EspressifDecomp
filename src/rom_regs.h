@@ -536,6 +536,8 @@ extern volatile efuse_dev_t EFUSE;
 #define G_SPI_SLAVE_DWNLD_BUF_ADDR                   0x4084B378u /* in _bss_start_shared_bufs */
 
 /* Debug assist and RISC-V trigger module */
+/* Where the ROM's own data begins in RAM */
+#define ROM_DATA_START                               0x4084FFC0u
 #define ASSIST_DEBUG_RCD_EN_REG                      0x600C2044u
 #define ASSIST_DEBUG_RCD_PDEBUGPC_REG                0x600C2048u
 #define LP_AON_STORE4_REG                            0x600B1010u

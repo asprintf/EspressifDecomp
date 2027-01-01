@@ -27,6 +27,10 @@ typedef struct {
     uint8_t sig_matrix;
 } rom_spiflash_legacy_data_t;
 
+/* Bits of the first byte of spi_flash_status_op_t */
+#define SPI_STATUS_OP_CHECK_ONLY    (1u << 6)
+#define SPI_STATUS_OP_QUIET         (1u << 7)
+
 /* How to check and update a status register, as used by SPI_Common_Command(). */
 typedef struct {
     union {

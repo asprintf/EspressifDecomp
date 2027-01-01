@@ -512,12 +512,6 @@ esp_rom_spiflash_result_t esp_rom_spiflash_read_user_cmd(uint32_t *status, uint8
 }
 
 /* Sends one user command on SPI1 and waits for it. */
-static inline __attribute__((always_inline)) void spi1_user_command(uint32_t user, uint8_t cmd)
-{
-    REG_WRITE(SPI1_MEM_USER_REG, user);
-    REG_WRITE(SPI1_MEM_USER2_REG, cmd | (7u << SPI_MEM_USR_COMMAND_BITLEN_S));
-}
-
 static inline __attribute__((always_inline)) void spi1_start_and_wait(void)
 {
     REG_WRITE(SPI1_MEM_CMD_REG, SPI_MEM_USR);
@@ -528,35 +522,55 @@ static inline __attribute__((always_inline)) void spi1_start_and_wait(void)
 uint16_t SPI_Common_Command(void *cmd)
 {
     const spi_flash_status_op_t *op = (const spi_flash_status_op_t *)cmd;
-    uint32_t read_len = op->read_len;
-    uint32_t read_high_len = 0;
-    uint32_t write_len = 0;
-    uint8_t dummy_bits = 0;
-    int check_only = op->check_only;
+    uint32_t flags = *(const uint8_t *)cmd; /* the bit-fields of op, read at once */
+    int len = flags & 3;
+    uint16_t checked_len = len;
+    uint16_t read_len;
+    uint16_t read_high_len;
+    uint16_t write_len;
+    int dummy_bits;
 
-    if (check_only) {
-        dummy_bits = op->dummy_bytes * 8;
-        if (read_len == 0 || read_len == 3) {
+    if (flags & SPI_STATUS_OP_CHECK_ONLY) {
+        int dummy_bytes = (flags >> 2) & 0xF;
+        read_len = checked_len;
+        read_high_len = 0;
+        write_len = 0;
+        dummy_bits = dummy_bytes * 8;
+        if (checked_len == 3 || checked_len == 0) {
             return 1;
         }
     } else {
-        if (read_len == 0 || read_len == 3) {
+        uint8_t high = (flags >> 2) & 3;
+        uint8_t write = (flags >> 4) & 3;
+        uint16_t checked_high = high;
+        uint16_t checked_write = write;
+
+        if (checked_len == 0) {
             return 1;
         }
-        write_len = op->write_len;
-        if (read_len == 2) {
-            if (op->read_high_len != 0 || write_len != 2) {
+        if (checked_len == 3) {
+            return 1;
+        }
+        dummy_bits = 0;
+        if (checked_len == 2) {
+            if (checked_high == 0 && checked_write == checked_len) {
+                read_len = 2;
+                read_high_len = 0;
+                write_len = write;
+            } else {
                 return 1;
             }
         } else {
-            read_high_len = op->read_high_len;
-            if (read_high_len > 1 || write_len != read_high_len + 1) {
+            if (checked_high <= 1 && checked_write == (checked_high ? 2 : 1)) {
+                read_len = checked_len;
+                read_high_len = high;
+                write_len = (checked_high != 0) + 1;
+            } else {
                 return 1;
             }
         }
     }
-    int quiet = op->quiet;
-    uint16_t ret = !quiet;
+    uint16_t ret = !(flags & SPI_STATUS_OP_QUIET);
 
     Wait_SPI_Idle(rom_spiflash_legacy_data);
     uint32_t ctrl = REG_READ(SPI1_MEM_CTRL_REG);
@@ -568,19 +582,21 @@ uint16_t SPI_Common_Command(void *cmd)
     uint32_t mask = op->mask;
     if (mask == 0) {
         /* Nothing to read back: just send read_cmd */
-        spi1_user_command(SPI_MEM_USR_COMMAND, op->read_cmd);
+        REG_WRITE(SPI1_MEM_USER_REG, SPI_MEM_USR_COMMAND);
+        REG_WRITE(SPI1_MEM_USER2_REG, op->read_cmd | (7u << SPI_MEM_USR_COMMAND_BITLEN_S));
         spi1_start_and_wait();
     } else {
         REG_WRITE(SPI1_MEM_MISO_DLEN_REG, read_len * 8 - 1);
-        uint32_t dummy = rom_spiflash_legacy_data->dummy_len_plus[1];
-        if (dummy_bits != 0) {
+        if (dummy_bits == 0) {
+            if (rom_spiflash_legacy_data->dummy_len_plus[1] == 0) {
+                REG_WRITE(SPI1_MEM_USER_REG, SPI_MEM_USR_COMMAND | SPI_MEM_USR_MISO);
+            } else {
+                REG_WRITE(SPI1_MEM_USER_REG, SPI_MEM_USR_COMMAND | SPI_MEM_USR_MISO | SPI_MEM_USR_DUMMY);
+                REG_WRITE(SPI1_MEM_USER1_REG, rom_spiflash_legacy_data->dummy_len_plus[1] - 1);
+            }
+        } else {
             REG_WRITE(SPI1_MEM_USER_REG, SPI_MEM_USR_COMMAND | SPI_MEM_USR_MISO | SPI_MEM_USR_DUMMY);
             REG_WRITE(SPI1_MEM_USER1_REG, dummy_bits + rom_spiflash_legacy_data->dummy_len_plus[1] - 1);
-        } else if (dummy != 0) {
-            REG_WRITE(SPI1_MEM_USER_REG, SPI_MEM_USR_COMMAND | SPI_MEM_USR_MISO | SPI_MEM_USR_DUMMY);
-            REG_WRITE(SPI1_MEM_USER1_REG, rom_spiflash_legacy_data->dummy_len_plus[1] - 1);
-        } else {
-            REG_WRITE(SPI1_MEM_USER_REG, SPI_MEM_USR_COMMAND | SPI_MEM_USR_MISO);
         }
         REG_WRITE(SPI1_MEM_USER2_REG, op->read_cmd | (7u << SPI_MEM_USR_COMMAND_BITLEN_S));
         REG_WRITE(SPI1_MEM_W0_REG, 0);
@@ -589,9 +605,10 @@ uint16_t SPI_Common_Command(void *cmd)
         if (read_len == 1) {
             status &= 0xFF;
         }
-        uint32_t high = read_high_len;
-        if (high != 0) {
-            spi1_user_command(SPI_MEM_USR_COMMAND | SPI_MEM_USR_MISO, op->read_high_cmd);
+        uint16_t high = 0;
+        if (read_high_len != 0) {
+            REG_WRITE(SPI1_MEM_USER_REG, SPI_MEM_USR_COMMAND | SPI_MEM_USR_MISO);
+            REG_WRITE(SPI1_MEM_USER2_REG, op->read_high_cmd | (7u << SPI_MEM_USR_COMMAND_BITLEN_S));
             REG_WRITE(SPI1_MEM_W0_REG, 0);
             spi1_start_and_wait();
             high = REG_READ(SPI1_MEM_W0_REG) & 0xFF;
@@ -599,16 +616,17 @@ uint16_t SPI_Common_Command(void *cmd)
         status |= high << 8;
 
         uint32_t value = op->value;
-        if (check_only) {
+        if (flags & SPI_STATUS_OP_CHECK_ONLY) {
             if (value != status) {
                 ret = mask;
             }
-            if (quiet) {
+            if (flags & SPI_STATUS_OP_QUIET) {
                 ret = 0;
             }
         } else if (((status ^ value) & mask) != 0) {
             REG_WRITE(SPI1_MEM_MOSI_DLEN_REG, write_len * 8 - 1);
-            spi1_user_command(SPI_MEM_USR_COMMAND | SPI_MEM_USR_MOSI, op->write_cmd);
+            REG_WRITE(SPI1_MEM_USER_REG, SPI_MEM_USR_COMMAND | SPI_MEM_USR_MOSI);
+            REG_WRITE(SPI1_MEM_USER2_REG, op->write_cmd | (7u << SPI_MEM_USR_COMMAND_BITLEN_S));
             REG_WRITE(SPI1_MEM_W0_REG, value);
             spi1_start_and_wait();
         }

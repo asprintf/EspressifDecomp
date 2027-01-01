@@ -422,6 +422,23 @@ extern volatile efuse_dev_t EFUSE;
 #define SPI1_MEM_RD_STATUS_REG                       0x6000302Cu
 #define SPI1_MEM_W0_REG                              0x60003058u
 #define INTMTX_CORE0_UART1_INTR_MAP_REG              0x60010088u
+/* Interrupt registers of GDMA channel 0 */
+typedef union {
+    struct {
+        uint32_t in_done: 1;
+        uint32_t in_suc_eof: 1;
+        uint32_t reserved_2: 30;
+    };
+    uint32_t val;
+} gdma_in_int_t;
+
+extern volatile struct {
+    gdma_in_int_t raw;
+    gdma_in_int_t st;
+    gdma_in_int_t ena;
+    gdma_in_int_t clr;
+} GDMA;
+
 #define GDMA_IN_INT_RAW_CH0_REG                      0x60080000u
 #define DR_REG_SPI2_BASE                             0x60081000u
 #define SPI2_DMA_CONF_REG                            (DR_REG_SPI2_BASE + 0x30u)

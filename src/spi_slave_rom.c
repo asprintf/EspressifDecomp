@@ -182,9 +182,9 @@ void spi_slave_rom_isr_handler(void *arg)
     spi_slave_state_t *state = (spi_slave_state_t *)arg;
 
     if ((REG_READ(SPI2_DMA_INT_RAW_REG) >> 9) & 1) {
-        while (!((REG_READ(GDMA_IN_INT_RAW_CH0_REG) >> 1) & 1)) {
+        while (!GDMA.raw.in_suc_eof) {
         }
-        REG_SET_BIT(GDMA_IN_INT_CLR_CH0_REG, GDMA_IN_SUC_EOF_INT);
+        GDMA.clr.in_suc_eof = 1;
         REG_SET_BIT(SPI2_DMA_INT_CLR_REG, SPI2_CMD7_INT);
         REG_WRITE(SPI2_W1_REG, state->rx_state);
     }
@@ -196,14 +196,19 @@ void spi_slave_rom_isr_handler(void *arg)
         REG_WRITE(SPI2_W2_REG, state->tx_state);
         state->tx_busy = 0;
     }
-    if (REG_READ(SPI2_DMA_INT_RAW_REG) & SPI2_CMDA_INT) {
+    if ((REG_READ(SPI2_DMA_INT_RAW_REG) >> 11) & 1) {
         REG_SET_BIT(SPI2_DMA_INT_CLR_REG, SPI2_CMDA_INT);
         (void)REG_READ(SPI2_SLAVE1_REG);
         uint32_t cmd = REG_READ(SPI2_W3_REG);
-        if (cmd == 0xA5) {
-            REG_WRITE(SPI2_W3_REG, cmd);
-        } else if (cmd == 0xFE) {
+        switch (cmd) {
+        case 0xFE:
             software_reset();
+            break;
+        case 0xA5:
+            REG_WRITE(SPI2_W3_REG, cmd);
+            break;
+        default:
+            break;
         }
     }
 }

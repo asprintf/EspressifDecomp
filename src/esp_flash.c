@@ -509,29 +509,37 @@ int esp_flash_write(esp_flash_t *chip, const void *buffer, uint32_t address, uin
         if (chip->chip_drv->yield != NULL) {
             err = chip->chip_drv->yield(chip, 0);
             if (err != ESP_OK) {
-                break;
+                goto bus_free;
             }
         }
         err = esp_flash_api_funcs->start(chip);
         if (err != ESP_OK) {
-            break;
+            goto bus_free;
         }
+        bus_acquired = true;
+
         err = chip->chip_drv->write(chip, write_buf, write_addr, write_len);
         len_remain -= write_len;
-        if (err != ESP_OK || len_remain == 0) {
-            bus_acquired = true;
-            break;
+        if (err != ESP_OK) {
+            goto finish;
+        }
+        if (len_remain == 0) {
+            goto finish;
         }
 
         err = esp_flash_api_funcs->end(chip, err);
+        bus_acquired = false;
         if (err != ESP_OK) {
-            break;
+            goto bus_free;
         }
 
         write_addr += write_len;
         buffer = (void *)((intptr_t)buffer + write_len);
     }
 
+bus_free:
+    bus_acquired = false;
+finish:
     if (chip->host->driver->flush_cache != NULL) {
         int flush_cache_err = chip->host->driver->flush_cache(chip->host, address, length);
         if (err == ESP_OK) {

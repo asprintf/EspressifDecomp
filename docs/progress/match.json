@@ -99,11 +99,11 @@
     },
     "0x40000ECE": {
       "name": "ets_bigint_multiply",
-      "obj_insns": 38,
+      "obj_insns": 39,
       "rom_insns": 39,
-      "score": 0.7532,
+      "score": 1.0,
       "src": "src/ets_bigint.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x40000F44": {
       "name": "ets_bigint_modmult",
@@ -2939,9 +2939,9 @@
     },
     "0x4000CF3A": {
       "name": "SPI_Common_Command",
-      "obj_insns": 158,
+      "obj_insns": 168,
       "rom_insns": 164,
-      "score": 0.4845,
+      "score": 0.6687,
       "src": "src/spiflash.c",
       "status": "diff"
     },
@@ -3533,9 +3533,9 @@
       "name": "esp_flash_write",
       "obj_insns": 121,
       "rom_insns": 121,
-      "score": 0.7934,
+      "score": 1.0,
       "src": "src/esp_flash.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000EB80": {
       "name": "esp_flash_write_encrypted",
@@ -4435,9 +4435,9 @@
     },
     "0x40010B3A": {
       "name": "spi_slave_rom_isr_handler",
-      "obj_insns": 58,
+      "obj_insns": 60,
       "rom_insns": 59,
-      "score": 0.735,
+      "score": 0.8908,
       "src": "src/spi_slave_rom.c",
       "status": "diff"
     },
@@ -5826,7 +5826,7 @@
       "status": "match"
     }
   },
-  "matched": 708,
+  "matched": 710,
   "target": "esp32h2",
   "total": 730
 }

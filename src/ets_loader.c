@@ -164,7 +164,7 @@ static inline __attribute__((always_inline)) bool flash_clk_div(uint32_t speed, 
     }
 }
 
-/* Send the flash commands of a command segment. `repeat` is the number of commands to send. */
+/* Send the flash commands of a command segment. repeat is the number of commands to send. */
 static inline __attribute__((always_inline)) void run_flash_commands(const loader_cmd_t *cmds, uint16_t count,
                                                                      uint16_t repeat)
 {

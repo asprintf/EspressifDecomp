@@ -2587,11 +2587,11 @@
     },
     "0x4000BA6C": {
       "name": "recv_packet",
-      "obj_insns": 109,
+      "obj_insns": 113,
       "rom_insns": 113,
-      "score": 0.4144,
+      "score": 1.0,
       "src": "src/uart_dwnld.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000BBDC": {
       "name": "RcvMsg",
@@ -5826,7 +5826,7 @@
       "status": "match"
     }
   },
-  "matched": 718,
+  "matched": 719,
   "target": "esp32h2",
   "total": 728
 }

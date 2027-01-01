@@ -552,77 +552,81 @@ int recv_packet(uint8_t *p, int len, int is_sync)
     uint8_t saved;
     int count;
 
-    if (!is_sync) {
+    if (is_sync) {
+        /* The receive state and byte count survive between calls */
+        count = UartDev.rcv_tmp;
+        if (UartDev.tx_wait == 2) {
+            while (uart_rx_readbuff(&UartDev.rcv_buff, &ch) == 0) {
+                if (ch == SLIP_END) {
+                    UartDev.tx_wait = 3;
+                    goto start;
+                }
+            }
+            if (ch != SLIP_END) {
+                return 0;
+            }
+        }
+    } else {
         do {
             while (uart_rx_readbuff(&UartDev.rcv_buff, &ch) == 1) {
             }
         } while (ch != SLIP_END);
         count = 0;
-    } else {
-        /* The download mode's baud rate state and byte count survive between calls */
-        count = UartDev.rcv_tmp;
-        if (UartDev.tx_wait == 2) {
-            for (;;) {
-                if (uart_rx_readbuff(&UartDev.rcv_buff, &ch) != 0) {
-                    if (ch != SLIP_END) {
-                        return 0;
-                    }
-                    break;
-                }
-                if (ch == SLIP_END) {
-                    UartDev.tx_wait = 3;
-                    break;
-                }
-            }
-        }
     }
 
+start:
     saved = 0;
     for (;;) {
-        if (uart_rx_readbuff(&UartDev.rcv_buff, &ch) != 0) {
-            if (is_sync) {
-                return count;
-            }
-            continue;
-        }
-        if (is_sync && UartDev.tx_wait == 4) {
-            saved = ch;
-            ch = SLIP_ESC;
-        }
-        if (ch == SLIP_END) {
-            if (count == 0) {
-                continue;
-            }
-            if (is_sync) {
-                UartDev.rcv_tmp = 0;
-                UartDev.tx_wait = 2;
-            }
-            return count;
-        }
-        if (ch == SLIP_ESC) {
-            if (!is_sync) {
-                while (uart_rx_readbuff(&UartDev.rcv_buff, &ch) == 1) {
-                }
-            } else if (UartDev.tx_wait == 3) {
-                UartDev.tx_wait = 4;
-                if (uart_rx_readbuff(&UartDev.rcv_buff, &ch) == 1) {
-                    return count;
-                }
-            } else {
-                ch = saved;
-            }
-            if (ch == SLIP_ESC_END) {
-                ch = SLIP_END;
-            } else if (ch == SLIP_ESC_ESC) {
+        if (uart_rx_readbuff(&UartDev.rcv_buff, &ch) == 0) {
+            if (is_sync && UartDev.tx_wait == 4) {
+                saved = ch;
                 ch = SLIP_ESC;
             }
-            if (is_sync) {
-                UartDev.tx_wait = 3;
+            switch (ch) {
+            case SLIP_END:
+                if (count == 0) {
+                    continue;
+                }
+                if (is_sync) {
+                    UartDev.rcv_tmp = 0;
+                    UartDev.tx_wait = 2;
+                }
+                return count;
+            case SLIP_ESC:
+                if (!is_sync) {
+                    while (uart_rx_readbuff(&UartDev.rcv_buff, &ch) == 1) {
+                    }
+                } else if (UartDev.tx_wait == 3) {
+                    UartDev.tx_wait = 4;
+                    if (uart_rx_readbuff(&UartDev.rcv_buff, &ch) == 1) {
+                        return 0;
+                    }
+                } else {
+                    ch = saved;
+                }
+                switch (ch) {
+                case SLIP_ESC_END:
+                    ch = SLIP_END;
+                    break;
+                case SLIP_ESC_ESC:
+                    ch = SLIP_ESC;
+                    break;
+                default:
+                    break;
+                }
+                if (is_sync) {
+                    UartDev.tx_wait = 3;
+                }
+                break;
+            default:
+                break;
             }
-        }
-        if (count < len) {
-            p[count++] = ch;
-            UartDev.rcv_tmp++;
+            if (count < len) {
+                p[count++] = ch;
+                UartDev.rcv_tmp++;
+            }
+        } else if (is_sync) {
+            return 0;
         }
     }
 }

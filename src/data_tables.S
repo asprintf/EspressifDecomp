@@ -20,6 +20,8 @@
     .section .rodata.data_tables, "a"
     .align  2
     .global _data_table_start, _data_table_end
+    /* The ROM has one more empty entry in front of the table, which start.S does not read */
+    COPY    rom_default_spiflash_legacy_data, rom_default_spiflash_legacy_data, 0x28
     .type   _data_table_start, @object
 _data_table_start:
     COPY    rom_cache_internal_table_ptr, rom_cache_internal_table_ptr, 0x00

@@ -30,11 +30,11 @@
 <circle class="f2 sep" cx="52.0" cy="60.2" r="4.5"><title>2026-12-28 written: 660</title></circle>
 <circle class="f2 sep" cx="365.5" cy="40.0" r="4.5"><title>2026-12-31 written: 728</title></circle>
 <circle class="f2 sep" cx="470.0" cy="40.0" r="4.5"><title>2027-01-01 written: 728</title></circle>
-<polyline class="l s0" points="52.0,119.2 365.5,58.1 470.0,40.9"/>
+<polyline class="l s0" points="52.0,119.2 365.5,58.1 470.0,40.6"/>
 <circle class="f0 sep" cx="52.0" cy="119.2" r="4.5"><title>2026-12-28 byte-matched: 461</title></circle>
 <circle class="f0 sep" cx="365.5" cy="58.1" r="4.5"><title>2026-12-31 byte-matched: 667</title></circle>
-<circle class="f0 sep" cx="470.0" cy="40.9" r="4.5"><title>2027-01-01 byte-matched: 725</title></circle>
+<circle class="f0 sep" cx="470.0" cy="40.6" r="4.5"><title>2027-01-01 byte-matched: 726</title></circle>
 <text font-size="12" x="480.0" y="44.0">identified <tspan class="m">728</tspan></text>
 <text font-size="12" x="480.0" y="58.0">written <tspan class="m">728</tspan></text>
-<text font-size="12" x="480.0" y="72.0">byte-matched <tspan class="m">725</tspan></text>
+<text font-size="12" x="480.0" y="72.0">byte-matched <tspan class="m">726</tspan></text>
 </svg>

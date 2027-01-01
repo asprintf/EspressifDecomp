@@ -3373,9 +3373,9 @@
       "name": "memspi_host_read_data_slicer",
       "obj_insns": 17,
       "rom_insns": 17,
-      "score": 0.9412,
+      "score": 1.0,
       "src": "src/memspi_host.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000E28A": {
       "name": "spiflash_start_default",
@@ -5826,7 +5826,7 @@
       "status": "match"
     }
   },
-  "matched": 725,
+  "matched": 726,
   "target": "esp32h2",
   "total": 728
 }

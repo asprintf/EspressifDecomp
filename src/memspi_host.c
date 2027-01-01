@@ -11,6 +11,8 @@
 #include "rom_ext.h"
 #include "rom_regs.h"
 
+static uint8_t s_spi_flash_hal_max_read_len = 64u;
+
 typedef struct spi_flash_host_inst spi_flash_host_inst_t;
 
 typedef struct {
@@ -161,7 +163,7 @@ int memspi_host_read_data_slicer(spi_flash_host_inst_t *host, uint32_t address, 
     (void)host;
     uint32_t aligned = address & ~15u;
     uint32_t slice = (len + 15u + address - aligned) & ~15u;
-    uint32_t max_len = *(const uint8_t *)G_SPI_FLASH_HAL_MAX_READ_LEN_ADDR;
+    uint32_t max_len = s_spi_flash_hal_max_read_len;
     if (slice > max_len) {
         slice = max_len;
     }
@@ -172,5 +174,5 @@ int memspi_host_read_data_slicer(spi_flash_host_inst_t *host, uint32_t address, 
 
 void memspi_host_set_max_read_len(uint8_t max_len)
 {
-    *(volatile uint8_t *)G_SPI_FLASH_HAL_MAX_READ_LEN_ADDR = max_len;
+    s_spi_flash_hal_max_read_len = max_len;
 }

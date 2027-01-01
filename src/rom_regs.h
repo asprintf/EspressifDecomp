@@ -21,7 +21,6 @@ extern "C" {
               (((uint32_t)(val) & field##_V) << field##_S))
 
 // DRAM tick rate & interrupt lock nesting counter
-#define G_TICKS_PER_US_ADDR   0x4084FFB4u
 #define G_INTR_LOCK_NEST_ADDR 0x4084F384u
 
 // Interrupt matrix base register
@@ -368,14 +367,11 @@ extern volatile efuse_dev_t EFUSE;
 #define CACHE_L1_AUTOLOAD_CTRL_REG   (CACHE_BASE + 0x134u)
 #define G_ROM_CACHE_OP_CB_ADDR       0x4084FFC8u
 #define G_ROM_CACHE_IF_PTR_ADDR      0x4084FFCCu
-#define G_IROM_MMU_END_ADDR          0x4084FF9Cu
-#define G_DROM_MMU_SIZE_ADDR         0x4084FF98u
 
 // DRAM flash globals
 #define G_ROM_FLASHCHIP_ADDR         0x4084FFECu
 #define G_ROM_SPI_FLASH_CB_ADDR      0x4084FFF0u
 #define G_ROM_SPI_FLASH_GUARD_ADDR   0x4084FFF4u
-#define G_ROM_FLASH_CACHE_EN_ADDR    0x4084FF6Cu
 #define G_ROM_MMAP_OS_FUNC_ADDR      0x4084FF78u
 #define G_ROM_MMAP_OS_ARG_ADDR       0x4084FF74u
 
@@ -404,7 +400,6 @@ extern volatile efuse_dev_t EFUSE;
 
 // Registers and ROM RAM globals named after ESP-IDF soc/esp32h2 headers
 #define G_UART_DWNLD_STATE_ADDR                      0x4084FF14u
-#define G_SPI_FLASH_HAL_MAX_READ_LEN_ADDR            0x4084FF70u
 #define SPI0_MEM_CTRL_REG                            0x60002008u
 #define SPI0_MEM_CLOCK_REG                           0x60002014u
 #define SPI0_MEM_USER_REG                            0x60002018u

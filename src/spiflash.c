@@ -525,7 +525,7 @@ static inline __attribute__((always_inline)) void spi1_start_and_wait(void)
     }
 }
 
-esp_rom_spiflash_result_t SPI_Common_Command(void *cmd)
+uint16_t SPI_Common_Command(void *cmd)
 {
     const spi_flash_status_op_t *op = (const spi_flash_status_op_t *)cmd;
     uint32_t read_len = op->read_len;
@@ -556,7 +556,7 @@ esp_rom_spiflash_result_t SPI_Common_Command(void *cmd)
         }
     }
     int quiet = op->quiet;
-    int ret = !quiet;
+    uint16_t ret = !quiet;
 
     Wait_SPI_Idle(rom_spiflash_legacy_data);
     uint32_t ctrl = REG_READ(SPI1_MEM_CTRL_REG);

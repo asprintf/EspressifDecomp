@@ -94,64 +94,59 @@ int hmac_start(uint32_t key_purpose, uint32_t key_block)
 }
 
 /* HMAC-SHA256 of a message with an eFuse key ("upstream" mode), padding the last block in software. */
-int ets_hmac_calculate_message(uint32_t key_block, const void *message, uint32_t message_len, uint8_t *hmac)
+ETS_STATUS ets_hmac_calculate_message(uint32_t key_block, const void *message, uint32_t message_len, uint8_t *hmac)
 {
     const uint8_t *msg = (const uint8_t *)message;
+    const uint32_t total_len = message_len;
 
-    uint32_t rest = message_len;
-    int err = 1;
-
-    if (msg == NULL || hmac == NULL) {
-        return err;
+    if (message == NULL || hmac == NULL) {
+        return ETS_FAILED;
     }
-    err = hmac_start(HMAC_PURPOSE_UP, key_block);
-    if (err != 0) {
-        return err;
+    int ret = hmac_start(HMAC_PURPOSE_UP, key_block);
+    if (ret != 0) {
+        return ret;
     }
 
-    while (rest >= 64u) {
+    while (message_len >= 64u) {
         hmac_write_block((const uint32_t *)msg);
         msg += 64;
-        rest -= 64u;
-        if (rest >= 64u) {
+        message_len -= 64u;
+        if (message_len >= 64u) {
             REG_WRITE(HMAC_SET_MESSAGE_ING_REG, 1u);
             hmac_wait_idle();
         }
     }
 
-    if (rest == 0u && message_len != 0u) {
+    if (message_len == 0u && total_len != 0u) {
         REG_WRITE(HMAC_SET_MESSAGE_END_REG, 1u);
     } else {
-        union {
-            uint8_t bytes[64];
-            uint64_t words[8];
-        } block;
+        uint8_t block[64];
         /* The bit count includes the 64-byte key block, and is stored big-endian. */
-        uint64_t bit_len = __builtin_bswap64((message_len + 64u) * 8u);
+        uint64_t bit_len = __builtin_bswap64((total_len + 64u) * 8u);
 
-        memcpy(block.bytes, msg, rest);
-        block.bytes[rest] = 0x80;
-        explicit_bzero(&block.bytes[rest + 1u], 63u - rest);
-        if (rest >= 56u) {
+        memcpy(block, msg, message_len);
+        block[message_len] = 0x80;
+        explicit_bzero(&block[message_len + 1], 63u - message_len);
+        if (message_len >= 56u) {
             REG_WRITE(HMAC_SET_MESSAGE_ING_REG, 1u);
             hmac_wait_idle();
-            hmac_write_block((const uint32_t *)block.bytes);
-            explicit_bzero(block.bytes, sizeof(block));
+            hmac_write_block((const uint32_t *)block);
+            explicit_bzero(block, sizeof(block));
         }
-        if (message_len >= 56u) {
+        if (total_len >= 56u) {
             REG_WRITE(HMAC_SET_MESSAGE_PAD_REG, 1u);
         }
-        memcpy(&block.words[7], &bit_len, sizeof(bit_len));
-        hmac_write_block((const uint32_t *)block.bytes);
-        if (message_len < 56u) {
+        __builtin_memcpy(&block[56], &bit_len, sizeof(bit_len));
+        hmac_write_block((const uint32_t *)block);
+        if (total_len < 56u) {
             REG_WRITE(HMAC_ONE_BLOCK_REG, 1u);
         }
     }
     hmac_wait_idle();
 
-    for (uint32_t i = 0; i < 32u; i += 4u) {
+    for (int i = 0; i < 32; i += 4) {
         *(uint32_t *)(hmac + i) = REG_READ(HMAC_RD_RESULT_MEM + i);
     }
     REG_WRITE(HMAC_SET_RESULT_FINISH_REG, 2u);
-    return err;
+    return ETS_OK;
 }

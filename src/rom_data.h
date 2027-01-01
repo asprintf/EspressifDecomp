@@ -27,6 +27,7 @@ struct ets_ops {
 extern const uint32_t _rom_eco_version;
 extern uint8_t _bss_start_shared_bufs[]; /* flash_dwnld_ctx_t in download mode */
 extern uint8_t g_uart_dwnld_buf[0x2000];
+extern uint32_t _data_start_c[]; /* start of the RAM that the ROM keeps for itself */
 extern const struct ets_ops *ets_ops_table_ptr;
 
 /* Boot state set up by main(). */

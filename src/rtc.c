@@ -10,8 +10,9 @@
 #include "rom_ext.h"
 #include "rom_regs.h"
 
-uint32_t rtc_get_reset_reason(void)
+uint32_t rtc_get_reset_reason(int cpu_no)
 {
+    (void)cpu_no;
     return REG_READ(LP_AON_RESET_CAUSE) & 0x1Fu;
 }
 

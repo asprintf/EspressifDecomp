@@ -122,12 +122,12 @@ void ets_run_direct_boot(void)
     }
 }
 
-int ets_common_command(const uint32_t *cmd)
+uint16_t ets_common_command(const uint32_t *cmd)
 {
     uint32_t local_cmd[2];
     memcpy(local_cmd, cmd, sizeof(local_cmd));
     uint32_t autoload = Cache_Suspend_ICache();
-    int ret = SPI_Common_Command(local_cmd);
+    uint16_t ret = SPI_Common_Command(local_cmd);
     Cache_Enable_ICache(autoload);
     return ret;
 }
@@ -265,28 +265,7 @@ int ets_run_flash_bootloader(void)
         ets_sha_update(&ctx, &segment, sizeof(segment), 0);
         offset += sizeof(segment);
 
-        if ((int)segment.load_addr >= 0) {
-            ets_printf("load:0x%08x,len:0x%x\n", segment.load_addr, segment.data_len);
-            if ((segment.data_len & 3) || (segment.load_addr & 3) || segment.data_len > 0x100000) {
-                ets_printf("Invalid image block, can't boot.\n");
-                return 1;
-            }
-            register uint32_t sp __asm__("sp");
-            uint32_t end = segment.load_addr + segment.data_len;
-            if (end > sp - 1024 && segment.load_addr < ROM_DATA_START) {
-                ets_printf("region 0x%08x-0x%08x overlaps 0x%08x-%p, can't load\n",
-                           segment.load_addr, end, sp - 1024, (void *)ROM_DATA_START);
-                return 1;
-            }
-            const uint32_t *src = ets_loader_map_range(&map, offset, segment.data_len, true);
-            uint32_t *dst = (uint32_t *)segment.load_addr;
-            for (uint32_t i = 0; i < segment.data_len / 4; i++) {
-                uint32_t word = src[i];
-                checksum ^= word;
-                dst[i] = word;
-            }
-            ets_sha_update(&ctx, (const void *)segment.load_addr, segment.data_len, 0);
-        } else {
+        if ((int)segment.load_addr < 0) {
             /* A segment of flash commands, followed by the read mode to switch to */
             data = ets_loader_map_range(&map, offset, segment.data_len, true);
             if ((segment.data_len + 8) & 0xF) {
@@ -297,11 +276,12 @@ int ets_run_flash_bootloader(void)
             uint16_t repeat = (uint8_t)(segment.load_addr >> 16);
             uint16_t status = 0;
             const loader_cmd_t *cmds = (const loader_cmd_t *)data;
-            for (uint16_t i = 0; i != count; i++) {
+            const loader_cmd_t *cmd = cmds;
+            for (uint16_t i = 0; i != count; i++, cmd++) {
                 if (repeat != 0) {
                     repeat--;
                     if (status == 0) {
-                        status = ets_common_command(cmds[i].first);
+                        status = ets_common_command(cmd->first);
                         if (status == 0) {
                             repeat = 0;
                         }
@@ -310,7 +290,7 @@ int ets_run_flash_bootloader(void)
                     if (repeat != 0) {
                         repeat--;
                         if (status == 0) {
-                            status = ets_common_command(cmds[i].second);
+                            status = ets_common_command(cmd->second);
                             if (status == 0) {
                                 repeat = 0;
                             }
@@ -323,11 +303,11 @@ int ets_run_flash_bootloader(void)
                 ets_common_command(cmds[count].first);
             }
 
-            uint32_t mode = segment.load_addr & 0xFF;
+            uint32_t speed = (segment.load_addr >> 8) & 0xF;
+            uint8_t mode = segment.load_addr;
             if (mode > 10) {
                 mode = 10;
             }
-            uint32_t speed = (segment.load_addr >> 8) & 0xF;
             uint8_t clk_div = 1;
             if (speed <= 2) {
                 clk_div = speed + 2;
@@ -340,6 +320,28 @@ int ets_run_flash_bootloader(void)
             ets_printf("mode:%s, clock div:%d\n", spi_modes[mode], clk_div);
             spi_common_set_dummy_output(mode);
             ets_sha_update(&ctx, data, segment.data_len, 0);
+        } else {
+            ets_printf("load:0x%08x,len:0x%x\n", segment.load_addr, segment.data_len);
+            if ((segment.data_len & 3) || (segment.load_addr & 3) || segment.data_len > 0x100000) {
+                ets_printf("Invalid image block, can't boot.\n");
+                return 1;
+            }
+            uint32_t sp;
+            __asm__ volatile("mv %0, sp" : "=r"(sp));
+            uint32_t end = segment.load_addr + segment.data_len;
+            if (end > sp - 1024 && segment.load_addr < (uint32_t)_data_start_c) {
+                ets_printf("region 0x%08x-0x%08x overlaps 0x%08x-%p, can't load\n",
+                           segment.load_addr, end, sp - 1024, (void *)_data_start_c);
+                return 1;
+            }
+            const uint32_t *src = ets_loader_map_range(&map, offset, segment.data_len, true);
+            uint32_t *dst = (uint32_t *)segment.load_addr;
+            for (uint32_t i = 0; i < segment.data_len / 4; i++) {
+                uint32_t word = src[i];
+                checksum ^= word;
+                dst[i] = word;
+            }
+            ets_sha_update(&ctx, (const void *)segment.load_addr, segment.data_len, 0);
         }
         offset += segment.data_len;
     }

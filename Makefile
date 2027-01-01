@@ -4,6 +4,7 @@
 #   make import-sym   generate decomp/{funcs.txt,names.tsv,data_syms.tsv} from WOKWISYM + .ld
 #   make match        per-function normalized byte match against the ROM, writes docs/progress/match.json
 #   make match-s      byte-for-byte check of src/**/*.S against the ROM
+#   make sha256       build a ROM image from src/ and compare its SHA-256 with the ROM
 #   make match-lib    fingerprint/check ROM objects against libgcc.a
 #   make permute      run C permuter: make permute FUNC=ets_delay_us
 #   make progress     regenerate badges, charts, checklist and match leaderboard
@@ -16,7 +17,7 @@ IDA_DIR ?= $(HOME)/ida-pro-9.4
 FUNC    ?=
 TIME    ?= 15
 
-.PHONY: all build import-sym match match-s match-lib permute progress toolchain ida-export clean check-rom
+.PHONY: all build import-sym match match-s match-lib sha256 permute progress toolchain ida-export clean check-rom
 
 all: build
 
@@ -37,6 +38,9 @@ match-s: check-rom
 
 match-lib: check-rom
 	python3 tools/match_lib.py $(ROM)
+
+sha256: check-rom
+	python3 tools/check_sha256.py -o $(OUT)/rom.bin
 
 permute: check-rom
 	@test -n "$(FUNC)" || { echo "usage: make permute FUNC=<name> [TIME=15]"; exit 1; }

@@ -8,10 +8,10 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">ESP32-H2 BootROM: 723/728 functions byte-matched (99.3%), 97.5% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">ESP32-H2 BootROM: 725/728 functions byte-matched (99.6%), 99.2% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">728/728 reconstructed, 0 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">723</tspan></text>
-<rect class="f2" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">written, untested <tspan class="m">5</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">725</tspan></text>
+<rect class="f2" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">written, untested <tspan class="m">3</tspan></text>
 <g><title>0x004000: 29 of 29 functions reconstructed</title>
 <rect class="f0 sep1" x="21.0" y="88.0" width="75.2" height="93.6"><title>40004C40 MD5Transform, 2312 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="21.0" y="181.6" width="75.2" height="56.5"><title>40005FFA tdefl_start_dynamic_block, 1396 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -216,7 +216,7 @@
 <rect class="f0 sep1" x="189.8" y="254.1" width="62.3" height="60.0"><title>4000A21C tlsf_memalign_offs, 1228 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="189.8" y="314.1" width="62.3" height="46.2"><title>4000AA5E tlsf_realloc, 946 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="189.8" y="360.4" width="62.3" height="42.6"><title>4000A6F6 tlsf_free, 872 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="252.0" y="254.1" width="47.0" height="35.1"><title>4000BC44 UartSecureDwnLdProc, 542 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="252.0" y="254.1" width="47.0" height="35.1"><title>4000BC44 UartSecureDwnLdProc, 542 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="299.0" y="254.1" width="31.9" height="35.1"><title>4000BA6C recv_packet, 368 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="331.0" y="254.1" width="23.8" height="35.1"><title>4000A10A tlsf_remove_pool, 274 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="252.0" y="289.2" width="28.3" height="23.2"><title>4000B45A uart_serial_init, 216 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -296,7 +296,7 @@
 <text class="m" font-size="10" x="192.8" y="251.1">0A000  80/80</text>
 </g>
 <g><title>0x00C000: 78 of 78 functions reconstructed</title>
-<rect class="f2 sep1" x="356.7" y="88.0" width="39.4" height="57.1"><title>4000C660 UartDwnLdProc, 738 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="356.7" y="88.0" width="39.4" height="57.1"><title>4000C660 UartDwnLdProc, 738 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f2 sep1" x="356.7" y="145.1" width="39.4" height="38.6"><title>4000CF3A SPI_Common_Command, 498 bytes, written, untested</title></rect>
 <rect class="f0 sep1" x="356.7" y="183.7" width="39.4" height="31.3"><title>4000DE4E esp_rom_spiflash_write_encrypted_dest, 404 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="356.7" y="215.0" width="39.4" height="25.2"><title>4000D4E0 SPI_init, 326 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -773,9 +773,7 @@
 <rect class="f0 sep1" x="797.3" y="396.2" width="1.7" height="6.8"><title>40017D10 explicit_bzero, 4 bytes, written, untested, byte-matched (GCC)</title></rect>
 </g>
 <text x="20" y="430" font-size="13" font-weight="600">Largest functions not yet byte-matched (bytes, GCC match score)</text>
-<text class="m" font-size="11" x="20" y="457">4000C660</text><text font-size="11" x="86" y="457">UartDwnLdProc</text><rect class="f1" x="250" y="448" width="420.0" height="9" rx="2"/><text font-size="11" x="676.0" y="457">738, 98.0%</text>
-<text class="m" font-size="11" x="20" y="474">4000BC44</text><text font-size="11" x="86" y="474">UartSecureDwnLdProc</text><rect class="f1" x="250" y="465" width="308.5" height="9" rx="2"/><text font-size="11" x="564.5" y="474">542, 95.2%</text>
-<text class="m" font-size="11" x="20" y="491">4000CF3A</text><text font-size="11" x="86" y="491">SPI_Common_Command</text><rect class="f1" x="250" y="482" width="283.4" height="9" rx="2"/><text font-size="11" x="539.4" y="491">498, 66.9%</text>
-<text class="m" font-size="11" x="20" y="508">400041CC</text><text font-size="11" x="86" y="508">check_condCOUNTER.4730</text><rect class="f1" x="250" y="499" width="39.8" height="9" rx="2"/><text font-size="11" x="295.8" y="508">70, 46.8%</text>
-<text class="m" font-size="11" x="20" y="525">4000E252</text><text font-size="11" x="86" y="525">memspi_host_read_data_slic</text><rect class="f1" x="250" y="516" width="31.9" height="9" rx="2"/><text font-size="11" x="287.9" y="525">56, 94.1%</text>
+<text class="m" font-size="11" x="20" y="457">4000CF3A</text><text font-size="11" x="86" y="457">SPI_Common_Command</text><rect class="f1" x="250" y="448" width="420.0" height="9" rx="2"/><text font-size="11" x="676.0" y="457">498, 66.9%</text>
+<text class="m" font-size="11" x="20" y="474">400041CC</text><text font-size="11" x="86" y="474">check_condCOUNTER.4730</text><rect class="f1" x="250" y="465" width="59.0" height="9" rx="2"/><text font-size="11" x="315.0" y="474">70, 46.8%</text>
+<text class="m" font-size="11" x="20" y="491">4000E252</text><text font-size="11" x="86" y="491">memspi_host_read_data_slic</text><rect class="f1" x="250" y="482" width="47.2" height="9" rx="2"/><text font-size="11" x="303.2" y="491">56, 94.1%</text>
 </svg>

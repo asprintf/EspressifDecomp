@@ -2619,11 +2619,11 @@
     },
     "0x4000BC44": {
       "name": "UartSecureDwnLdProc",
-      "obj_insns": 186,
+      "obj_insns": 188,
       "rom_insns": 188,
-      "score": 0.9519,
+      "score": 1.0,
       "src": "src/uart_dwnld.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000BE62": {
       "name": "check_condCOUNTER.5223",
@@ -2787,11 +2787,11 @@
     },
     "0x4000C660": {
       "name": "UartDwnLdProc",
-      "obj_insns": 255,
+      "obj_insns": 257,
       "rom_insns": 257,
-      "score": 0.9805,
+      "score": 1.0,
       "src": "src/uart_dwnld.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000C942": {
       "name": "spi_dummy_len_fix",
@@ -5826,7 +5826,7 @@
       "status": "match"
     }
   },
-  "matched": 723,
+  "matched": 725,
   "target": "esp32h2",
   "total": 728
 }

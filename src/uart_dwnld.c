@@ -742,7 +742,7 @@ ETS_STATUS UartSecureDwnLdProc(void *buf, uint32_t len)
         int tries = resp.command == 8 ? 8 : 1;
         do {
             download_disabled_check("msg_proc_secure_boot.c", 172);
-            if (SendMsg((const uint8_t *)&resp, (uint16_t)extra + 12) == 1) {
+            if (SendMsg((const uint8_t *)&resp, (uint16_t)(extra + 12)) == 1) {
                 ets_isr_mask(1u << 5);
                 return 1;
             }
@@ -902,7 +902,7 @@ ETS_STATUS UartDwnLdProc(void *buf, uint32_t len, uint32_t *entry)
         int tries = resp.command == 8 ? 8 : 1;
         do {
             check_cond_uart_dwnld_repeated();
-            if (SendMsg((const uint8_t *)&resp, (uint16_t)extra + 12) == 1) {
+            if (SendMsg((const uint8_t *)&resp, (uint16_t)(extra + 12)) == 1) {
                 ets_isr_mask(1u << 5);
                 return 1;
             }

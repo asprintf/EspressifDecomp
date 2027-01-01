@@ -1469,9 +1469,9 @@
       "name": "ets_efuse_get_mac",
       "obj_insns": 22,
       "rom_insns": 22,
-      "score": 0.1818,
+      "score": 1.0,
       "src": "src/efuse.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x40008B4A": {
       "name": "spi_flash_encryption_hal_enable",
@@ -5826,7 +5826,7 @@
       "status": "match"
     }
   },
-  "matched": 704,
+  "matched": 705,
   "target": "esp32h2",
   "total": 730
 }

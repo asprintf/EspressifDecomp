@@ -290,21 +290,21 @@ int ets_efuse_write_key(uint32_t key_block, uint32_t purpose, const void *data, 
     return ets_efuse_program(0) != 0;
 }
 
-uint8_t * ets_efuse_get_mac(uint8_t *mac)
+void ets_efuse_get_mac(uint8_t *mac)
 {
     uint32_t mac_0 = EFUSE.rd_mac_spi_sys_0.mac_0;
     uint32_t mac_1 = EFUSE.rd_mac_spi_sys_1.mac_1;
     uint32_t mac_ext = EFUSE.rd_mac_spi_sys_1.mac_ext;
 
-    mac[5] = (uint8_t)(mac_0);
-    mac[4] = (uint8_t)(mac_0 >> 8);
-    mac[3] = (uint8_t)(mac_0 >> 16);
-    mac[2] = (uint8_t)(mac_0 >> 24);
-    mac[1] = (uint8_t)(mac_1);
-    mac[0] = (uint8_t)(mac_1 >> 8);
-    mac[7] = (uint8_t)(mac_ext);
-    mac[6] = (uint8_t)(mac_ext >> 8);
-    return mac;
+    /* The extension bytes come last in the buffer, but the ROM stores them first. */
+    mac[6] = mac_ext >> 8;
+    mac[7] = mac_ext;
+    mac[0] = mac_1 >> 8;
+    mac[1] = mac_1;
+    mac[2] = mac_0 >> 24;
+    mac[3] = mac_0 >> 16;
+    mac[4] = mac_0 >> 8;
+    mac[5] = mac_0;
 }
 
 int ets_jtag_enable_temporarily(const uint8_t *hmac_key, uint32_t key_block)

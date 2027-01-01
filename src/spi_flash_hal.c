@@ -107,7 +107,7 @@ bool spi_flash_hal_host_idle(spi_flash_host_inst_t *host)
 {
     spi_mem_dev_t *dev = (spi_mem_dev_t *)host->spi;
     bool idle = spimem_flash_ll_host_idle(dev);
-    if (dev == (spi_mem_dev_t *)DR_REG_SPI1_BASE) {
+    if (dev == (spi_mem_dev_t *)SPIMEM1) {
         idle &= spimem_flash_ll_host_idle((spi_mem_dev_t *)SPIMEM0);
     }
     return idle;
@@ -130,7 +130,7 @@ uint32_t spi_flash_hal_check_status(spi_flash_host_inst_t *host)
 void spi_flash_hal_setup_auto_resume_mode(spi_flash_host_inst_t *host)
 {
     (void)host;
-    volatile uint32_t *spi0 = (volatile uint32_t *)DR_REG_SPI1_BASE;
+    volatile uint32_t *spi0 = SPIMEM1;
     spi0[39] |= (1u << 4);
     spi0[39] = (spi0[39] & 0x01FFFFFFu) | (10u << 24);
     spi0[39] |= (1u << 23);
@@ -139,7 +139,7 @@ void spi_flash_hal_setup_auto_resume_mode(spi_flash_host_inst_t *host)
 void spi_flash_hal_disable_auto_resume_mode(spi_flash_host_inst_t *host)
 {
     (void)host;
-    volatile uint32_t *spi0 = (volatile uint32_t *)DR_REG_SPI1_BASE;
+    volatile uint32_t *spi0 = SPIMEM1;
     spi0[39] &= ~(1u << 4);
     spi0[39] = (spi0[39] & 0x01FFFFFFu) | (10u << 24);
     spi0[39] &= ~(1u << 23);
@@ -240,7 +240,7 @@ static inline __attribute__((always_inline)) void spimem_flash_ll_rd_sus_cmd_set
 
 int spi_flash_hal_setup_read_suspend(spi_flash_host_inst_t *host, const flash_sus_cmd_conf_t *sus_conf)
 {
-    spi_mem_dev_t *dev = (spi_mem_dev_t *)DR_REG_SPI1_BASE;
+    spi_mem_dev_t *dev = (spi_mem_dev_t *)SPIMEM1;
 
     memcpy(host->sus_conf, sus_conf, sizeof(flash_sus_cmd_conf_t));
     spimem_flash_ll_set_read_sus_status(dev, sus_conf->sus_mask);
@@ -262,7 +262,7 @@ void spi_flash_hal_set_suspend_wait(volatile uint32_t *reg, uint32_t value)
 
 void spi_flash_hal_setup_auto_suspend_mode(void)
 {
-    volatile uint32_t *spi0 = (volatile uint32_t *)DR_REG_SPI1_BASE;
+    volatile uint32_t *spi0 = SPIMEM1;
     spi_flash_hal_set_suspend_wait(&spi0[38], 5u);
     spi0[39] |= (1u << 2);
     spi0[39] |= (1u << 3);
@@ -273,7 +273,7 @@ void spi_flash_hal_setup_auto_suspend_mode(void)
 
 void spi_flash_hal_disable_auto_suspend_mode(void)
 {
-    volatile uint32_t *spi0 = (volatile uint32_t *)DR_REG_SPI1_BASE;
+    volatile uint32_t *spi0 = SPIMEM1;
     spi_flash_hal_set_suspend_wait(&spi0[38], 5u);
     spi0[39] &= ~(1u << 2);
     spi0[39] &= ~(1u << 3);
@@ -405,7 +405,7 @@ int spi_flash_hal_configure_host_io_mode(spi_flash_host_inst_t *host, uint32_t c
                                          int dummy_cyclelen_base, uint32_t io_mode)
 {
     spi_mem_dev_t *dev = (spi_mem_dev_t *)host->spi;
-    bool is_spi1 = (dev == (spi_mem_dev_t *)DR_REG_SPI1_BASE);
+    bool is_spi1 = (dev == (spi_mem_dev_t *)SPIMEM1);
     uint32_t extra_bits = io_mode & 0xFFFF0000u;
     io_mode = io_mode & 0xFFFFu;
 

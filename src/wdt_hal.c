@@ -12,9 +12,6 @@
 #include "rom_regs.h"
 
 #define WDT_WP_KEY          0x50D83AA1u
-#define TIMG0_BASE          ((volatile uint32_t *)0x60009000u)
-#define TIMG1_BASE          ((volatile uint32_t *)0x6000A000u)
-#define LP_WDT_BASE         ((volatile uint32_t *)0x600B1C00u)
 
 #define WDT_EN_BIT          (1u << 31)
 #define RWDT_STG0_MASK      0x70000000u
@@ -98,11 +95,11 @@ void wdt_hal_init(wdt_hal_context_t *hal, uint32_t wdt_inst, uint32_t prescaler,
     memset(hal, 0, sizeof(*hal));
 
     if (wdt_inst == 1u) {
-        hal->regs = TIMG0_BASE;
+        hal->regs = TIMERG0;
     } else if (wdt_inst == 2u) {
-        hal->regs = TIMG1_BASE;
+        hal->regs = TIMERG1;
     } else {
-        hal->regs = LP_WDT_BASE;
+        hal->regs = LP_WDT;
     }
     hal->inst = wdt_inst;
 

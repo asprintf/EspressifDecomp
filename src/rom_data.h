@@ -25,8 +25,14 @@ struct ets_ops {
 };
 
 extern const uint32_t _rom_eco_version;
-extern uint8_t _bss_start_shared_bufs[]; /* flash_dwnld_ctx_t in download mode */
-extern uint8_t g_uart_dwnld_buf[0x2000];
+/* RAM the boot modes share. The ROM addresses each buffer as a field of one object. */
+typedef struct {
+    uint8_t flash_dwnld[0xC000];          /* flash_dwnld_ctx_t in download mode */
+    uint8_t uart_dwnld[0x3900];
+    uint8_t spi_slave_dwnld[0x2000];
+} rom_shared_bufs_t;
+
+extern rom_shared_bufs_t _bss_start_shared_bufs;
 extern uint32_t _data_start_c[]; /* start of the RAM that the ROM keeps for itself */
 extern const struct ets_ops *ets_ops_table_ptr;
 
@@ -52,10 +58,21 @@ extern void *(*flash_mmap_malloc_internal_cb)(uint32_t size);
 extern void (*flash_mmap_free_internal_cb)(void *ptr);
 extern volatile uint32_t SYSTIMER[];
 
+/* What the SPI slave download protocol tells the host about one direction. */
+typedef union {
+    struct {
+        uint32_t toggle : 1;      /* flips for every new buffer */
+        uint32_t initial : 1;
+        uint32_t len : 24;        /* bytes ready to transfer */
+        uint32_t reserved26 : 6;
+    };
+    uint32_t val;
+} spi_slave_link_t;
+
 /* State of the SPI slave download protocol (the start of its .data). */
 typedef struct {
-    uint32_t rx_state;
-    uint32_t tx_state;
+    spi_slave_link_t rx;
+    spi_slave_link_t tx;
     uint8_t tx_busy;
     uint32_t reserved;
 } spi_slave_state_t;

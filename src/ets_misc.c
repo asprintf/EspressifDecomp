@@ -191,9 +191,9 @@ int ets_uart_download(uint32_t *entry)
     if (ets_efuse_download_modes_disabled()) {
         status = ETS_FAILED;
     } else if (!ets_efuse_security_download_modes_enabled()) {
-        status = UartDwnLdProc(g_uart_dwnld_buf, 0x2000u, entry);
+        status = UartDwnLdProc(_bss_start_shared_bufs.uart_dwnld, 0x2000u, entry);
     } else {
-        status = UartSecureDwnLdProc(g_uart_dwnld_buf, 0x2000u);
+        status = UartSecureDwnLdProc(_bss_start_shared_bufs.uart_dwnld, 0x2000u);
     }
     return status != ETS_OK;
 }

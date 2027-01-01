@@ -73,7 +73,7 @@ int memspi_host_read_status_hs(spi_flash_host_inst_t *host, uint8_t *out_sr)
 
 int memspi_host_flush_cache(spi_flash_host_inst_t *host, uint32_t addr, uint32_t size)
 {
-    if (host->dev == (volatile uint32_t *)DR_REG_SPI1_BASE) {
+    if (host->dev == SPIMEM1) {
         spi_flash_check_and_flush_cache(addr, size);
     }
     return 0;

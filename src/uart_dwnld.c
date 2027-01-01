@@ -497,7 +497,7 @@ int UartConnCheck(uint32_t uart_no)
         UartDev.tx_wait = 2u;
     }
     ets_ops_table_ptr->delay_us(1000u);
-    if (RcvMsg(g_uart_dwnld_buf, 0x2000, 1) != 0 || ((uart_dwnld_pkt_t *)g_uart_dwnld_buf)->command != 8u || ((uart_dwnld_pkt_t *)g_uart_dwnld_buf)->direction != 0u) {
+    if (RcvMsg(_bss_start_shared_bufs.uart_dwnld, 0x2000, 1) != 0 || ((uart_dwnld_pkt_t *)_bss_start_shared_bufs.uart_dwnld)->command != 8u || ((uart_dwnld_pkt_t *)_bss_start_shared_bufs.uart_dwnld)->direction != 0u) {
         return 0;
     }
 
@@ -505,7 +505,7 @@ int UartConnCheck(uint32_t uart_no)
     resp.direction = 1u;
     resp.command = 8u;
     resp.size = 4u;
-    resp.value = ((uart_dwnld_pkt_t *)g_uart_dwnld_buf)->p0;
+    resp.value = ((uart_dwnld_pkt_t *)_bss_start_shared_bufs.uart_dwnld)->p0;
     resp.status = 0u;
     for (int retries = 8; retries != 0; retries--) {
         if (SendMsg((const uint8_t *)&resp, sizeof(resp)) == 1) {
@@ -769,7 +769,7 @@ ETS_STATUS UartSecureDwnLdProc(void *buf, uint32_t len)
 ETS_STATUS UartDwnLdProc(void *buf, uint32_t len, uint32_t *entry)
 {
     uart_dwnld_pkt_t *pkt = (uart_dwnld_pkt_t *)buf;
-    flash_dwnld_ctx_t *flash_ctx = (flash_dwnld_ctx_t *)_bss_start_shared_bufs;
+    flash_dwnld_ctx_t *flash_ctx = (flash_dwnld_ctx_t *)_bss_start_shared_bufs.flash_dwnld;
     uart_dwnld_resp_t resp;
     uart_dwnld_ctx_t ctx;
     uint32_t err;

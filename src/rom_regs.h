@@ -343,6 +343,10 @@ typedef struct {
 } efuse_dev_t;
 
 extern volatile uint32_t SPIMEM0[];
+extern volatile uint32_t SPIMEM1[];
+extern volatile uint32_t TIMERG0[];
+extern volatile uint32_t TIMERG1[];
+extern volatile uint32_t LP_WDT[];
 extern volatile efuse_dev_t EFUSE;
 
 // Cache & MMU registers
@@ -422,7 +426,7 @@ extern volatile efuse_dev_t EFUSE;
 #define SPI1_MEM_RD_STATUS_REG                       0x6000302Cu
 #define SPI1_MEM_W0_REG                              0x60003058u
 #define INTMTX_CORE0_UART1_INTR_MAP_REG              0x60010088u
-/* Interrupt registers of GDMA channel 0 */
+/* Registers of GDMA channel 0 */
 typedef union {
     struct {
         uint32_t in_done: 1;
@@ -432,14 +436,42 @@ typedef union {
     uint32_t val;
 } gdma_in_int_t;
 
+typedef union {
+    struct {
+        uint32_t out_done: 1;
+        uint32_t reserved_1: 31;
+    };
+    uint32_t val;
+} gdma_out_int_t;
+
 extern volatile struct {
-    gdma_in_int_t raw;
-    gdma_in_int_t st;
-    gdma_in_int_t ena;
-    gdma_in_int_t clr;
+    gdma_in_int_t in_raw;
+    gdma_in_int_t in_st;
+    gdma_in_int_t in_ena;
+    gdma_in_int_t in_clr;
+    uint32_t reserved_10[8];
+    gdma_out_int_t out_raw;
+    gdma_out_int_t out_st;
+    gdma_out_int_t out_ena;
+    gdma_out_int_t out_clr;
+    uint32_t reserved_40[12];
+    uint32_t in_conf0;              /* 0x70 */
+    uint32_t in_conf1;
+    uint32_t infifo_status;
+    uint32_t in_pop;
+    uint32_t in_link;               /* 0x80 */
+    uint32_t reserved_84[7];
+    uint32_t in_peri_sel;           /* 0xA0 */
+    uint32_t reserved_a4[11];
+    uint32_t out_conf0;             /* 0xD0 */
+    uint32_t out_conf1;
+    uint32_t outfifo_status;
+    uint32_t out_push;
+    uint32_t out_link;              /* 0xE0 */
+    uint32_t reserved_e4[7];
+    uint32_t out_peri_sel;          /* 0x100 */
 } GDMA;
 
-#define GDMA_IN_INT_RAW_CH0_REG                      0x60080000u
 #define DR_REG_SPI2_BASE                             0x60081000u
 #define SPI2_DMA_CONF_REG                            (DR_REG_SPI2_BASE + 0x30u)
 #define SPI2_DMA_AFIFO_RST_BITS_27                   (1u << 27)
@@ -454,19 +486,6 @@ extern volatile struct {
 #define SPI2_W2_REG                                  (DR_REG_SPI2_BASE + 0xA0u)
 #define SPI2_W3_REG                                  (DR_REG_SPI2_BASE + 0xA4u)
 #define SPI2_SLAVE1_REG                              (DR_REG_SPI2_BASE + 0xE4u)
-#define GDMA_IN_CONF0_CH0_REG                        0x60080070u
-#define GDMA_IN_CONF1_CH0_REG                        0x60080074u
-#define GDMA_IN_LINK_CH0_REG                         0x60080080u
-#define GDMA_IN_PERI_SEL_CH0_REG                     0x600800A0u
-#define GDMA_OUT_CONF0_CH0_REG                       0x600800D0u
-#define GDMA_OUT_CONF1_CH0_REG                       0x600800D4u
-#define GDMA_OUT_LINK_CH0_REG                        0x600800E0u
-#define GDMA_OUT_PERI_SEL_CH0_REG                    0x60080100u
-#define GDMA_IN_INT_CLR_CH0_REG                      0x6008000Cu
-#define GDMA_OUT_INT_RAW_CH0_REG                     0x60080030u
-#define GDMA_OUT_INT_CLR_CH0_REG                     0x6008003Cu
-#define GDMA_IN_SUC_EOF_INT                          (1u << 1)
-#define GDMA_OUT_DONE_INT                            (1u << 0)
 #define SHA_MODE_REG                                 0x60089000u
 #define SHA_START_REG                                0x60089010u
 #define SHA_CONTINUE_REG                             0x60089014u
@@ -547,7 +566,6 @@ extern volatile struct {
 #define PCR_RST_EN                                   (1u << 1)
 #define PCR_READY                                    (1u << 2)
 #define INTMTX_CORE0_SPI_INTR_2_MAP_REG              0x600100ECu
-#define G_SPI_SLAVE_DWNLD_BUF_ADDR                   0x4084B378u /* in _bss_start_shared_bufs */
 
 /* Debug assist and RISC-V trigger module */
 /* Where the ROM's own data begins in RAM */

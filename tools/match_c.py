@@ -653,10 +653,6 @@ def parse_rom_slice(
                 if m_lo and m_lo.group(2) in prev_hi_regs:
                     rd, rs, imm = m_lo.group(1), m_lo.group(2), int(m_lo.group(3))
                     hi = prev_hi_regs[rs]
-                    if imm == 0 and rd == rs and hi >= 0x60000:
-                        # Skip linker %lo(sym) == 0 no-op on page-aligned MMIO bases
-                        prev_hi_regs.pop(rs, None)
-                        continue
                     if 0x40000 <= hi < 0x4001C and ((hi << 12) + imm) in addr_names:
                         # Back-patch matching lui token to <ro-hi>
                         for bi in range(len(tokens) - 1, -1, -1):
@@ -686,35 +682,6 @@ def parse_rom_slice(
             mnem = "jal"
             ops = "x0," + ops
         tokens.append((mnem, ops.replace(" ", "")))
-    # Re-index local# targets if any %lo(sym)==0 addi no-op was skipped
-    if len(tokens) != len(insns):
-        kept_map: dict[int, int] = {}
-        new_idx = 0
-        skip_check_hi: dict[str, int] = {}
-        for old_idx, (_pc, mnem, ops) in enumerate(insns):
-            ops_nc = re.sub(r"\s*#.*$", "", ops).strip()
-            if mnem == "lui":
-                m_hi_any = re.match(r"^(x\d+),\s*0x([0-9a-f]+)$", ops_nc)
-                if m_hi_any:
-                    skip_check_hi[m_hi_any.group(1)] = int(m_hi_any.group(2), 16)
-            elif mnem == "addi":
-                m_lo = re.match(r"^(x\d+),\s*(x\d+),\s*(-?\d+)$", ops_nc)
-                if m_lo and m_lo.group(2) in skip_check_hi:
-                    rd, rs, imm = m_lo.group(1), m_lo.group(2), int(m_lo.group(3))
-                    if imm == 0 and rd == rs and skip_check_hi[rs] >= 0x60000:
-                        skip_check_hi.pop(rs, None)
-                        kept_map[old_idx] = new_idx
-                        continue
-            elif mnem not in ("sw", "sh", "sb", "c.sw", "c.sh", "c.sb", "c.swsp"):
-                m_rd = re.match(r"^(x\d+),", ops_nc)
-                if m_rd:
-                    skip_check_hi.pop(m_rd.group(1), None)
-            kept_map[old_idx] = new_idx
-            new_idx += 1
-        tokens = [
-            (m, re.sub(r"local#(\d+)", lambda lm: f"local#{kept_map.get(int(lm.group(1)), int(lm.group(1)))}", o))
-            for m, o in tokens
-        ]
     return tokens
 
 

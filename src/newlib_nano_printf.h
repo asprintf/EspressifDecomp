@@ -156,9 +156,22 @@ struct _prt_data_t {
 
 typedef int (*printf_output_t)(struct _reent *, FILE *, const char *, size_t len);
 
+struct __siov {
+    const void *iov_base;
+    size_t iov_len;
+};
+
+struct __suio {
+    struct __siov *uio_iov;
+    int uio_iovcnt;
+    size_t uio_resid;
+};
+
+int __sfvwrite_r(struct _reent *, FILE *, struct __suio *);
 int __swsetup_r(struct _reent *, FILE *);
 int __swbuf_r(struct _reent *, int, FILE *);
 void __sinit(struct _reent *);
+void _cleanup_r(struct _reent *);
 int __sfputs_r(struct _reent *ptr, FILE *fp, const char *buf, size_t len);
 int _vfiprintf_r(struct _reent *, FILE *, const char *, va_list);
 int _printf_common(struct _reent *data, struct _prt_data_t *pdata, int *realsz, FILE *fp, printf_output_t pfunc);

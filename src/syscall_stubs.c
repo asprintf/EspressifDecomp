@@ -7,6 +7,7 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include "rom_ext.h"
 
 #define G_SYSCALL_TABLE_ADDR 0x4084FFD4u
 
@@ -35,18 +36,28 @@ typedef struct {
     int (*_write_r)(void *r, int fd, const void *buf, size_t cnt);
     int (*_lseek_r)(void *r, int fd, int offset, int whence);
     int (*_read_r)(void *r, int fd, void *buf, size_t cnt);
-    void *pad[10];
+    void (*_retarget_lock_init)(void **lock);
+    void (*_retarget_lock_init_recursive)(void **lock);
+    void (*_retarget_lock_close)(void *lock);
+    void (*_retarget_lock_close_recursive)(void *lock);
+    void (*_retarget_lock_acquire)(void *lock);
+    void (*_retarget_lock_acquire_recursive)(void *lock);
+    int (*_retarget_lock_try_acquire)(void *lock);
+    int (*_retarget_lock_try_acquire_recursive)(void *lock);
+    void (*_retarget_lock_release)(void *lock);
+    void (*_retarget_lock_release_recursive)(void *lock);
     int (*_printf_float)(void *r, void *data, void *fp, int (*pfunc)(void *, void *, const char *, int),
                          void *ap);
     int (*_scanf_float)(void *r, void *data, void *fp, void *ap);
-    void *pad2;
-    void (*_lock_init_recursive)(void);
+    void (*__assert_func)(const char *file, int line, const char *func, const char *failedexpr)
+    __attribute__((__noreturn__));
+    void (*__sinit)(void *r);
     void (*_cleanup_r)(void *r);
 } syscall_stub_table_t;
 
 #define SYSCALL_TBL (*(const syscall_stub_table_t *volatile *)G_SYSCALL_TABLE_ADDR)
 
-void *__getreent(void)
+struct _reent *__getreent(void)
 {
     return SYSCALL_TBL->__getreent();
 }
@@ -56,7 +67,7 @@ void abort(void)
     SYSCALL_TBL->abort();
 }
 
-void *_malloc_r(void *r, size_t n)
+void *_malloc_r(struct _reent *r, size_t n)
 {
     return SYSCALL_TBL->_malloc_r(r, n);
 }
@@ -121,7 +132,7 @@ int _fstat_r(void *r, int fd, void *buf)
     return SYSCALL_TBL->_fstat_r(r, fd, buf);
 }
 
-void *_sbrk_r(void *r, ptrdiff_t incr)
+void *_sbrk_r(struct _reent *r, ptrdiff_t incr)
 {
     return SYSCALL_TBL->_sbrk_r(r, incr);
 }
@@ -194,6 +205,74 @@ int _printf_float(void *r, void *data, void *fp, int (*pfunc)(void *, void *, co
 int _scanf_float(void *r, void *data, void *fp, void *ap)
 {
     return SYSCALL_TBL->_scanf_float(r, data, fp, ap);
+}
+
+void __retarget_lock_init(void **lock)
+{
+    SYSCALL_TBL->_retarget_lock_init(lock);
+}
+
+void __retarget_lock_init_recursive(void **lock)
+{
+    SYSCALL_TBL->_retarget_lock_init_recursive(lock);
+}
+
+void __retarget_lock_close(void *lock)
+{
+    SYSCALL_TBL->_retarget_lock_close(lock);
+}
+
+void __retarget_lock_close_recursive(void *lock)
+{
+    SYSCALL_TBL->_retarget_lock_close_recursive(lock);
+}
+
+void __retarget_lock_acquire(void *lock)
+{
+    SYSCALL_TBL->_retarget_lock_acquire(lock);
+}
+
+void __retarget_lock_acquire_recursive(void *lock)
+{
+    SYSCALL_TBL->_retarget_lock_acquire_recursive(lock);
+}
+
+int __retarget_lock_try_acquire(void *lock)
+{
+    return SYSCALL_TBL->_retarget_lock_try_acquire(lock);
+}
+
+int __retarget_lock_try_acquire_recursive(void *lock)
+{
+    return SYSCALL_TBL->_retarget_lock_try_acquire_recursive(lock);
+}
+
+void __retarget_lock_release(void *lock)
+{
+    SYSCALL_TBL->_retarget_lock_release(lock);
+}
+
+void __retarget_lock_release_recursive(void *lock)
+{
+    SYSCALL_TBL->_retarget_lock_release_recursive(lock);
+}
+
+void __assert_func(const char *file, int line, const char *func, const char *failedexpr)
+{
+    const syscall_stub_table_t *tbl = SYSCALL_TBL;
+
+    if (tbl && tbl->__assert_func) {
+        tbl->__assert_func(file, line, func, failedexpr);
+    }
+    ets_printf("assertion \"%s\" failed: file \"%s\", line %d%s%s\n", failedexpr, file, line,
+               func ? ", function: " : "", func ? func : "");
+    for (;;) {
+    }
+}
+
+void __sinit(void *r)
+{
+    SYSCALL_TBL->__sinit(r);
 }
 
 void _cleanup_r(void *r)

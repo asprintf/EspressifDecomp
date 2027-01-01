@@ -87,6 +87,21 @@ int __sfputs_r(struct _reent *ptr, FILE *fp, const char *buf, size_t len)
     return 0;
 }
 
+/* Writes out all the pieces described by uio, then resets it */
+int __sprint_r(struct _reent *ptr, FILE *fp, struct __suio *uio)
+{
+    int err;
+
+    if (uio->uio_resid == 0) {
+        uio->uio_iovcnt = 0;
+        return 0;
+    }
+    err = __sfvwrite_r(ptr, fp, uio);
+    uio->uio_resid = 0;
+    uio->uio_iovcnt = 0;
+    return err;
+}
+
 int _vfiprintf_r(struct _reent *data, FILE *fp, const char *fmt0, va_list ap)
 {
     register char *fmt;     /* Format string. */

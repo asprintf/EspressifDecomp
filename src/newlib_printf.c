@@ -55,8 +55,3 @@ int printf(const char *__restrict fmt, ...)
     va_end(ap);
     return ret;
 }
-
-int vfiprintf(FILE *__restrict fp, const char *__restrict fmt, va_list ap)
-{
-    return _vfiprintf_r(_REENT, fp, fmt, ap);
-}

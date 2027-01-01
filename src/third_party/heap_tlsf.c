@@ -104,7 +104,7 @@ tlsf_static_assert(ALIGN_SIZE == SMALL_BLOCK_SIZE / SL_INDEX_COUNT);
 
 static inline __attribute__((__always_inline__)) size_t align_up(size_t x, size_t align)
 {
-#line 123
+#line 123 "heap_tlsf.c"
     tlsf_assert(0 == (align & (align - 1)) && "must align to a power of two");
     return (x + (align - 1)) & ~(align - 1);
 }

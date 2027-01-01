@@ -3,33 +3,107 @@
 
 usage: tools/check_sha256.py [-v] [-o IMAGE]
 
-Every source file is linked by itself, with each function at its ROM address. Strings and constant tables are linked where the ROM has the same
-content. Nothing is copied from the ROM: bytes that src/ does not produce stay zero in the image, so the hash can
-only match once the sources produce all of them. The ROM is read to find addresses and to compare.
-
-Known limit: the ROM was linked in one go, and there the linker left many calls 4 bytes long that it makes 2 bytes
-here. It shortens a call by the distance it sees while earlier code is still shrinking, so matching that needs one
-link of all files in ROM order. Until then those functions differ in length although their instructions match.
+Everything is linked at once, in ROM order: src/, and the compiler and C library objects listed in
+decomp/lib_objects.tsv, which come from the toolchain. The linker alone decides where code ends up. Strings and
+constant tables are put where the ROM has the same content. Nothing is copied from the ROM: what has no source stays
+zero, so the hash can only match once all of it is there. Functions that do not match yet are left out as well, since
+a wrong length would move all the code after them.
 
 Exit status: 0 if the hashes match, 1 if not.
 """
 import argparse
 import hashlib
+import json
 import re
 import subprocess
 import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build
 import match_c
+import match_lib
 
 ROOT = build.ROOT
 JOBS = 6
 PASSES = 4          # a table of pointers is found only after the things it points to
 SCRATCH = 0x10000000
+HELD = "__held"
+
+# The C library was compiled without -ffunction-sections: the functions of one of its files are one block of code,
+# in this order, and calls inside a block are shorter.
+UNITS = [
+    ["_strtol_l_impl", "_strtol_r", "strtol_l", "strtol"],
+    ["_strtoul_l_impl", "_strtoul_r", "strtoul_l", "strtoul"],
+    ["__sflush_r", "_fflush_r", "fflush"],
+    ["__sfputc_r", "__sfputs_r", "__sprint_r", "_vfiprintf_r", "vfiprintf"],
+    ["_printf_common", "_printf_i"],
+    ["_fprintf_r", "fprintf"],
+    ["_printf_r", "printf"],
+    ["swapfunc", "med3", "qsort"],
+    ["__itoa", "itoa"],
+    ["__swhatbuf_r", "__smakebuf_r"],
+    ["__utoa", "utoa"],
+    ["__strtok_r", "strtok_r"],
+]
+
+
+@dataclass
+class Piece:
+    obj: str
+    sec: str
+    end: int | None     # where it ends in the ROM, if known
+    name: str
+
+
+@dataclass
+class Const:
+    obj: str
+    sec: str
+    addr: int | None
+    align: int
+
+
+def held_functions(ln) -> dict[str, int]:
+    """Functions that do not match yet, under the name src/ gives them, and their ROM address."""
+    res = json.loads((ROOT / "docs/progress/match.json").read_text())["functions"]
+    out = {}
+    for addr, f in res.items():
+        if f["status"] != "match":
+            m = re.search(r"covered: " + addr + r" \S+ as (\w+)", (ROOT / f["src"]).read_text(), re.I)
+            out[m[1] if m else f["name"]] = int(addr, 16)
+    return out
+
+
+def group_units(asm: str, held: set[str]) -> str:
+    """Join the functions of each unit into one section, and rename the held ones so that nothing calls them."""
+    parts = re.split(r"(?m)^(?=\t\.section\t\.text\.)", asm)
+    funcs, tails = {}, {}
+    for i, part in enumerate(parts[1:], 1):
+        sym = re.search(r"(?m)^\t\.type\t(\S+), @function", part)
+        end = sym and re.search(r"(?m)^\t\.size\t" + re.escape(sym[1]) + r",.*\n", part)
+        if not end:
+            continue
+        base = re.sub(r"\.\d+$|\.(isra|constprop|part)\.\d+$", "", sym[1])
+        if base in held:
+            parts[i] = re.sub(r"(?m)^(\t\.(?:globl|type|size)\t)?" + re.escape(sym[1]) + r"(?=[:,\n])",
+                              lambda m: (m[1] or "") + sym[1] + HELD, part).replace(
+                                  f".-{sym[1]}\n", f".-{sym[1]}{HELD}\n")
+        else:
+            funcs[base], tails[base] = i, end.end()
+    for unit in UNITS:
+        have = [f for f in unit if f in funcs]
+        if len(have) < 2:
+            continue
+        code = [re.sub(r"^\t\.section\t.*\n", "", parts[funcs[f]][:tails[f]]) for f in have]
+        rest = "".join(parts[funcs[f]][tails[f]:] for f in have)
+        for f in have:
+            parts[funcs[f]] = ""
+        parts[funcs[have[0]]] = f'\t.section\t.text.unit.{have[0]},"ax",@progbits\n' + "".join(code) + rest
+    return "".join(parts)
 
 
 def run(*args) -> subprocess.CompletedProcess:
@@ -73,7 +147,7 @@ def split_literals(asm: str) -> str:
     return "\n".join(out)
 
 
-def compile_one(tc: Path, pre: str, cfg: dict, src: Path, out: Path) -> None:
+def compile_one(tc: Path, pre: str, cfg: dict, src: Path, out: Path, held: set[str]) -> None:
     gcc, flags = tc / f"{pre}gcc", build.file_cflags(src, cfg)
     if src.suffix == ".S":
         r = run(gcc, *flags, "-c", src, "-o", out)
@@ -81,7 +155,7 @@ def compile_one(tc: Path, pre: str, cfg: dict, src: Path, out: Path) -> None:
         asm = out.with_suffix(".s")
         r = run(gcc, *flags, "-S", src, "-o", asm)
         if r.returncode == 0:
-            asm.write_text(split_literals(asm.read_text()))
+            asm.write_text(split_literals(group_units(asm.read_text(), held)))
             r = run(gcc, *flags, "-c", asm, "-o", out)
     if r.returncode:
         raise RuntimeError(f"failed compiling {src}:\n{r.stderr}")
@@ -131,64 +205,127 @@ class Linker:
                 out[m[5]] = (int(m[1], 16), m[2], m[3])
         return out
 
-    def link(self, rel: str) -> dict:
-        """Link one source file. Returns the pieces it produces: [(address, bytes, name, kind)], and the problems."""
-        src, stem = ROOT / rel, re.sub(r"\W", "_", rel)
-        obj = self.tmp / f"{stem}.o"
-        compile_one(self.tc, self.pre, self.cfg, src, obj)
+    def compile(self, rel: str) -> Path:
+        obj = self.tmp / (re.sub(r"\W", "_", rel) + ".o")
+        compile_one(self.tc, self.pre, self.cfg, ROOT / rel, obj, self.held)
+        return obj
+
+    def add_object(self, obj: Path, ren: dict[str, str], lib_addr: int | None = None) -> None:
+        """Sort the sections of one object into code, constants and variables."""
+        self.objs.append(obj)
         secs, tab = self.sections(obj), self.symbols(obj)
-        ren = match_c.find_clone_symbols(self.tc, self.pre, obj, match_c.c_clones(src, self.names))
-        place, kind, problems = {}, {}, []
-        for sym, (off, flags, sec) in tab.items():
-            name = ren.get(sym, sym)
-            addr = self.names.get(name)
-            if "F" in flags or (sec.startswith(".text") and name in self.names):
-                if addr in self.sizes and sec not in place:
-                    place[sec], kind[sec] = addr - off, name
-        for sec in secs:
-            if re.match(r"\.(s?bss|s?data|s?rodata)", sec):
-                for off, sym in sorted((v[0], k) for k, v in tab.items() if v[2] == sec and "O" in v[1]):
-                    addr = self.syms.get(match_c._rom_static_name(sym, self.data_syms))
-                    if addr:
-                        place[sec], kind[sec] = addr - off, sym
-                        break
-        ro = [s for s in secs if re.match(r"\.s?rodata", s) and s not in place and secs[s][1]]
-        elf = self.tmp / f"{stem}.elf"
-        defined = {k for k, v in tab.items() if v[2] != "*UND*"}
-        names = "".join(f'"{k}" = {v:#x};\n' for k, v in self.syms.items() if k not in defined)
+        for k, v in tab.items():
+            if v[2] != "*UND*":
+                self.defined.add(k)
+        for sec, (_, size, align) in secs.items():
+            if not size:
+                continue
+            here = [(ren.get(k, k), v[0], v[1]) for k, v in tab.items() if v[2] == sec]
+            if sec.startswith(".text"):
+                addrs = [(off, self.code_syms[n]) for n, off, _ in here if n in self.code_syms]
+                if lib_addr is not None:
+                    self.code[lib_addr] = Piece(obj.name, sec, lib_addr + self.lib_sizes[lib_addr], obj.name)
+                elif addrs:
+                    off, start = min(addrs)     # offsets change when the linker shrinks the code, the first one does not
+                    if off:
+                        self.problems.append(f"{obj.name} {sec}: the address of its first function is not known")
+                        continue
+                    ends = [f + self.sizes[f] for _, f in addrs if f in self.sizes]
+                    name = next(n for n, _, _ in here if n in self.code_syms)
+                    inside = [a for a in self.code if start <= a < max(ends, default=start)]
+                    if len(addrs) > 1:
+                        for a in inside:        # a whole block replaces a second copy of one of its functions
+                            del self.code[a]
+                        inside = []
+                    if inside or any(a <= start < (p.end or a) for a, p in self.code.items()):
+                        self.problems.append(f"{name}: {obj.name} has a second copy, it is ignored")
+                    else:
+                        self.code[start] = Piece(obj.name, sec, max(ends) if ends else None, name)
+            elif re.match(r"\.s?rodata\.cst\d+$", sec):
+                if not any(c.sec == sec for c in self.consts):      # the linker merges equal constants of all objects
+                    self.consts.append(Const("", sec, None, align))
+            elif re.match(r"\.(s?bss|s?data|s?rodata)", sec):
+                known = [self.syms.get(match_c._rom_static_name(n, self.data_syms), 0) - off
+                         for n, off, fl in sorted(here, key=lambda h: h[1]) if "O" in fl
+                         and match_c._rom_static_name(n, self.data_syms) in self.syms]
+                (self.consts if "rodata" in sec else self.vars).append(
+                    Const(obj.name, sec, known[0] if known else None, align))
+
+    def text_script(self) -> list[str]:
+        """The one code section: every piece in ROM order. What has no source becomes a gap that holds its names."""
+        out, pos, self.gaps = [], self.rom.base, []
+        for addr in sorted(self.code):
+            piece = self.code[addr]
+            if pos is not None and addr > pos:
+                self.gaps.append((pos, addr - pos))
+                for a, n in sorted((a, n) for n, a in self.syms.items() if pos <= a < addr and n not in self.defined):
+                    if a > pos:
+                        out.append(f". += {a - pos};")
+                        pos = a
+                    out.append(f'"{n}" = .;')
+                    self.in_gap.add(n)
+                for n, a in self.held_syms.items():
+                    if a == pos:
+                        out.append(f'"{n}" = .;')
+                out.append(f". += {addr - pos};")
+            out.append(f'KEEP(*{piece.obj}("{piece.sec}"))')
+            pos = piece.end
+        return out
+
+    def link(self) -> Path:
+        """Link everything at once: the linker sizes the calls while the code shrinks, as it did for the ROM."""
+        text = self.text_script()
+        out = [f".text {self.rom.base:#x} : {{\n" + "\n".join(text) + "\n}"]
+        out += [f'.v{i} {c.addr or SCRATCH * 2 + i * 0x10000:#x} (NOLOAD) : {{ KEEP(*{c.obj}("{c.sec}")) }}'
+                for i, c in enumerate(self.vars)]
+        out += [f'.c{i} {c.addr or SCRATCH * 3 + i * 0x10000:#x} : {{ KEEP(*{c.obj}("{c.sec}")) }}'
+                for i, c in enumerate(self.consts)]
+        out.append(f".rest {SCRATCH:#x} : {{ *(.text .text.*) }}")
+        out.append("/DISCARD/ : { *(.comment .riscv.attributes .eh_frame*) }")
+        names = "".join(f'"{k}" = {v:#x};\n' for k, v in self.syms.items() if k not in self.defined and k not in self.in_gap)
+        script, elf = self.tmp / "rom.ld", self.tmp / "rom.elf"
+        script.write_text(names + "SECTIONS {\n" + "\n".join(out) + "\n}\n")
+        elf.unlink(missing_ok=True)
+        r = run(self.tool("ld"), "-T", script, "-e", "0", "--no-check-sections", "--no-warn-mismatch", "-z", "muldefs",
+                "--unresolved-symbols=ignore-all", "-Map", self.tmp / "rom.map", *self.objs, "-o", elf)
+        if not elf.exists():
+            sys.exit("link failed:\n" + r.stderr[:2000])
+        return elf
+
+    def build(self, held: dict[str, int]) -> Path:
+        """held: functions left out because they are known not to match; their wrong length would move all later code."""
+        self.held, self.held_syms = set(held), {}
+        self.code: dict[int, Piece] = {}
+        self.consts, self.vars, self.objs, self.problems = [], [], [], []
+        self.defined, self.in_gap = set(), set()
+        self.lib_sizes, libs = {}, {p.name: p for p in match_lib.find_target_libs(self.tc, self.pre, self.cfg)}
+        self.code_syms = {n: a for n, a in self.syms.items() if self.rom.base <= a < self.rom.text_end}
+        rels = sorted(str(p.relative_to(ROOT)) for e in ("*.c", "*.S") for p in (ROOT / "src").rglob(e))
+        with ThreadPoolExecutor(JOBS) as ex:
+            objs = list(ex.map(self.compile, rels))
+        for rel, obj in zip(rels, objs):
+            ren = match_c.find_clone_symbols(self.tc, self.pre, obj, match_c.c_clones(ROOT / rel, self.names))
+            for sym in self.symbols(obj):
+                if sym.endswith(HELD) and (name := next((h for h in held if re.sub(r"\.\d+$", "", sym[:-len(HELD)]) == h), None)):
+                    self.held_syms[sym[:-len(HELD)]] = held[name]
+            self.add_object(obj, ren)
+        for row in (ROOT / "decomp/lib_objects.tsv").read_text().splitlines()[1:]:
+            addr, size, lib, member = row.split("\t")
+            self.lib_sizes[int(addr, 16)] = int(size)
+            obj = self.tmp / f"{Path(lib).stem}_{member}"
+            run(self.tool("ar"), "x", libs[lib], member, "--output", self.tmp)
+            (self.tmp / member).rename(obj)
+            self.add_object(obj, {}, int(addr, 16))
         for _ in range(PASSES):
-            rest = [s for s in secs if s not in place and not s.startswith((".comment", ".riscv"))]
-            body = [f'.p{i} {a:#x} : {{ KEEP(*("{s}")) }}' for i, (s, a) in enumerate(place.items())]
-            body += [f'.q{i} {SCRATCH + i * 0x10000:#x} : {{ KEEP(*("{s}")) }}' for i, s in enumerate(rest)]
-            script = self.tmp / f"{stem}.ld"
-            script.write_text(names + "SECTIONS {\n" + "\n".join(body) +
-                              "\n/DISCARD/ : { *(.comment .riscv.attributes .eh_frame*) } }\n")
-            elf.unlink(missing_ok=True)
-            r = run(self.tool("ld"), "-T", script, "-e", "0", "--no-check-sections", "--no-warn-mismatch",
-                    "--unresolved-symbols=ignore-all", obj, "-o", elf)
-            if not elf.exists():
-                return dict(pieces=[], problems=[(rel, "link: " + r.stderr.strip()[:300])])
-            todo = [s for s in ro if s not in place]
-            near = [a for s, a in place.items() if s in ro]
-            found = {}
-            for s in todo:
-                blob = self.dump(elf, f".q{rest.index(s)}")
-                hit = self.rom.find(blob, secs[s][2], near[0] if near else None) if blob else None
-                if hit:
-                    found[s] = hit
-                    near = near or [hit]
+            elf, found = self.link(), 0
+            for i, c in enumerate(self.consts):
+                if c.addr is None and (blob := self.dump(elf, f".c{i}")):
+                    near = next((d.addr for d in self.consts if d.obj == c.obj and d.addr), None)
+                    c.addr = self.rom.find(blob, c.align, near)
+                    found += c.addr is not None
             if not found:
-                break
-            place.update(found)
-        pieces = []
-        for i, (s, a) in enumerate(place.items()):
-            if re.match(r"\.(s?bss|s?data)", s):
-                continue  # RAM
-            blob = self.dump(elf, f".p{i}")
-            if blob:
-                pieces.append((a, blob, kind.get(s, s), "code" if s in kind and not s.startswith((".rodata", ".srodata")) else "data"))
-        problems += [(rel, f"no such content in the ROM: {s} ({secs[s][1]} bytes)") for s in ro if s not in place]
-        return dict(pieces=pieces, problems=problems)
+                return elf
+        return self.link()
 
     def dump(self, elf: Path, sec: str) -> bytes:
         f = elf.with_suffix(sec + ".bin")
@@ -198,39 +335,53 @@ class Linker:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("-v", "--verbose", action="store_true", help="list every piece that differs")
+    ap.add_argument("-v", "--verbose", action="store_true", help="list everything that differs or is missing")
     ap.add_argument("-o", "--output", type=Path, help="write the image here")
     args = ap.parse_args()
     with tempfile.TemporaryDirectory() as td:
         ln = Linker(build.load_config(), Path(td))
-        rels = sorted(str(p.relative_to(ROOT)) for e in ("*.c", "*.S") for p in (ROOT / "src").rglob(e))
-        with ThreadPoolExecutor(JOBS) as ex:
-            results = list(ex.map(ln.link, rels))
-    rom = ln.rom
-    image, made = bytearray(len(rom.data)), bytearray(len(rom.data))
-    bad = []
-    for res in results:
-        for addr, blob, name, kind in res["pieces"]:
-            size = ln.sizes.get(addr, len(blob)) if kind == "code" else len(blob)
-            want = rom.at(addr, size)
-            if blob != want:
-                bad.append((addr, kind, name, len(blob), size, sum(x != y for x, y in zip(blob, want))))
+        rom = ln.rom
+        elf = ln.build(held_functions(ln))
+        image, made = bytearray(len(rom.data)), bytearray(len(rom.data))
+
+        def put(addr: int, blob: bytes) -> None:
             off = addr - rom.base
-            blob = blob[:size]  # a longer function must not run over the next one
+            blob = blob[:len(image) - off]
             image[off:off + len(blob)] = blob
             made[off:off + len(blob)] = b"\1" * len(blob)
-    total, text = len(rom.data), rom.text_end - rom.base
-    same = [m and x == y for m, x, y in zip(made, image, rom.data)]
-    print(f"code: {sum(made[:text]):6} of {text} bytes built, {sum(same[:text])} the same as the ROM")
-    print(f"data: {sum(made[text:]):6} of {total - text} bytes built, {sum(same[text:])} the same as the ROM")
-    sized = [b for b in bad if b[3] != b[4]]
-    print(f"{len(bad)} pieces differ, {len(sized)} of them in length")
+
+        text = ln.dump(elf, ".text")
+        put(rom.base, text[:rom.text_end - rom.base])
+        for pos, size in ln.gaps:
+            made[pos - rom.base:pos - rom.base + size] = bytes(size)
+        for i, c in enumerate(ln.consts):
+            if c.addr is not None:
+                put(c.addr, ln.dump(elf, f".c{i}"))
+        at = {}
+        for m in re.finditer(r"^ (\.\S+)\s+(0x[0-9a-f]+)\s+0x[0-9a-f]+ (\S+)$", (Path(td) / "rom.map").read_text(), re.M):
+            at[Path(m[3]).name, m[1]] = int(m[2], 16)
+    total, code = len(rom.data), rom.text_end - rom.base
+    wrong = [x != y for x, y in zip(image, rom.data)]
+    lost = [w and not m for w, m in zip(wrong, made)]
+    print(f"code: {sum(wrong[:code]):6} of {code} bytes differ, {sum(lost[:code])} of them have no source or are held out")
+    print(f"data: {sum(wrong[code:]):6} of {total - code} bytes differ, {sum(lost[code:])} of them have no source")
+    print(f"total {sum(wrong)} of {total} bytes differ; code ends {len(text) - code:+d} bytes from where the ROM's does")
     if args.verbose:
-        for addr, kind, name, got, size, n in sorted(bad):
-            print(f"  {addr:#x} {kind} {name}: " + (f"{got} bytes, ROM has {size}" if got != size else f"{n} of {size} bytes differ"))
-        for res in results:
-            for rel, why in res["problems"]:
-                print(f"  {rel}: {why}")
+        order = sorted(ln.code)
+        for addr, after in zip(order, order[1:] + [rom.text_end]):
+            p = ln.code[addr]
+            n = sum(wrong[addr - rom.base:(p.end or after) - rom.base])
+            moved = at.get((p.obj, p.sec), addr) - addr
+            if n or moved:
+                print(f"  {addr:#x} {p.name}: {n} bytes differ" + (f", moved {moved:+d}" if moved else ""))
+        for pos, size in ln.gaps:
+            if any(rom.at(pos, size)):
+                print(f"  {pos:#x} {size} bytes of code without source")
+        for c in ln.consts:
+            if c.addr is None:
+                print(f"  {c.obj} {c.sec}: no such content in the ROM")
+        for p in ln.problems:
+            print("  " + p)
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_bytes(image)

@@ -979,11 +979,11 @@
     },
     "0x40004510": {
       "name": "ets_run_flash_bootloader",
-      "obj_insns": 434,
+      "obj_insns": 432,
       "rom_insns": 432,
-      "score": 0.7945,
+      "score": 1.0,
       "src": "src/ets_loader.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x40004A54": {
       "name": "crc32_le",
@@ -5826,7 +5826,7 @@
       "status": "match"
     }
   },
-  "matched": 705,
+  "matched": 706,
   "target": "esp32h2",
   "total": 730
 }

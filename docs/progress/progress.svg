@@ -8,14 +8,14 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">ESP32-H2 BootROM: 703/728 functions byte-matched (96.6%), 87.5% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">ESP32-H2 BootROM: 704/728 functions byte-matched (96.7%), 89.3% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">728/728 reconstructed, 7 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">703</tspan></text>
-<rect class="f2" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">written, untested <tspan class="m">25</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">704</tspan></text>
+<rect class="f2" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">written, untested <tspan class="m">24</tspan></text>
 <g><title>0x004000: 29 of 29 functions reconstructed</title>
 <rect class="f0 sep1" x="21.0" y="88.0" width="75.2" height="93.6"><title>40004C40 MD5Transform, 2312 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="21.0" y="181.6" width="75.2" height="56.5"><title>40005FFA tdefl_start_dynamic_block, 1396 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="96.2" y="88.0" width="91.5" height="44.9"><title>40004510 ets_run_flash_bootloader, 1348 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="96.2" y="88.0" width="91.5" height="44.9"><title>40004510 ets_run_flash_bootloader, 1348 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="96.2" y="132.9" width="59.8" height="35.1"><title>400056E6 tdefl_compress_lz_codes, 690 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="156.0" y="132.9" width="31.7" height="35.1"><title>4000423E ets_loader_map_range, 366 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="96.2" y="168.0" width="25.4" height="26.6"><title>40005F1C tdefl_start_static_block, 222 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -773,16 +773,16 @@
 <rect class="f0 sep1" x="797.3" y="396.2" width="1.7" height="6.8"><title>40017D10 explicit_bzero, 4 bytes, written, untested, byte-matched (GCC)</title></rect>
 </g>
 <text x="20" y="430" font-size="13" font-weight="600">Largest functions not yet byte-matched (bytes, GCC match score)</text>
-<text class="m" font-size="11" x="20" y="457">40004510</text><text font-size="11" x="86" y="457">ets_run_flash_bootloader</text><rect class="f1" x="250" y="448" width="420.0" height="9" rx="2"/><text font-size="11" x="676.0" y="457">1348, 79.5%</text>
-<text class="m" font-size="11" x="20" y="474">40002432</text><text font-size="11" x="86" y="474">main</text><rect class="f1" x="250" y="465" width="383.2" height="9" rx="2"/><text font-size="11" x="639.2" y="474">1230, 99.7%</text>
-<text class="m" font-size="11" x="20" y="491">4000C660</text><text font-size="11" x="86" y="491">UartDwnLdProc</text><rect class="f1" x="250" y="482" width="229.9" height="9" rx="2"/><text font-size="11" x="485.9" y="491">738, 98.0%</text>
-<text class="m" font-size="11" x="20" y="508">4000F850</text><text font-size="11" x="86" y="508">spi_flash_mmap_pages</text><rect class="f1" x="250" y="499" width="221.2" height="9" rx="2"/><text font-size="11" x="477.2" y="508">710, 98.3%</text>
-<text class="m" font-size="11" x="20" y="525">40010C02</text><text font-size="11" x="86" y="525">spi_slave_rom_init</text><rect class="f1" x="250" y="516" width="204.4" height="9" rx="2"/><text font-size="11" x="460.4" y="525">656, 98.8%</text>
-<text class="m" font-size="11" x="20" y="542">4000BC44</text><text font-size="11" x="86" y="542">UartSecureDwnLdProc</text><rect class="f1" x="250" y="533" width="168.9" height="9" rx="2"/><text font-size="11" x="424.9" y="542">542, 95.2%</text>
-<text class="m" font-size="11" x="20" y="559">4000CF3A</text><text font-size="11" x="86" y="559">SPI_Common_Command</text><rect class="f1" x="250" y="550" width="155.2" height="9" rx="2"/><text font-size="11" x="411.2" y="559">498, 48.4%</text>
-<text class="m" font-size="11" x="20" y="576">40010E92</text><text font-size="11" x="86" y="576">spi_slave_download</text><rect class="f1" x="250" y="567" width="155.2" height="9" rx="2"/><text font-size="11" x="411.2" y="576">498, 66.2%</text>
-<text class="m" font-size="11" x="20" y="593">40008CA0</text><text font-size="11" x="86" y="593">spi_flash_hal_configure_ho</text><rect class="f1" x="250" y="584" width="126.5" height="9" rx="2"/><text font-size="11" x="382.5" y="593">406, 99.4%</text>
-<text class="m" font-size="11" x="20" y="610">4000DE4E</text><text font-size="11" x="86" y="610">esp_rom_spiflash_write_enc</text><rect class="f1" x="250" y="601" width="125.9" height="9" rx="2"/><text font-size="11" x="381.9" y="610">404, 66.9%</text>
-<text class="m" font-size="11" x="20" y="627">4000BA6C</text><text font-size="11" x="86" y="627">recv_packet</text><rect class="f1" x="250" y="618" width="114.7" height="9" rx="2"/><text font-size="11" x="370.7" y="627">368, 41.4%</text>
-<text class="m" font-size="11" x="20" y="644">40002EA8</text><text font-size="11" x="86" y="644">ets_emsa_pss_verify</text><rect class="f1" x="250" y="635" width="104.7" height="9" rx="2"/><text font-size="11" x="360.7" y="644">336, 30.7%</text>
+<text class="m" font-size="11" x="20" y="457">40002432</text><text font-size="11" x="86" y="457">main</text><rect class="f1" x="250" y="448" width="420.0" height="9" rx="2"/><text font-size="11" x="676.0" y="457">1230, 99.7%</text>
+<text class="m" font-size="11" x="20" y="474">4000C660</text><text font-size="11" x="86" y="474">UartDwnLdProc</text><rect class="f1" x="250" y="465" width="252.0" height="9" rx="2"/><text font-size="11" x="508.0" y="474">738, 98.0%</text>
+<text class="m" font-size="11" x="20" y="491">4000F850</text><text font-size="11" x="86" y="491">spi_flash_mmap_pages</text><rect class="f1" x="250" y="482" width="242.4" height="9" rx="2"/><text font-size="11" x="498.4" y="491">710, 98.3%</text>
+<text class="m" font-size="11" x="20" y="508">40010C02</text><text font-size="11" x="86" y="508">spi_slave_rom_init</text><rect class="f1" x="250" y="499" width="224.0" height="9" rx="2"/><text font-size="11" x="480.0" y="508">656, 98.8%</text>
+<text class="m" font-size="11" x="20" y="525">4000BC44</text><text font-size="11" x="86" y="525">UartSecureDwnLdProc</text><rect class="f1" x="250" y="516" width="185.1" height="9" rx="2"/><text font-size="11" x="441.1" y="525">542, 95.2%</text>
+<text class="m" font-size="11" x="20" y="542">4000CF3A</text><text font-size="11" x="86" y="542">SPI_Common_Command</text><rect class="f1" x="250" y="533" width="170.0" height="9" rx="2"/><text font-size="11" x="426.0" y="542">498, 48.4%</text>
+<text class="m" font-size="11" x="20" y="559">40010E92</text><text font-size="11" x="86" y="559">spi_slave_download</text><rect class="f1" x="250" y="550" width="170.0" height="9" rx="2"/><text font-size="11" x="426.0" y="559">498, 66.2%</text>
+<text class="m" font-size="11" x="20" y="576">40008CA0</text><text font-size="11" x="86" y="576">spi_flash_hal_configure_ho</text><rect class="f1" x="250" y="567" width="138.6" height="9" rx="2"/><text font-size="11" x="394.6" y="576">406, 99.4%</text>
+<text class="m" font-size="11" x="20" y="593">4000DE4E</text><text font-size="11" x="86" y="593">esp_rom_spiflash_write_enc</text><rect class="f1" x="250" y="584" width="138.0" height="9" rx="2"/><text font-size="11" x="394.0" y="593">404, 66.9%</text>
+<text class="m" font-size="11" x="20" y="610">4000BA6C</text><text font-size="11" x="86" y="610">recv_packet</text><rect class="f1" x="250" y="601" width="125.7" height="9" rx="2"/><text font-size="11" x="381.7" y="610">368, 41.4%</text>
+<text class="m" font-size="11" x="20" y="627">40002EA8</text><text font-size="11" x="86" y="627">ets_emsa_pss_verify</text><rect class="f1" x="250" y="618" width="114.7" height="9" rx="2"/><text font-size="11" x="370.7" y="627">336, 30.7%</text>
+<text class="m" font-size="11" x="20" y="644">4000EA60</text><text font-size="11" x="86" y="644">esp_flash_write</text><rect class="f1" x="250" y="635" width="98.3" height="9" rx="2"/><text font-size="11" x="354.3" y="644">288, 79.3%</text>
 </svg>

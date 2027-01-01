@@ -147,6 +147,57 @@ typedef struct {
 #define VERIFY_NOT_RUN      0x7533885E
 #define CHIP_ID_ESP32H2     16
 
+/* Clock divider for the flash speed in an image header. Returns false if the speed is not valid. */
+static inline __attribute__((always_inline)) bool flash_clk_div(uint32_t speed, uint8_t *clk_div)
+{
+    switch (speed) {
+    case 0:
+    case 1:
+    case 2:
+        *clk_div = speed + 2;
+        return true;
+    case 0xF:
+        *clk_div = 1;
+        return true;
+    default:
+        return false;
+    }
+}
+
+/* Send the flash commands of a command segment. `repeat` is the number of commands to send. */
+static inline __attribute__((always_inline)) void run_flash_commands(const loader_cmd_t *cmds, uint16_t count,
+                                                                     uint16_t repeat)
+{
+    uint16_t i = 0;
+    uint16_t status = 0;
+    const loader_cmd_t *cmd = cmds;
+    for (; i != count; cmd++, i++) {
+        if (repeat != 0) {
+            repeat--;
+            if (status == 0) {
+                status = ets_common_command(cmd->first);
+                if (status == 0) {
+                    repeat = 0;
+                }
+            }
+            status--;
+            if (repeat != 0) {
+                repeat--;
+                if (status == 0) {
+                    status = ets_common_command(cmd->second);
+                    if (status == 0) {
+                        repeat = 0;
+                    }
+                }
+                status--;
+            }
+        }
+    }
+    if (repeat != 0) {
+        ets_common_command(cmd->first);
+    }
+}
+
 /*
  * Load the second stage bootloader from flash offset 0 and start it. Returns only on failure,
  * or if the bootloader returns.
@@ -158,10 +209,7 @@ int ets_run_flash_bootloader(void)
         ets_image_header_t hdr;
         uint32_t entry;
     } image;
-    struct {
-        uint32_t load_addr;
-        uint32_t data_len;
-    } segment;
+    esp_segment_header_t segment;
     uint8_t ext[16];
     const uint8_t *data;
     int verify_result = VERIFY_NOT_RUN;
@@ -206,10 +254,11 @@ int ets_run_flash_bootloader(void)
         }
         esp_rom_spiflash_write_disable();
         explicit_bzero(&map, sizeof(map));
+        uint8_t header_clk_div; /* only tells whether the speed is valid */
         data = ets_loader_map_range(&map, 0, 24, false);
         memcpy(&image, data, sizeof(image));
         if (image.hdr.magic == 0xE9 && image.hdr.segment_count <= 32 && image.hdr.spi_mode <= 10
-            && (image.hdr.spi_speed <= 2 || image.hdr.spi_speed == 0xF)) {
+            && flash_clk_div(image.hdr.spi_speed, &header_clk_div)) {
             break;
         }
         if (!ets_efuse_secure_boot_enabled() && !ets_efuse_direct_boot_mode_disabled()
@@ -250,8 +299,8 @@ int ets_run_flash_bootloader(void)
         Cache_Suspend_ICache();
     }
 
-    uint32_t offset = 24;
     uint32_t checksum = 0xEF;
+    uint32_t offset = 24;
     for (uint8_t left = image.hdr.segment_count; left != 0; left--) {
         data = ets_loader_map_range(&map, offset, sizeof(segment), true);
         check_staging();
@@ -272,37 +321,7 @@ int ets_run_flash_bootloader(void)
                 ets_printf("cmd len %d\n", segment.data_len);
                 LOADER_ASSERT(false, 204);
             }
-            uint16_t count = segment.data_len >> 4;
-            uint16_t repeat = (uint8_t)(segment.load_addr >> 16);
-            uint16_t status = 0;
-            const loader_cmd_t *cmds = (const loader_cmd_t *)data;
-            const loader_cmd_t *cmd = cmds;
-            for (uint16_t i = 0; i != count; i++, cmd++) {
-                if (repeat != 0) {
-                    repeat--;
-                    if (status == 0) {
-                        status = ets_common_command(cmd->first);
-                        if (status == 0) {
-                            repeat = 0;
-                        }
-                    }
-                    status--;
-                    if (repeat != 0) {
-                        repeat--;
-                        if (status == 0) {
-                            status = ets_common_command(cmd->second);
-                            if (status == 0) {
-                                repeat = 0;
-                            }
-                        }
-                        status--;
-                    }
-                }
-            }
-            if (repeat != 0) {
-                ets_common_command(cmds[count].first);
-            }
-
+            run_flash_commands((const loader_cmd_t *)data, segment.data_len >> 4, (uint8_t)(segment.load_addr >> 16));
             uint32_t speed = (segment.load_addr >> 8) & 0xF;
             uint8_t mode = segment.load_addr;
             if (mode > 10) {
@@ -326,14 +345,16 @@ int ets_run_flash_bootloader(void)
                 ets_printf("Invalid image block, can't boot.\n");
                 return 1;
             }
+            uint32_t end = segment.load_addr + segment.data_len;
             uint32_t sp;
             __asm__ volatile("mv %0, sp" : "=r"(sp));
-            uint32_t end = segment.load_addr + segment.data_len;
-            if (end > sp - 1024 && segment.load_addr < (uint32_t)_data_start_c) {
-                ets_printf("region 0x%08x-0x%08x overlaps 0x%08x-%p, can't load\n",
-                           segment.load_addr, end, sp - 1024, (void *)_data_start_c);
-                return 1;
+            if (end <= sp - 1024 || segment.load_addr >= (uint32_t)_data_start_c) {
+                goto load;
             }
+            ets_printf("region 0x%08x-0x%08x overlaps 0x%08x-%p, can't load\n",
+                       segment.load_addr, end, sp - 1024, (void *)_data_start_c);
+            return 1;
+load:;
             const uint32_t *src = ets_loader_map_range(&map, offset, segment.data_len, true);
             uint32_t *dst = (uint32_t *)segment.load_addr;
             for (uint32_t i = 0; i < segment.data_len / 4; i++) {
@@ -341,7 +362,7 @@ int ets_run_flash_bootloader(void)
                 checksum ^= word;
                 dst[i] = word;
             }
-            ets_sha_update(&ctx, (const void *)segment.load_addr, segment.data_len, 0);
+            ets_sha_update(&ctx, dst, segment.data_len, 0);
         }
         offset += segment.data_len;
     }
@@ -355,8 +376,8 @@ int ets_run_flash_bootloader(void)
         return 1;
     }
     ets_sha_update(&ctx, data, pad, 0);
-    ets_sha_finish(&ctx, digest);
     offset += pad;
+    ets_sha_finish(&ctx, digest);
     data = ets_loader_map_range(&map, offset, sizeof(digest), true);
     if (memcmp(digest, data, sizeof(digest)) != 0) {
         ets_printf("SHA-256 comparison failed:\n");

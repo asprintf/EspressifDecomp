@@ -1,9 +1,11 @@
 /*
+ * SPDX-FileCopyrightText: 2021 Espressif Systems (Shanghai) CO LTD
  * SPDX-FileCopyrightText: 2026 EspressifDecomp contributors
  *
  * SPDX-License-Identifier: Apache-2.0
  */
 /* CFLAGS: -Os -msave-restore -fstrict-volatile-bitfields */
+/* Partly based on ESP-IDF: components/hal/systimer_hal.c */
 
 #include <stdbool.h>
 #include <stdint.h>

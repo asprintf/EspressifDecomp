@@ -1,7 +1,13 @@
 /*
+ * SPDX-FileCopyrightText: 2010-2025 Espressif Systems (Shanghai) CO LTD
  * SPDX-FileCopyrightText: 2026 EspressifDecomp contributors
  *
  * SPDX-License-Identifier: Apache-2.0
+ */
+/*
+ * Partly based on ESP-IDF:
+ * components/hal/include/hal/spi_flash_types.h
+ * components/spi_flash/include/esp_flash_chips/spi_flash_chip_driver.h
  */
 /* Types shared by the SPI flash chip drivers */
 #pragma once

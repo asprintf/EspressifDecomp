@@ -1,3 +1,4 @@
+/* CFLAGS: -Os */
 /*
  * Copyright (c) 1990 The Regents of the University of California.
  * All rights reserved.
@@ -57,7 +58,6 @@
  * NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
-/* CFLAGS: -Os */
 /* The integer-only nano vfprintf of newlib (libc/stdio/nano-vfprintf.c). */
 
 #include "newlib_nano_printf.h"

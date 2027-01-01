@@ -37,11 +37,15 @@ Follow Espressif's official ESP-IDF C coding style (AStyle OTBS) across `src/`.
 - SPDX header at top of source/header files:
   ```c
   /*
+   * SPDX-FileCopyrightText: 2022 Espressif Systems (Shanghai) CO LTD
    * SPDX-FileCopyrightText: 2026 EspressifDecomp contributors
    *
    * SPDX-License-Identifier: Apache-2.0
    */
   ```
+- If a file is based on an ESP-IDF file, use the years of that file and name it in a comment below the header.
+- Third-party code goes in `src/third_party/` with its original notices, unchanged, and a line in the README there. Put
+  `/* CFLAGS: ... */` on the first line: the build only looks for it in the first 1024 characters.
 - Header guard order: `#pragma once` → `#include`s → `#ifdef __cplusplus extern "C" { #endif`.
 - Include order: C stdlib (`<...>`) → POSIX (`<...>`) → shared headers (`"..."`) → module headers (`"..."`).
 - Single-line comments: `//`. Multi-line: `//` per line or `/* ... */`.

@@ -1,9 +1,11 @@
 /*
+ * SPDX-FileCopyrightText: 2020-2026 Espressif Systems (Shanghai) CO LTD
  * SPDX-FileCopyrightText: 2026 EspressifDecomp contributors
  *
  * SPDX-License-Identifier: Apache-2.0
  */
 /* CFLAGS: -Os -msave-restore -fno-tree-dominator-opts -fno-ipa-pure-const */
+/* Partly based on ESP-IDF: components/esp_system/port/arch/riscv/panic_arch.c */
 
 #include <stdbool.h>
 #include <stdint.h>

@@ -31,5 +31,12 @@ make match
 make progress
 ```
 
-## License
-Licensed under the [Apache License 2.0](LICENSE).
+## Credits and license
+The ESP32-H2 boot ROM was written by [Espressif Systems](https://www.espressif.com), and many names, types and functions
+here come from [ESP-IDF](https://github.com/espressif/esp-idf), which is under the Apache License 2.0. This is an
+unofficial project, not affiliated with or endorsed by Espressif.
+
+The ROM also contains newlib, TLSF, miniz and an MD5 implementation. They are in `src/third_party/` under their own
+licenses; [its README](src/third_party/README.md) lists the authors.
+
+Everything else is licensed under the [Apache License 2.0](LICENSE).

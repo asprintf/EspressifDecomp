@@ -1,8 +1,10 @@
 /*
+ * SPDX-FileCopyrightText: 2015-2024 Espressif Systems (Shanghai) CO LTD
  * SPDX-FileCopyrightText: 2026 EspressifDecomp contributors
  *
  * SPDX-License-Identifier: Apache-2.0
  */
+/* Partly based on ESP-IDF: components/bootloader_support/include/esp_app_format.h */
 
 #pragma once
 

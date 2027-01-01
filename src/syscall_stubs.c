@@ -1,9 +1,11 @@
 /*
+ * SPDX-FileCopyrightText: 2022-2023 Espressif Systems (Shanghai) CO LTD
  * SPDX-FileCopyrightText: 2026 EspressifDecomp contributors
  *
  * SPDX-License-Identifier: Apache-2.0
  */
 /* CFLAGS: -Os -msave-restore */
+/* Partly based on ESP-IDF: components/esp_rom/esp32h2/include/esp32h2/rom/libc_stubs.h */
 
 #include <stddef.h>
 #include <stdint.h>

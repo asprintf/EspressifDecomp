@@ -1,9 +1,11 @@
 /*
+ * SPDX-FileCopyrightText: 2020 Espressif Systems (Shanghai) CO LTD
  * SPDX-FileCopyrightText: 2026 EspressifDecomp contributors
  *
  * SPDX-License-Identifier: Apache-2.0
  */
 /* CFLAGS: -Os -msave-restore -fbuiltin -fstrict-volatile-bitfields */
+/* Partly based on ESP-IDF: components/soc/esp32h2/include/soc/rtc_cntl_struct.h */
 
 #include <stdbool.h>
 #include <stdint.h>

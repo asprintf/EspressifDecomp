@@ -1,3 +1,4 @@
+/* CFLAGS: -Os */
 /*
  * Copyright (c) 2012-2014 ARM Ltd
  * All rights reserved.
@@ -25,7 +26,6 @@
  * NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
-/* CFLAGS: -Os */
 /* Integer conversions of newlib's nano printf (libc/stdio/nano-vfprintf_i.c). */
 
 #include "newlib_nano_printf.h"

@@ -1,9 +1,11 @@
 /*
+ * SPDX-FileCopyrightText: 2015-2026 Espressif Systems (Shanghai) CO LTD
  * SPDX-FileCopyrightText: 2026 EspressifDecomp contributors
  *
  * SPDX-License-Identifier: Apache-2.0
  */
 /* CFLAGS: -Os -msave-restore */
+/* Partly based on ESP-IDF: components/spi_flash/esp_flash_api.c */
 
 #include <stdint.h>
 #include "esp_flash_default.h"

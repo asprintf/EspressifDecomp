@@ -1,8 +1,10 @@
 /*
+ * SPDX-FileCopyrightText: 2022-2025 Espressif Systems (Shanghai) CO LTD
  * SPDX-FileCopyrightText: 2026 EspressifDecomp contributors
  *
  * SPDX-License-Identifier: Apache-2.0
  */
+/* Partly based on ESP-IDF: components/esp_rom/esp32h2/include/esp32h2/rom/ets_sys.h */
 
 #pragma once
 

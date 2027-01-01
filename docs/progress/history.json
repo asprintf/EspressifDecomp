@@ -2,61 +2,61 @@
  {
   "day": "2026-12-28",
   "sha": "d9a4ca34ec",
-  "tested": 4,
-  "reconstructed": 656,
-  "named": 92,
+  "tested": 0,
+  "reconstructed": 660,
+  "named": 68,
   "unidentified": 0,
-  "total": 752,
+  "total": 728,
   "omitted": 0,
   "bytes": {
-   "tested": 570,
-   "reconstructed": 50130,
-   "named": 28512,
+   "tested": 0,
+   "reconstructed": 50700,
+   "named": 25224,
    "unidentified": 0,
-   "total": 79212,
+   "total": 75924,
    "omitted": 0,
-   "matched": 30232
+   "matched": 29646
   },
-  "matched": 463
+  "matched": 461
  },
  {
   "day": "2026-12-31",
   "sha": "70f351af5c",
-  "tested": 7,
-  "reconstructed": 721,
+  "tested": 0,
+  "reconstructed": 728,
   "named": 0,
   "unidentified": 0,
   "total": 728,
   "omitted": 0,
   "bytes": {
-   "tested": 1120,
-   "reconstructed": 74804,
+   "tested": 0,
+   "reconstructed": 75924,
    "named": 0,
    "unidentified": 0,
    "total": 75924,
    "omitted": 0,
-   "matched": 65282
+   "matched": 62788
   },
-  "matched": 696
+  "matched": 667
  },
  {
   "day": "2027-01-01",
   "sha": "worktree",
-  "tested": 7,
-  "reconstructed": 721,
+  "tested": 0,
+  "reconstructed": 728,
   "named": 0,
   "unidentified": 0,
   "total": 728,
   "omitted": 0,
   "bytes": {
-   "tested": 1120,
-   "reconstructed": 74804,
+   "tested": 0,
+   "reconstructed": 75924,
    "named": 0,
    "unidentified": 0,
    "total": 75924,
    "omitted": 0,
-   "matched": 71874
+   "matched": 73158
   },
-  "matched": 716
+  "matched": 718
  }
 ]

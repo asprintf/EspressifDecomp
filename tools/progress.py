@@ -113,8 +113,6 @@ def measure(src):
             asm_spans.append((base, base + size))
     tests = src.text("tests/difftest.py")
     tested = {ROM_BASE + int(m, 16) for m in re.findall(r"ROM_BASE \+ 0x([0-9A-Fa-f]+)", tests)}
-    for f in src.list("src", ".S"):
-        tested |= addrs(src.text(f), by_name)
     matched, scores, lib_matched = set(), {}, set()
     mj = src.text("docs/progress/match.json")
     if mj:
@@ -129,8 +127,6 @@ def measure(src):
     for a in funcs:
         if _in_span(a, asm_spans):
             recon.add(a)
-            tested.add(a)
-            matched.add(a)
         elif _in_span(a, LIBGCC_SPANS):
             lib_matched.add(a)
     recon |= lib_matched
@@ -178,8 +174,6 @@ def measure(src):
     counts["bytes"]["total"] = sum(sizes[a] for a in active)
     counts["bytes"]["omitted"] = sum(sizes[a] for a in omitted)
     matched |= lib_matched
-    for f in src.list("src", ".S"):
-        matched |= addrs(src.text(f), by_name)
     matched = {a for a in matched if status.get(a) in ("tested", "reconstructed")}
     counts["matched"] = len(matched)
     counts["bytes"]["matched"] = sum(sizes[a] for a in matched)
@@ -351,8 +345,8 @@ def main(argv=None):
     (a.out / "progress.json").write_text(json.dumps({"counts": c, "percent_reconstructed": round(percent(c), 2), "percent_bytes": round(byte_percent(c), 2),
                                                      "percent_matched": round(match_percent(c), 2)}, indent=1) + "\n")
     (a.out / "progress.svg").write_text(progress_svg(m))
-    (a.out / "badge.svg").write_text(badge_svg("functions", "%d/%d (%.1f%%)" % (c["tested"] + c["reconstructed"], c["total"], percent(c)), pct_color(percent(c))))
-    (a.out / "badge-bytes.svg").write_text(badge_svg("code bytes", "%.1f%%" % byte_percent(c), pct_color(byte_percent(c))))
+    (a.out / "badge.svg").write_text(badge_svg("functions written", "%d/%d (%.1f%%)" % (c["tested"] + c["reconstructed"], c["total"], percent(c)), pct_color(percent(c))))
+    (a.out / "badge-bytes.svg").write_text(badge_svg("code bytes written", "%.1f%%" % byte_percent(c), pct_color(byte_percent(c))))
     (a.out / "badge-match.svg").write_text(badge_svg("GCC byte match", "%d/%d" % (c["matched"], c["total"]),
                                                      pct_color(match_percent(c))))
     if a.checklist: a.checklist.write_text(checklist_md(m))

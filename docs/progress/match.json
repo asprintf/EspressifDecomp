@@ -219,8 +219,8 @@
     },
     "0x4000141E": {
       "name": "check_condCOUNTER.3875",
-      "obj_insns": 7,
-      "rom_insns": 7,
+      "obj_insns": 11,
+      "rom_insns": 11,
       "score": 1.0,
       "src": "src/ets_ecdsa.c",
       "status": "match"
@@ -371,8 +371,8 @@
     },
     "0x400022F2": {
       "name": "check_condCOUNTER.6031",
-      "obj_insns": 5,
-      "rom_insns": 5,
+      "obj_insns": 9,
+      "rom_insns": 9,
       "score": 1.0,
       "src": "src/ets_misc.c",
       "status": "match"
@@ -387,16 +387,16 @@
     },
     "0x40002326": {
       "name": "check_condCOUNTER.6035",
-      "obj_insns": 5,
-      "rom_insns": 5,
+      "obj_insns": 9,
+      "rom_insns": 9,
       "score": 1.0,
       "src": "src/ets_misc.c",
       "status": "match"
     },
     "0x40002340": {
       "name": "check_condCOUNTER.6045",
-      "obj_insns": 8,
-      "rom_insns": 8,
+      "obj_insns": 12,
+      "rom_insns": 12,
       "score": 1.0,
       "src": "src/ets_misc.c",
       "status": "match"
@@ -419,8 +419,8 @@
     },
     "0x400023FE": {
       "name": "check_condCOUNTER.6024",
-      "obj_insns": 11,
-      "rom_insns": 11,
+      "obj_insns": 15,
+      "rom_insns": 15,
       "score": 1.0,
       "src": "src/ets_misc.c",
       "status": "match"
@@ -435,11 +435,11 @@
     },
     "0x40002432": {
       "name": "main",
-      "obj_insns": 387,
-      "rom_insns": 387,
-      "score": 0.9974,
+      "obj_insns": 399,
+      "rom_insns": 399,
+      "score": 1.0,
       "src": "src/ets_misc.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x40002900": {
       "name": "ets_write_char",
@@ -659,80 +659,80 @@
     },
     "0x40003216": {
       "name": "check_condCOUNTER.3608",
-      "obj_insns": 8,
-      "rom_insns": 8,
-      "score": 1.0,
-      "src": "src/secure_boot.c",
-      "status": "match"
-    },
-    "0x40003236": {
-      "name": "check_condCOUNTER.3611",
-      "obj_insns": 8,
-      "rom_insns": 8,
-      "score": 1.0,
-      "src": "src/secure_boot.c",
-      "status": "match"
-    },
-    "0x40003258": {
-      "name": "check_condCOUNTER.3631",
-      "obj_insns": 15,
-      "rom_insns": 15,
-      "score": 1.0,
-      "src": "src/secure_boot.c",
-      "status": "match"
-    },
-    "0x40003290": {
-      "name": "check_condCOUNTER.3652",
-      "obj_insns": 8,
-      "rom_insns": 8,
-      "score": 1.0,
-      "src": "src/secure_boot.c",
-      "status": "match"
-    },
-    "0x400032B4": {
-      "name": "check_condCOUNTER.3698",
-      "obj_insns": 16,
-      "rom_insns": 16,
-      "score": 0.9375,
-      "src": "src/secure_boot.c",
-      "status": "diff"
-    },
-    "0x400032EA": {
-      "name": "check_condCOUNTER.3703",
-      "obj_insns": 11,
-      "rom_insns": 11,
-      "score": 1.0,
-      "src": "src/secure_boot.c",
-      "status": "match"
-    },
-    "0x40003312": {
-      "name": "check_condCOUNTER.3706",
-      "obj_insns": 8,
-      "rom_insns": 8,
-      "score": 1.0,
-      "src": "src/secure_boot.c",
-      "status": "match"
-    },
-    "0x40003334": {
-      "name": "check_condCOUNTER.3709",
-      "obj_insns": 8,
-      "rom_insns": 8,
-      "score": 1.0,
-      "src": "src/secure_boot.c",
-      "status": "match"
-    },
-    "0x40003358": {
-      "name": "check_condCOUNTER.3727",
       "obj_insns": 12,
       "rom_insns": 12,
       "score": 1.0,
       "src": "src/secure_boot.c",
       "status": "match"
     },
+    "0x40003236": {
+      "name": "check_condCOUNTER.3611",
+      "obj_insns": 12,
+      "rom_insns": 12,
+      "score": 1.0,
+      "src": "src/secure_boot.c",
+      "status": "match"
+    },
+    "0x40003258": {
+      "name": "check_condCOUNTER.3631",
+      "obj_insns": 19,
+      "rom_insns": 19,
+      "score": 1.0,
+      "src": "src/secure_boot.c",
+      "status": "match"
+    },
+    "0x40003290": {
+      "name": "check_condCOUNTER.3652",
+      "obj_insns": 12,
+      "rom_insns": 12,
+      "score": 1.0,
+      "src": "src/secure_boot.c",
+      "status": "match"
+    },
+    "0x400032B4": {
+      "name": "check_condCOUNTER.3698",
+      "obj_insns": 20,
+      "rom_insns": 20,
+      "score": 1.0,
+      "src": "src/secure_boot.c",
+      "status": "match"
+    },
+    "0x400032EA": {
+      "name": "check_condCOUNTER.3703",
+      "obj_insns": 15,
+      "rom_insns": 15,
+      "score": 1.0,
+      "src": "src/secure_boot.c",
+      "status": "match"
+    },
+    "0x40003312": {
+      "name": "check_condCOUNTER.3706",
+      "obj_insns": 12,
+      "rom_insns": 12,
+      "score": 1.0,
+      "src": "src/secure_boot.c",
+      "status": "match"
+    },
+    "0x40003334": {
+      "name": "check_condCOUNTER.3709",
+      "obj_insns": 12,
+      "rom_insns": 12,
+      "score": 1.0,
+      "src": "src/secure_boot.c",
+      "status": "match"
+    },
+    "0x40003358": {
+      "name": "check_condCOUNTER.3727",
+      "obj_insns": 16,
+      "rom_insns": 16,
+      "score": 1.0,
+      "src": "src/secure_boot.c",
+      "status": "match"
+    },
     "0x40003386": {
       "name": "check_condCOUNTER.3644",
-      "obj_insns": 21,
-      "rom_insns": 21,
+      "obj_insns": 25,
+      "rom_insns": 25,
       "score": 1.0,
       "src": "src/secure_boot.c",
       "status": "match"
@@ -915,25 +915,25 @@
     },
     "0x40004168": {
       "name": "check_condCOUNTER.4714",
-      "obj_insns": 18,
-      "rom_insns": 18,
+      "obj_insns": 22,
+      "rom_insns": 22,
       "score": 1.0,
       "src": "src/ets_loader.c",
       "status": "match"
     },
     "0x400041AA": {
       "name": "check_condCOUNTER.4694",
-      "obj_insns": 8,
-      "rom_insns": 8,
+      "obj_insns": 12,
+      "rom_insns": 12,
       "score": 1.0,
       "src": "src/ets_loader.c",
       "status": "match"
     },
     "0x400041CC": {
       "name": "check_condCOUNTER.4730",
-      "obj_insns": 20,
-      "rom_insns": 19,
-      "score": 0.6154,
+      "obj_insns": 24,
+      "rom_insns": 23,
+      "score": 0.4681,
       "src": "src/ets_loader.c",
       "status": "diff"
     },
@@ -971,16 +971,16 @@
     },
     "0x4000448E": {
       "name": "ets_run_direct_boot",
-      "obj_insns": 34,
-      "rom_insns": 34,
+      "obj_insns": 38,
+      "rom_insns": 38,
       "score": 1.0,
       "src": "src/ets_loader.c",
       "status": "match"
     },
     "0x40004510": {
       "name": "ets_run_flash_bootloader",
-      "obj_insns": 432,
-      "rom_insns": 432,
+      "obj_insns": 436,
+      "rom_insns": 436,
       "score": 1.0,
       "src": "src/ets_loader.c",
       "status": "match"
@@ -2627,8 +2627,8 @@
     },
     "0x4000BE62": {
       "name": "check_condCOUNTER.5223",
-      "obj_insns": 8,
-      "rom_insns": 8,
+      "obj_insns": 12,
+      "rom_insns": 12,
       "score": 1.0,
       "src": "src/uart_dwnld.c",
       "status": "match"
@@ -4787,8 +4787,8 @@
     },
     "0x40011528": {
       "name": "check_condCOUNTER.2743",
-      "obj_insns": 5,
-      "rom_insns": 5,
+      "obj_insns": 9,
+      "rom_insns": 9,
       "score": 1.0,
       "src": "src/ets_misc.c",
       "status": "match"
@@ -5828,5 +5828,5 @@
   },
   "matched": 718,
   "target": "esp32h2",
-  "total": 730
+  "total": 728
 }

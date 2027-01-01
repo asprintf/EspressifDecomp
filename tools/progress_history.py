@@ -5,11 +5,17 @@ For every day on the first-parent history of REF (default HEAD) the last
 commit of that day is measured with tools/progress.py (files are read with
 `git show`, nothing is checked out).
 
+The matcher and the function list improve over time, so the numbers committed on
+a past day cannot be compared with today's. Every past commit is therefore built
+again from its own sources and measured with the current tools/match_c.py and
+decomp/ files. Results are cached in out/history_cache.json.
+
 Writes to --out (default docs/progress): history.json, history.svg,
 history.md and badge-week.svg.
 usage: progress_history.py [--ref HEAD] [--out DIR] [--cache FILE] [--worktree]
 """
-import argparse, datetime as dt, json, subprocess, sys
+import argparse, datetime as dt, hashlib, json, shutil, subprocess, sys, tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -38,16 +44,52 @@ def load_cache(path):
     try: return json.loads(Path(path).read_text())
     except (OSError, ValueError): return {}
 
+def ruler():
+    """Hash of everything that decides what counts as a match."""
+    h = hashlib.sha256()
+    for p in [P.ROOT / "tools/match_c.py", P.ROOT / "tools/build.py", P.ROOT / "tools/progress.py", *sorted((P.ROOT / "decomp").iterdir())]:
+        if p.is_file(): h.update(p.read_bytes())
+    return h.hexdigest()[:16]
+
+class Remeasured(P.GitRef):
+    """The sources of a past commit, with the match results and function list of today's tools."""
+    def __init__(self, sha):
+        super().__init__(sha)
+        self.match = self._match()
+
+    def text(self, path):
+        if path == "docs/progress/match.json": return self.match
+        if path.startswith("decomp/"): return P.WorkTree(P.ROOT).text(path)
+        return super().text(path)
+
+    def _match(self):
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            tar = subprocess.run(["git", "-C", str(P.ROOT), "archive", self.ref, "src", "target.json"], capture_output=True, check=True).stdout
+            subprocess.run(["tar", "-x", "-C", str(td)], input=tar, check=True)
+            shutil.copytree(P.ROOT / "tools", td / "tools", ignore=shutil.ignore_patterns("__pycache__"))
+            shutil.copytree(P.ROOT / "decomp", td / "decomp")
+            for d in ("toolchain", "esp32-roms", "esp-idf"): (td / d).symlink_to(P.ROOT / d)
+            r = subprocess.run([sys.executable, "-B", "tools/match_c.py", "--write"], cwd=td, capture_output=True, text=True)
+            out = td / "docs/progress/match.json"
+            if r.returncode or not out.is_file():
+                sys.exit("cannot measure %s again (needs the toolchain and the ROM):\n%s" % (self.ref[:10], r.stderr[-1500:]))
+            return out.read_text()
+
 def collect(ref, cache_path=None, worktree=False):
     cache = load_cache(cache_path) if cache_path else {}
-    points = []
-    for day, sha in daily_commits(ref):
-        if sha not in cache:
-            cache[sha] = P.measure(P.GitRef(sha))["counts"]
-        points.append({"day": day, "sha": sha[:10], **cache[sha]})
-    if cache_path: Path(cache_path).write_text(json.dumps(cache))
+    today = dt.datetime.now(dt.timezone.utc).date().isoformat()
+    # with --worktree, today's point is the working tree
+    commits = [(day, sha) for day, sha in daily_commits(ref) if not (worktree and day == today)]
+    rule = ruler()
+    todo = [sha for _, sha in commits if sha + rule not in cache]
+    with ThreadPoolExecutor(4) as ex:
+        for sha, counts in zip(todo, ex.map(lambda s: P.measure(Remeasured(s))["counts"], todo)): cache[sha + rule] = counts
+    points = [{"day": day, "sha": sha[:10], **cache[sha + rule]} for day, sha in commits]
+    if cache_path:
+        Path(cache_path).parent.mkdir(parents=True, exist_ok=True)
+        Path(cache_path).write_text(json.dumps({k: v for k, v in cache.items() if k.endswith(rule)}))
     if worktree:
-        today = dt.datetime.now(dt.timezone.utc).date().isoformat()
         wt = {"day": today, "sha": "worktree", **P.measure(P.WorkTree(P.ROOT))["counts"]}
         if points and points[-1]["day"] == today: points[-1] = wt
         else: points.append(wt)
@@ -82,8 +124,9 @@ def chart(points):
     ticks = range(len(points)) if len(points) <= 8 else sorted({0, len(points) // 2, len(points) - 1})
     for i in ticks:
         out.append('<text class="m" font-size="11" x="%.1f" y="%d" text-anchor="middle">%s</text>' % (X(days[i]), H - 22, points[i]["day"]))
-    series = [("identified", known, "3"), ("reconstructed", done, "2"), ("tested", lambda p: p["tested"], "1"),
+    series = [("identified", known, "3"), ("written", done, "2"), ("tested", lambda p: p["tested"], "1"),
               ("byte-matched", lambda p: p.get("matched", 0), "0")]
+    series = [s for s in series if any(s[1](p) for p in points)]
     merged = []
     for s in series:
         if merged and all(s[1](p) == merged[-1][1](p) for p in points):
@@ -105,17 +148,16 @@ def chart(points):
     out.append("</svg>"); return "\n".join(out)
 
 def table_md(points):
-    rows = ["# Progress history", "", "One point per UTC day (last commit of the day). Generated by `tools/progress_history.py`.", "",
-            "| Date | Commit | Tested | Written, untested | Named | Unidentified | Reconstructed % |", "|---|---|---|---|---|---|---|"]
+    rows = ["# Progress history", "", "One point per UTC day (last commit of the day), each measured again with the current matcher and function list. Generated by `tools/progress_history.py`.", "",
+            "| Date | Commit | Byte-matched | Byte-matched % | Tested | Written, untested | Named | Unidentified |", "|---|---|---|---|---|---|---|---|"]
     for p in reversed(points):
-        pct = 100.0 * done(p) / p["total"] if p["total"] else 0
-        rows.append("| %s | `%s` | %d | %d | %d | %d | %.1f%% |" % (p["day"], p["sha"], p["tested"], p["reconstructed"], p["named"], p["unidentified"], pct))
+        rows.append("| %s | `%s` | %d | %.1f%% | %d | %d | %d | %d |" % (p["day"], p["sha"], p["matched"], P.match_percent(p), p["tested"], p["reconstructed"], p["named"], p["unidentified"]))
     return "\n".join(rows) + "\n"
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--ref", default="HEAD"); ap.add_argument("--out", type=Path, default=P.ROOT / "docs" / "progress")
-    ap.add_argument("--cache", type=Path); ap.add_argument("--worktree", action="store_true", help="append today's uncommitted state")
+    ap.add_argument("--cache", type=Path, default=P.ROOT / "out" / "history_cache.json"); ap.add_argument("--worktree", action="store_true", help="append today's uncommitted state")
     a = ap.parse_args(argv)
     points = collect(a.ref, a.cache, a.worktree)
     if not points: sys.exit("no history")
@@ -124,7 +166,7 @@ def main(argv=None):
     (a.out / "history.svg").write_text(chart(points))
     (a.out / "history.md").write_text(table_md(points))
     gain, days = week_gain(points)
-    (a.out / "badge-week.svg").write_text(P.badge_svg("last %d days" % days if days != 7 else "last 7 days", "%+d functions" % gain))
+    (a.out / "badge-week.svg").write_text(P.badge_svg("last %d days" % days if days != 7 else "last 7 days", "%+d functions written" % gain))
     print("%d points, %s .. %s, gain %+d in %d days" % (len(points), points[0]["day"], points[-1]["day"], gain, days))
 
 if __name__ == "__main__":

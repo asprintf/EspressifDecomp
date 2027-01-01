@@ -7,4 +7,5 @@
 #pragma once
 
 extern esp_flash_chip_t *esp_flash_default_chip;
+extern const spi_flash_enc_funcs_t spi_flash_encryption_default;
 extern const spi_flash_enc_funcs_t *spi_flash_encryption;

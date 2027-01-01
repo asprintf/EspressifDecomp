@@ -10,6 +10,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <string.h>
+#include "esp_flash_default.h"
 #include "rom_ext.h"
 
 #define MIN(a, b)                   (((a) < (b)) ? (a) : (b))
@@ -31,7 +32,7 @@ typedef struct {
     int (*start)(esp_flash_t *chip);
     int (*end)(esp_flash_t *chip, int err);
     int (*check_chip_pointer)(esp_flash_t **inout_chip);
-    int (*check_yield)(esp_flash_t *chip, uint32_t err, uint32_t status, uint32_t start, uint32_t len);
+    int (*flash_end_flush_cache)(esp_flash_t *chip, int err, int bus_acquired, uint32_t addr, uint32_t size);
 } esp_flash_api_funcs_t;
 
 typedef struct {
@@ -98,7 +99,8 @@ struct esp_flash_t {
 };
 
 /* Defined here so that GCC addresses them through section anchors, as the ROM does. */
-const esp_flash_api_funcs_t *esp_flash_api_funcs;
+const esp_flash_api_funcs_t esp_flash_default_api_funcs;
+const esp_flash_api_funcs_t *esp_flash_api_funcs = &esp_flash_default_api_funcs;
 esp_flash_t *esp_flash_default_chip;
 
 int esp_flash_read_id(esp_flash_t *chip, uint32_t *out_id)
@@ -602,7 +604,7 @@ int esp_flash_write_encrypted(esp_flash_t *chip, uint32_t address, const void *b
             break;
         }
     }
-    return esp_flash_api_funcs->check_yield(chip, (uint32_t)err, 0, address, length);
+    return esp_flash_api_funcs->flash_end_flush_cache(chip, err, 0, address, length);
 }
 
 int esp_flash_read_encrypted(esp_flash_t *chip, uint32_t address, void *out_buffer, uint32_t length)
@@ -704,6 +706,13 @@ int flash_end_flush_cache(flash_chip_t *chip, int err, int bus_acquired, uint32_
     }
     return esp_flash_api_funcs->end((esp_flash_t *)chip, err);
 }
+
+const esp_flash_api_funcs_t esp_flash_default_api_funcs = {
+    .start = spiflash_start_default,
+    .end = spiflash_end_default,
+    .check_chip_pointer = check_chip_pointer_default,
+    .flash_end_flush_cache = (int (*)(esp_flash_t *, int, int, uint32_t, uint32_t))flash_end_flush_cache,
+};
 
 typedef struct {
     void *host;

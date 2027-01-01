@@ -53,5 +53,6 @@ typedef struct {
 } multi_heap_info_t;
 
 /* Defined by the ROM linker script. */
+extern const heap_tlsf_table_t rom_default_heap_tlsf_table;
 extern const heap_tlsf_table_t *heap_tlsf_table_ptr;
 extern const multi_heap_os_funcs_t *s_multi_heap_os_funcs;

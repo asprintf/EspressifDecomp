@@ -9,6 +9,7 @@
 #include <string.h>
 #include "rom_ext.h"
 #include "rom_regs.h"
+#include "cache.h"
 #include "rom_data.h"
 
 typedef struct {
@@ -23,31 +24,16 @@ typedef struct {
     uint8_t ways;
 } cache_layout_t;
 
-typedef struct rom_cache_op_cb {
-    uint16_t (*get_size_cb)(void);
-    uint32_t (*addr_through_cache)(uint32_t addr);
-    void *pad1;
-    void (*invalidate_addr)(uint32_t addr, uint32_t size);
-    void (*lock_addr)(uint32_t addr, uint32_t size);
-    void (*unlock_addr)(uint32_t addr, uint32_t size);
-    uint32_t (*suspend_autoload)(void);
-    void (*preload_end)(void);
-    uint32_t (*disable_preload)(uint32_t val);
-    void (*resume_preload)(uint32_t val);
-    int (*op_addr)(uint32_t addr, uint32_t size, uint32_t line_size, uint32_t max_size,
-                   void (*op_fn)(uint32_t, uint32_t));
-} rom_cache_op_cb_t;
-
 typedef struct rom_cache_if {
     void (*start_op)(void);
     void (*end_op)(void);
 } rom_cache_if_t;
 
 /* Defined here so that GCC addresses them through section anchors, as the ROM does. */
-rom_cache_op_cb_t *rom_cache_internal_table_ptr;
+const rom_cache_op_cb_t *rom_cache_internal_table_ptr = &rom_default_cache_internal_table;
 rom_cache_if_t *rom_cache_op_cb;
-uint32_t s_cache_drom_mmu_size;
-uint32_t s_cache_irom_mmu_size;
+uint32_t s_cache_drom_mmu_size = 0x200u;
+uint32_t s_cache_irom_mmu_size = 0x200u;
 
 __attribute__((noinline))
 uint32_t Cache_Get_ICache_Line_Size(void)
@@ -58,7 +44,7 @@ uint32_t Cache_Get_ICache_Line_Size(void)
 void Cache_Get_Mode(cache_mode_t *mode)
 {
     mode->icache_size = 0x4000u;
-    mode->icache_ways = rom_cache_internal_table_ptr->get_size_cb();
+    mode->icache_ways = rom_cache_internal_table_ptr->icache_line_size();
     mode->dcache_flag = 8u;
 }
 
@@ -84,7 +70,7 @@ uint32_t Cache_Address_Through_Cache(uint32_t addr)
 
 void Cache_Invalidate_ICache_All(void)
 {
-    rom_cache_internal_table_ptr->invalidate_addr(0u, 0u);
+    rom_cache_internal_table_ptr->invalidate_icache_items(0u, 0u);
 }
 
 void Cache_Mask_All(void)
@@ -102,9 +88,9 @@ uint32_t Cache_ICache_Preload_Done(void)
     return REG_READ(CACHE_L1_PRELOAD_CTRL_REG) & 2u;
 }
 
-void Cache_End_ICache_Preload(void)
+void Cache_End_ICache_Preload(uint32_t autoload)
 {
-    rom_cache_internal_table_ptr->preload_end();
+    rom_cache_internal_table_ptr->resume_icache_autoload(autoload);
 }
 
 void Cache_Enable_ICache_Autoload(void)
@@ -263,11 +249,11 @@ void Cache_Freeze_ICache_Enable(uint32_t mode)
 
 int Cache_Invalidate_Addr(uint32_t addr, uint32_t size)
 {
-    if (!rom_cache_internal_table_ptr->addr_through_cache(addr) || !rom_cache_internal_table_ptr->addr_through_cache(addr + size - 1u)) {
+    if (!rom_cache_internal_table_ptr->icache_addr(addr) || !rom_cache_internal_table_ptr->icache_addr(addr + size - 1u)) {
         return 1;
     }
-    uint32_t line_size = rom_cache_internal_table_ptr->get_size_cb();
-    return rom_cache_internal_table_ptr->op_addr(addr, size, line_size, 0x800000u, rom_cache_internal_table_ptr->invalidate_addr);
+    uint32_t line_size = rom_cache_internal_table_ptr->icache_line_size();
+    return rom_cache_internal_table_ptr->op_addr(addr, size, line_size, 0x800000u, rom_cache_internal_table_ptr->invalidate_icache_items);
 }
 
 void Cache_Disable_ICache_Autoload(void)
@@ -281,20 +267,20 @@ void Cache_Disable_ICache_Autoload(void)
 
 int Cache_Lock_Addr(uint32_t addr, uint32_t size)
 {
-    if (!rom_cache_internal_table_ptr->addr_through_cache(addr) || !rom_cache_internal_table_ptr->addr_through_cache(addr + size - 1u)) {
+    if (!rom_cache_internal_table_ptr->icache_addr(addr) || !rom_cache_internal_table_ptr->icache_addr(addr + size - 1u)) {
         return 1;
     }
-    uint32_t line_size = rom_cache_internal_table_ptr->get_size_cb();
-    return rom_cache_internal_table_ptr->op_addr(addr, size, line_size, 0x8000u, rom_cache_internal_table_ptr->lock_addr);
+    uint32_t line_size = rom_cache_internal_table_ptr->icache_line_size();
+    return rom_cache_internal_table_ptr->op_addr(addr, size, line_size, 0x8000u, rom_cache_internal_table_ptr->lock_icache_items);
 }
 
 int Cache_Unlock_Addr(uint32_t addr, uint32_t size)
 {
-    if (!rom_cache_internal_table_ptr->addr_through_cache(addr) || !rom_cache_internal_table_ptr->addr_through_cache(addr + size - 1u)) {
+    if (!rom_cache_internal_table_ptr->icache_addr(addr) || !rom_cache_internal_table_ptr->icache_addr(addr + size - 1u)) {
         return 1;
     }
-    uint32_t line_size = rom_cache_internal_table_ptr->get_size_cb();
-    return rom_cache_internal_table_ptr->op_addr(addr, size, line_size, 0x8000u, rom_cache_internal_table_ptr->unlock_addr);
+    uint32_t line_size = rom_cache_internal_table_ptr->icache_line_size();
+    return rom_cache_internal_table_ptr->op_addr(addr, size, line_size, 0x8000u, rom_cache_internal_table_ptr->unlock_icache_items);
 }
 
 uint32_t Cache_Disable_ICache(void)
@@ -305,20 +291,20 @@ uint32_t Cache_Disable_ICache(void)
     }
     while (!(REG_READ(CACHE_L1_INV_CTRL_REG) & 16u)) {
     }
-    uint32_t val = rom_cache_internal_table_ptr->disable_preload(0u);
-    rom_cache_internal_table_ptr->resume_preload(val);
-    rom_cache_internal_table_ptr->invalidate_addr(0u, 0u);
+    rom_cache_internal_table_ptr->freeze_icache_enable(0u);
+    rom_cache_internal_table_ptr->freeze_icache_disable();
+    rom_cache_internal_table_ptr->invalidate_icache_items(0u, 0u);
     return autoload;
 }
 
 uint32_t Cache_Suspend_ICache(void)
 {
     REG_SET_BIT(CACHE_L1_CACHE_BUS_CTRL_REG, 3u);
-    uint32_t autoload = rom_cache_internal_table_ptr->suspend_autoload();
+    uint32_t autoload = rom_cache_internal_table_ptr->suspend_icache_autoload();
     while (!(REG_READ(CACHE_L1_PRELOAD_CTRL_REG) & 2u)) {
     }
-    uint32_t val = rom_cache_internal_table_ptr->disable_preload(0u);
-    rom_cache_internal_table_ptr->resume_preload(val);
+    rom_cache_internal_table_ptr->freeze_icache_enable(0u);
+    rom_cache_internal_table_ptr->freeze_icache_disable();
     return autoload;
 }
 
@@ -374,7 +360,7 @@ int Cache_MSPI_MMU_Set(uint32_t sensitive, uint32_t ext_ram, uint32_t vaddr, uin
 
 uint32_t Cache_Start_ICache_Preload(uint32_t addr, uint32_t size, uint32_t order)
 {
-    uint32_t autoload = rom_cache_internal_table_ptr->suspend_autoload();
+    uint32_t autoload = rom_cache_internal_table_ptr->suspend_icache_autoload();
     REG_WRITE(CACHE_L1_DCACHE_PRELOAD_ADDR_REG, addr);
     if (order != 0u) {
         REG_SET_BIT(CACHE_L1_PRELOAD_CTRL_REG, 4u);

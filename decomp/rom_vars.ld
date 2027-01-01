@@ -47,3 +47,5 @@ __retarget_lock_try_acquire = 0x40011138;
 __retarget_lock_try_acquire_recursive = 0x4001114c;
 __retarget_lock_release = 0x40011160;
 __retarget_lock_release_recursive = 0x40011176;
+_data_start_uart = 0x4084fee0;
+_data_end_uart = 0x4084ff1c;

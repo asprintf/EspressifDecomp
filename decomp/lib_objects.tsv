@@ -88,3 +88,4 @@ addr	size	library	object
 0x40019E8A	14	libc.a	lib_a-errno.o
 0x40019E98	742	libc.a	lib_a-fvwrite.o
 0x4001C430	256	libgcc.a	_clz.o
+0x4001C620	257	libc.a	lib_a-ctype_.o

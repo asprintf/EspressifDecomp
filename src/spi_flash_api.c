@@ -10,6 +10,8 @@
 #include "rom_regs.h"
 #include "rom_data.h"
 
+static volatile uint32_t s_flash_cache_enable = 1u;
+
 typedef struct {
     uint32_t device_id;
     uint32_t chip_size;
@@ -33,12 +35,12 @@ const void *spi_flash_guard_get(void)
 
 uint32_t spi_flash_cache_enabled(void)
 {
-    return *(volatile uint32_t *)G_ROM_FLASH_CACHE_EN_ADDR == 1u;
+    return s_flash_cache_enable == 1u;
 }
 
 void spi_flash_enable_cache(void)
 {
-    *(volatile uint32_t *)G_ROM_FLASH_CACHE_EN_ADDR = 1u;
+    s_flash_cache_enable = 1u;
 }
 
 void spi_flash_mmap_os_func_set(const void *funcs, void *arg)
@@ -50,7 +52,7 @@ void spi_flash_mmap_os_func_set(const void *funcs, void *arg)
 void spi_flash_disable_cache(uint32_t cpuid, uint32_t *saved_state)
 {
     uint32_t state = Cache_Suspend_ICache();
-    *(volatile uint32_t *)G_ROM_FLASH_CACHE_EN_ADDR = 0u;
+    s_flash_cache_enable = 0u;
     *saved_state = state;
     (void)cpuid;
 }
@@ -58,6 +60,6 @@ void spi_flash_disable_cache(uint32_t cpuid, uint32_t *saved_state)
 void spi_flash_restore_cache(uint32_t cpuid, uint32_t saved_state)
 {
     Cache_Enable_ICache(saved_state);
-    *(volatile uint32_t *)G_ROM_FLASH_CACHE_EN_ADDR = 1u;
+    s_flash_cache_enable = 1u;
     (void)cpuid;
 }

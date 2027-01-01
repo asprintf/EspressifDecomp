@@ -115,12 +115,12 @@ struct esp_flash_chip_t {
 };
 
 typedef struct {
-    void (*start)(void);
-    void (*end)(void);
-    void (*data)(uint32_t addr, const void *buf, uint32_t len);
     void (*enable)(void);
     void (*disable)(void);
-    int (*check)(uint32_t addr, uint32_t len);
+    void (*prepare)(uint32_t addr, const uint32_t *buf, uint32_t len);
+    void (*done)(void);
+    void (*destroy)(void);
+    uint32_t (*check)(uint32_t addr, uint32_t len);
 } spi_flash_enc_funcs_t;
 
 #ifdef __cplusplus

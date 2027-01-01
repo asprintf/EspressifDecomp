@@ -6,8 +6,8 @@ usage: tools/check_sha256.py [-v] [-o IMAGE]
 Everything is linked at once, in ROM order: src/, and the compiler and C library objects listed in
 decomp/lib_objects.tsv, which come from the toolchain. The linker alone decides where code ends up. Strings and
 constant tables are put where the ROM has the same content. Nothing is copied from the ROM: what has no source stays
-zero, so the hash can only match once all of it is there. Functions that do not match yet are left out as well, since
-a wrong length would move all the code after them.
+zero, so the hash can only match once all of it is there. Functions with the wrong length are left out as well, since
+they would move all the code after them.
 
 Exit status: 0 if the hashes match, 1 if not.
 """
@@ -15,6 +15,7 @@ import argparse
 import hashlib
 import json
 import re
+import struct
 import subprocess
 import sys
 import tempfile
@@ -50,6 +51,9 @@ UNITS = [
     ["__strtok_r", "strtok_r"],
 ]
 
+# The C library looked for these functions and did not find them, although the ROM has functions of that name.
+ABSENT = {"src/newlib_vfprintf.c": ["_printf_float"]}
+
 
 @dataclass
 class Piece:
@@ -68,11 +72,11 @@ class Const:
 
 
 def held_functions(ln) -> dict[str, int]:
-    """Functions that do not match yet, under the name src/ gives them, and their ROM address."""
+    """Functions that do not match yet and have the wrong length, under the name src/ gives them, and their ROM address."""
     res = json.loads((ROOT / "docs/progress/match.json").read_text())["functions"]
     out = {}
     for addr, f in res.items():
-        if f["status"] != "match":
+        if f["status"] != "match" and f["obj_insns"] != f["rom_insns"]:
             m = re.search(r"covered: " + addr + r" \S+ as (\w+)", (ROOT / f["src"]).read_text(), re.I)
             out[m[1] if m else f["name"]] = int(addr, 16)
     return out
@@ -119,6 +123,21 @@ class Rom:
     def at(self, addr: int, size: int) -> bytes:
         return self.data[addr - self.base:addr - self.base + size]
 
+    def find_string(self, text: bytes, align: int) -> int | None:
+        """Address the linker gives a string. A string that is the end of a longer one is not stored again; of several
+        longer ones, the linker takes the first when they are sorted by their last letter, the one before it, and so on.
+        """
+        best, pos = None, self.data.find(text, self.text_end - self.base)
+        while pos >= 0:
+            start = self.data.rfind(b"\0", 0, pos) + 1
+            whole = self.data[start:pos + len(text)]
+            if pos % align == 0 and all(c in b"\t\n\r" or 32 <= c < 127 for c in whole[:-1]):
+                key = (len(whole) == len(text), whole[-2::-1])
+                if best is None or key < best[0]:
+                    best = key, self.base + pos
+            pos = self.data.find(text, pos + 1)
+        return best and best[1]
+
     def find(self, blob: bytes, align: int, near: int | None) -> int | None:
         """Address of the same content in the constant area; the one closest to near if there are several."""
         hits, pos = [], self.data.find(blob, self.text_end - self.base)
@@ -133,11 +152,10 @@ def split_literals(asm: str) -> str:
     """Give every string literal its own section, so that each can have its own address."""
     out, in_str, align = [], False, "2"
     for line in asm.split("\n"):
-        if re.match(r"\s*\.section\s+\.rodata\S*\.str1\.\d+", line) or re.match(r"\s*\.section\s+\.rodata\.(str|cst)", line):
-            in_str, align = True, "0"
+        if m := re.match(r"\s*\.section\s+\.rodata\S*\.(?:str1|cst)\.?(\d+)", line):
+            in_str, align = True, str(int(m[1]).bit_length() - 1)
             continue
-        if in_str and re.match(r"\s*\.align\s+\d+", line):
-            align = line.split()[1]
+        if in_str and re.match(r"\s*\.(align|zero)\s+\d+", line):     # padding: all of them have the same alignment
             continue
         if in_str and (m := re.match(r"(\.LC\d+):", line)):
             out.append(f'\t.section\t.rodata.lit{m[1]},"a",@progbits\n\t.align\t{align}')
@@ -208,6 +226,8 @@ class Linker:
     def compile(self, rel: str) -> Path:
         obj = self.tmp / (re.sub(r"\W", "_", rel) + ".o")
         compile_one(self.tc, self.pre, self.cfg, ROOT / rel, obj, self.held)
+        for name in ABSENT.get(rel, []):
+            run(self.tool("objcopy"), "--redefine-sym", f"{name}={name}__absent", obj)
         return obj
 
     def add_object(self, obj: Path, ren: dict[str, str], lib_addr: int | None = None) -> None:
@@ -242,13 +262,12 @@ class Linker:
                     else:
                         self.code[start] = Piece(obj.name, sec, max(ends) if ends else None, name)
             elif re.match(r"\.s?rodata\.cst\d+$", sec):
-                if not any(c.sec == sec for c in self.consts):      # the linker merges equal constants of all objects
-                    self.consts.append(Const("", sec, None, align))
+                self.merged.append((obj.name, sec))
             elif re.match(r"\.(s?bss|s?data|s?rodata)", sec):
                 known = [self.syms.get(match_c._rom_static_name(n, self.data_syms), 0) - off
                          for n, off, fl in sorted(here, key=lambda h: h[1]) if "O" in fl
                          and match_c._rom_static_name(n, self.data_syms) in self.syms]
-                (self.consts if "rodata" in sec else self.vars).append(
+                (self.consts if re.search("rodata|sdata2", sec) else self.vars).append(
                     Const(obj.name, sec, known[0] if known else None, align))
 
     def text_script(self) -> list[str]:
@@ -276,10 +295,12 @@ class Linker:
         """Link everything at once: the linker sizes the calls while the code shrinks, as it did for the ROM."""
         text = self.text_script()
         out = [f".text {self.rom.base:#x} : {{\n" + "\n".join(text) + "\n}"]
-        out += [f'.v{i} {c.addr or SCRATCH * 2 + i * 0x10000:#x} (NOLOAD) : {{ KEEP(*{c.obj}("{c.sec}")) }}'
+        out += [f'.v{i} {c.addr or SCRATCH * 2 + i * 0x10000:#x} : {{ KEEP(*{c.obj}("{c.sec}")) }}'
                 for i, c in enumerate(self.vars)]
         out += [f'.c{i} {c.addr or SCRATCH * 3 + i * 0x10000:#x} : {{ KEEP(*{c.obj}("{c.sec}")) }}'
                 for i, c in enumerate(self.consts)]
+        merged = " ".join(f'KEEP(*{o}("{s}"))' for o, s in self.merged)
+        out.append(f".merged {self.merged_addr or SCRATCH * 4:#x} : {{ {merged} }}")
         out.append(f".rest {SCRATCH:#x} : {{ *(.text .text.*) }}")
         out.append("/DISCARD/ : { *(.comment .riscv.attributes .eh_frame*) }")
         names = "".join(f'"{k}" = {v:#x};\n' for k, v in self.syms.items() if k not in self.defined and k not in self.in_gap)
@@ -297,6 +318,7 @@ class Linker:
         self.held, self.held_syms = set(held), {}
         self.code: dict[int, Piece] = {}
         self.consts, self.vars, self.objs, self.problems = [], [], [], []
+        self.merged, self.merged_addr = [], None        # number constants: the linker drops those it already has
         self.defined, self.in_gap = set(), set()
         self.lib_sizes, libs = {}, {p.name: p for p in match_lib.find_target_libs(self.tc, self.pre, self.cfg)}
         self.code_syms = {n: a for n, a in self.syms.items() if self.rom.base <= a < self.rom.text_end}
@@ -309,7 +331,7 @@ class Linker:
                 if sym.endswith(HELD) and (name := next((h for h in held if re.sub(r"\.\d+$", "", sym[:-len(HELD)]) == h), None)):
                     self.held_syms[sym[:-len(HELD)]] = held[name]
             self.add_object(obj, ren)
-        for row in (ROOT / "decomp/lib_objects.tsv").read_text().splitlines()[1:]:
+        for row in sorted((ROOT / "decomp/lib_objects.tsv").read_text().splitlines()[1:]):
             addr, size, lib, member = row.split("\t")
             self.lib_sizes[int(addr, 16)] = int(size)
             obj = self.tmp / f"{Path(lib).stem}_{member}"
@@ -321,8 +343,13 @@ class Linker:
             for i, c in enumerate(self.consts):
                 if c.addr is None and (blob := self.dump(elf, f".c{i}")):
                     near = next((d.addr for d in self.consts if d.obj == c.obj and d.addr), None)
-                    c.addr = self.rom.find(blob, c.align, near)
+                    if ".rodata.lit" in c.sec and blob.find(b"\0") == len(blob) - 1:
+                        c.addr = self.rom.find_string(blob, c.align)
+                    c.addr = c.addr or self.rom.find(blob, c.align, near)
                     found += c.addr is not None
+            if self.merged and self.merged_addr is None and (blob := self.dump(elf, ".merged")):
+                self.merged_addr = self.rom.find(blob, 8, None)
+                found += self.merged_addr is not None
             if not found:
                 return elf
         return self.link()
@@ -331,6 +358,22 @@ class Linker:
         f = elf.with_suffix(sec + ".bin")
         run(self.tool("objcopy"), "-O", "binary", "-j", sec, elf, f)
         return f.read_bytes() if f.exists() else b""
+
+
+def put_initial_values(ln: Linker, elf: Path, put) -> None:
+    """Variables start with values that the startup code copies from the ROM. Our own copy table says from where."""
+    syms = ln.symbols(elf)
+    table = next((ln.dump(elf, f".c{i}") for i, c in enumerate(ln.consts) if "data_tables" in c.sec), b"")
+    size = syms["_data_table_end"][0] - syms["_data_table_start"][0] if table else 0
+    entries = list(struct.iter_unpack("<3I", table[:size]))
+    for i, c in enumerate(ln.vars):
+        if c.addr is None or "bss" in c.sec:
+            continue
+        load = next((src + c.addr - start for start, end, src in entries if start <= c.addr < end), None)
+        if load is None:
+            ln.problems.append(f"{c.obj} {c.sec}: has initial values, but the copy table does not cover it")
+        else:
+            put(load, ln.dump(elf, f".v{i}"))
 
 
 def main() -> int:
@@ -357,6 +400,9 @@ def main() -> int:
         for i, c in enumerate(ln.consts):
             if c.addr is not None:
                 put(c.addr, ln.dump(elf, f".c{i}"))
+        if ln.merged_addr is not None:
+            put(ln.merged_addr, ln.dump(elf, ".merged"))
+        put_initial_values(ln, elf, put)
         at = {}
         for m in re.finditer(r"^ (\.\S+)\s+(0x[0-9a-f]+)\s+0x[0-9a-f]+ (\S+)$", (Path(td) / "rom.map").read_text(), re.M):
             at[Path(m[3]).name, m[1]] = int(m[2], 16)

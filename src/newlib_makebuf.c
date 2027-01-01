@@ -33,15 +33,14 @@ int __swhatbuf_r(struct _reent *ptr, FILE *fp, size_t *bufsize, int *couldbetty)
 
     /* A character device could be a terminal */
     *couldbetty = S_ISCHR(st.st_mode);
-    if (st.st_blksize <= 0) {
-        *bufsize = BUFSIZ;
-        return __SNPT;
+    if (st.st_blksize > 0) {
+        /* Optimise seeks only for regular files */
+        *bufsize = st.st_blksize;
+        fp->_blksize = st.st_blksize;
+        return S_ISREG(st.st_mode) ? __SOPT : __SNPT;
     }
-
-    /* Optimise seeks only for regular files with the usual block size */
-    *bufsize = st.st_blksize;
-    fp->_blksize = st.st_blksize;
-    return S_ISREG(st.st_mode) ? __SOPT : __SNPT;
+    *bufsize = BUFSIZ;
+    return __SNPT;
 }
 
 void __smakebuf_r(struct _reent *ptr, FILE *fp)

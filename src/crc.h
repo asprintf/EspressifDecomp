@@ -18,6 +18,12 @@ extern const uint32_t crc32_be_table[256];
 extern const uint32_t crc32_le_table[256];
 extern const uint8_t crc8_be_table[256];
 extern const uint8_t crc8_le_table[256];
+extern const uint8_t *const crc8_be_table_ptr;
+extern const uint16_t *const crc16_be_table_ptr;
+extern const uint32_t *const crc32_be_table_ptr;
+extern const uint8_t *const crc8_le_table_ptr;
+extern const uint16_t *const crc16_le_table_ptr;
+extern const uint32_t *const crc32_le_table_ptr;
 
 uint32_t crc32_le(uint32_t crc, const uint8_t *buf, uint32_t len);
 uint32_t crc32_be(uint32_t crc, const uint8_t *buf, uint32_t len);

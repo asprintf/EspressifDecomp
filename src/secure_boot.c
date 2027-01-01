@@ -21,7 +21,7 @@
  */
 
 /* Set from the version of the block being verified. */
-bool s_is_rsa;
+bool s_is_rsa = true;
 
 int ets_secure_boot_read_key_digests(ets_secure_boot_key_digests_t *trusted_keys)
 {

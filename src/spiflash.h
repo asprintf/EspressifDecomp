@@ -73,6 +73,8 @@ typedef struct {
     uint16_t value;
 } spi_flash_status_op_t;
 
+extern rom_spiflash_legacy_data_t rom_default_spiflash_legacy_data;
+extern rom_spi_flash_cb_t rom_default_spiflash_legacy_funcs;
 extern rom_spiflash_legacy_data_t *rom_spiflash_legacy_data;
 extern rom_spi_flash_cb_t *rom_spiflash_legacy_funcs;
 

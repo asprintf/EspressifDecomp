@@ -19,9 +19,14 @@ typedef struct {
     uint8_t wait_interval_us;
 } rom_spiflash_dummy_t;
 
+const rom_spiflash_dummy_t spi_flash_chip_generic_default_config_data = {
+    .dummy_len_plus = { 4u, 6u, 8u, 8u, 8u, 0u },  /* DIO, QIO, QOUT, DOUT, fast read, slow read */
+    .wait_interval_us = 1u,
+};
+
 /* Defined here so that GCC addresses it through a section anchor, as the ROM does. */
-const rom_spiflash_dummy_t *spi_flash_chip_generic_config_data;
-const spi_flash_enc_funcs_t *spi_flash_encryption;
+const rom_spiflash_dummy_t *spi_flash_chip_generic_config_data = &spi_flash_chip_generic_default_config_data;
+const spi_flash_enc_funcs_t *spi_flash_encryption = &spi_flash_encryption_default;
 
 // covered: 0x4000EE18 spi_flash_common_write_qe_sr.isra.2 as spi_flash_common_write_qe_sr
 __attribute__((noinline)) int spi_flash_common_write_qe_sr(void *host_ptr, uint8_t cmd, uint32_t bits, uint32_t status)
@@ -173,7 +178,7 @@ int spi_flash_chip_generic_write_encrypted(esp_flash_chip_t *chip, const void *b
     if (!(*enc)->check(address, length)) {
         return ESP_ERR_NOT_SUPPORTED;
     }
-    (*enc)->start();
+    (*enc)->enable();
     const uint8_t *src = (const uint8_t *)buffer;
     while (length != 0u) {
         uint32_t block_size;
@@ -184,12 +189,12 @@ int spi_flash_chip_generic_write_encrypted(esp_flash_chip_t *chip, const void *b
         } else {
             block_size = 16u;
         }
-        (*enc)->data(address, src, block_size);
+        (*enc)->prepare(address, (const uint32_t *)src, block_size);
         int err = chip->chip_drv->set_chip_write_protect(chip, false);
         if (err != ESP_OK) {
             return err;
         }
-        (*enc)->enable();
+        (*enc)->done();
         err = chip->chip_drv->write_encrypted(chip, src, address, length);
         if (err != ESP_OK) {
             return err;
@@ -198,12 +203,12 @@ int spi_flash_chip_generic_write_encrypted(esp_flash_chip_t *chip, const void *b
         if (err != ESP_OK) {
             return err;
         }
-        (*enc)->disable();
+        (*enc)->destroy();
         length -= block_size;
         src += block_size;
         address += block_size;
     }
-    (*enc)->end();
+    (*enc)->disable();
     return ESP_OK;
 }
 

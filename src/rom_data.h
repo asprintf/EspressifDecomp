@@ -17,7 +17,7 @@ extern "C" {
 struct rom_cache_op_cb;
 struct rom_cache_if;
 
-extern struct rom_cache_op_cb *rom_cache_internal_table_ptr;
+extern const struct rom_cache_op_cb *rom_cache_internal_table_ptr;
 extern struct rom_cache_if *rom_cache_op_cb;
 /* ROM operations table; only the first slot is used so far. */
 struct ets_ops {
@@ -34,7 +34,10 @@ typedef struct {
 
 extern rom_shared_bufs_t _bss_start_shared_bufs;
 extern uint32_t _data_start_c[]; /* start of the RAM that the ROM keeps for itself */
+extern const struct ets_ops ets_ops_default_table;
 extern const struct ets_ops *ets_ops_table_ptr;
+extern uint32_t s_ticks_per_us;
+void ets_delay_us(uint32_t us);
 
 /* Boot state set up by main(). */
 extern void (*user_code_start)(void);

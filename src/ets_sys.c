@@ -6,7 +6,10 @@
 /* CFLAGS: -Os */
 
 #include <stdint.h>
+#include "rom_data.h"
 #include "rom_regs.h"
+
+uint32_t s_ticks_per_us = 32u;
 
 static inline uint32_t read_csr_0x802(void)
 {
@@ -17,21 +20,27 @@ static inline uint32_t read_csr_0x802(void)
 
 void ets_update_cpu_frequency(uint32_t ticks_per_us)
 {
-    REG_WRITE(G_TICKS_PER_US_ADDR, ticks_per_us);
+    s_ticks_per_us = ticks_per_us;
 }
 
 uint32_t ets_get_cpu_frequency(void)
 {
-    return REG_READ(G_TICKS_PER_US_ADDR);
+    return s_ticks_per_us;
 }
 
 void ets_delay_us(uint32_t us)
 {
     uint32_t start = read_csr_0x802();
-    uint32_t ticks = us * *(uint32_t *)G_TICKS_PER_US_ADDR;
+    uint32_t ticks = us * s_ticks_per_us;
     do {
     } while ((uint32_t)(read_csr_0x802() - start) < ticks);
 }
+
+const struct ets_ops ets_ops_default_table = {
+    .delay_us = ets_delay_us,
+};
+
+const struct ets_ops *ets_ops_table_ptr = &ets_ops_default_table;
 
 uint32_t ets_clk_get_cpu_freq(void)
 {

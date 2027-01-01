@@ -16,8 +16,26 @@
 #define SPI_FLASH_CMD_PP 0x02u
 
 /* Defined here so that GCC addresses them through section anchors, as the ROM does. */
-rom_spiflash_legacy_data_t *rom_spiflash_legacy_data;
-rom_spi_flash_cb_t *rom_spiflash_legacy_funcs;
+rom_spiflash_legacy_data_t rom_default_spiflash_legacy_data = {
+    .chip = {
+        .device_id = 0x1540EFu,     /* Winbond, 2 MB */
+        .chip_size = 0x200000u,
+        .block_size = 0x10000u,
+        .sector_size = 0x1000u,
+        .page_size = 0x100u,
+        .status_mask = 0xFFFFu,
+    },
+};
+rom_spi_flash_cb_t rom_default_spiflash_legacy_funcs = {
+    .pp_addr_bit_len = 24u,
+    .se_addr_bit_len = 24u,
+    .be_addr_bit_len = 24u,
+    .rd_addr_bit_len = 24u,
+    .read_sub_len = 16u,
+    .write_sub_len = 32u,
+};
+rom_spiflash_legacy_data_t *rom_spiflash_legacy_data = &rom_default_spiflash_legacy_data;
+rom_spi_flash_cb_t *rom_spiflash_legacy_funcs = &rom_default_spiflash_legacy_funcs;
 
 static inline uint32_t spi_read_mode_bits(uint32_t mode)
 {

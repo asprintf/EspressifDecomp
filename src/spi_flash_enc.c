@@ -9,6 +9,8 @@
 #include <stdint.h>
 #include <string.h>
 #include "rom_regs.h"
+#include "spi_flash_chip.h"
+#include "spi_flash_rom_vars.h"
 
 void spi_flash_encryption_hal_enable(void)
 {
@@ -47,3 +49,12 @@ uint32_t spi_flash_encryption_hal_check(uint32_t addr, uint32_t length)
 {
     return (addr % length) == 0u;
 }
+
+const spi_flash_enc_funcs_t spi_flash_encryption_default = {
+    .enable = spi_flash_encryption_hal_enable,
+    .disable = spi_flash_encryption_hal_disable,
+    .prepare = spi_flash_encryption_hal_prepare,
+    .done = spi_flash_encryption_hal_done,
+    .destroy = spi_flash_encryption_hal_destroy,
+    .check = spi_flash_encryption_hal_check,
+};

@@ -6,6 +6,7 @@
 /* CFLAGS: -Os -msave-restore */
 
 #include <stdint.h>
+#include "esp_flash_default.h"
 #include "rom_ext.h"
 #include "rom_regs.h"
 
@@ -24,7 +25,7 @@ typedef struct {
     int (*end)(void *arg);
 } flash_os_func_t;
 
-typedef struct {
+typedef struct esp_flash_t {
     flash_host_inst_t *host;
     const void *chip_drv;
     const flash_os_func_t *os_func;

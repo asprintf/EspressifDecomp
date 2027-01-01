@@ -36,7 +36,7 @@ uint32_t usb_serial_device_print_is_enabled(void)
     return !ets_efuse_usb_print_is_disabled();
 }
 
-uint32_t usb_uart_connected;
+uint32_t usb_uart_connected = 1u;
 
 ETS_STATUS usb_serial_device_tx_one_char(uint8_t ch)
 {

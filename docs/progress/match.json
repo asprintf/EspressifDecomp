@@ -931,11 +931,11 @@
     },
     "0x400041CC": {
       "name": "check_condCOUNTER.4730",
-      "obj_insns": 24,
+      "obj_insns": 23,
       "rom_insns": 23,
-      "score": 0.4681,
+      "score": 1.0,
       "src": "src/ets_loader.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x40004212": {
       "name": "ets_common_command",
@@ -2939,11 +2939,11 @@
     },
     "0x4000CF3A": {
       "name": "SPI_Common_Command",
-      "obj_insns": 168,
+      "obj_insns": 164,
       "rom_insns": 164,
-      "score": 0.6687,
+      "score": 1.0,
       "src": "src/spiflash.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000D12C": {
       "name": "_SPI_write_enable",
@@ -5826,7 +5826,7 @@
       "status": "match"
     }
   },
-  "matched": 726,
+  "matched": 728,
   "target": "esp32h2",
   "total": 728
 }

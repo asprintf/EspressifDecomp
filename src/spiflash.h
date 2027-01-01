@@ -46,32 +46,23 @@ typedef struct {
     int (*erase_area_cb)(uint32_t start_addr, uint32_t area_len);
 } rom_spi_flash_cb_t;
 
-/* Bits of the first byte of spi_flash_status_op_t */
-#define SPI_STATUS_OP_CHECK_ONLY    (1u << 6)
-#define SPI_STATUS_OP_QUIET         (1u << 7)
-
-/* How to check and update a status register, as used by SPI_Common_Command(). */
+/*
+ * How to check and update a status register, from ESP-IDF's rom/spi_flash.h. data_length holds the lengths in bytes:
+ * bits 0-1 for read_cmd0, bits 2-3 for read_cmd1 (the high byte), bits 4-5 for write_cmd. With
+ * COMMON_CMD_CHECK_ONLY, bits 2-5 are the number of dummy bytes after read_cmd0 instead.
+ */
 typedef struct {
-    union {
-        struct {
-            uint8_t read_len : 2;      /* bytes read by read_cmd, 1 or 2 */
-            uint8_t read_high_len : 2; /* 1 if the high byte needs read_high_cmd */
-            uint8_t write_len : 2;     /* bytes written by write_cmd */
-            uint8_t check_only : 1;
-            uint8_t quiet : 1;         /* always return 0 */
-        };
-        struct {
-            uint8_t reserved0 : 2;
-            uint8_t dummy_bytes : 4;   /* replaces the two fields above when check_only */
-            uint8_t reserved6 : 2;
-        };
-    };
-    uint8_t read_cmd;
-    uint8_t read_high_cmd;
+    uint8_t data_length;
+    uint8_t read_cmd0;
+    uint8_t read_cmd1;
     uint8_t write_cmd;
-    uint16_t mask;
-    uint16_t value;
-} spi_flash_status_op_t;
+    uint16_t data_mask;
+    uint16_t data;
+} esp_rom_spiflash_common_cmd_t;
+
+/* Flags in data_length */
+#define COMMON_CMD_CHECK_ONLY   (1u << 6)   /* compare the status, never write it */
+#define COMMON_CMD_QUIET        (1u << 7)   /* always return 0 */
 
 extern rom_spiflash_legacy_data_t rom_default_spiflash_legacy_data;
 extern rom_spi_flash_cb_t rom_default_spiflash_legacy_funcs;

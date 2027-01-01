@@ -8,10 +8,9 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">ESP32-H2 BootROM: 726/728 functions byte-matched (99.7%), 99.3% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">ESP32-H2 BootROM: 728/728 functions byte-matched (100.0%), 100.0% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">728/728 reconstructed, 0 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">726</tspan></text>
-<rect class="f2" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">written, untested <tspan class="m">2</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">728</tspan></text>
 <g><title>0x004000: 29 of 29 functions reconstructed</title>
 <rect class="f0 sep1" x="21.0" y="88.0" width="75.2" height="93.6"><title>40004C40 MD5Transform, 2312 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="21.0" y="181.6" width="75.2" height="56.5"><title>40005FFA tdefl_start_dynamic_block, 1396 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -26,7 +25,7 @@
 <rect class="f0 sep1" x="168.8" y="168.0" width="18.9" height="20.9"><title>4000448E ets_run_direct_boot, 130 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="121.6" y="188.9" width="18.6" height="20.7"><title>40005626 MD5Final, 126 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="121.6" y="209.6" width="18.6" height="17.1"><title>40005998 tdefl_flush_output_buffer, 104 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="121.6" y="226.6" width="18.6" height="11.5"><title>400041CC check_condCOUNTER.4730, 70 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="121.6" y="226.6" width="18.6" height="11.5"><title>400041CC check_condCOUNTER.4730, 70 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="140.2" y="188.9" width="16.0" height="12.9"><title>40004124 print_hash, 68 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="156.2" y="188.9" width="16.0" height="12.9"><title>40004B64 crc16_be, 68 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="172.2" y="188.9" width="15.5" height="12.9"><title>40004168 check_condCOUNTER.4714, 66 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -297,7 +296,7 @@
 </g>
 <g><title>0x00C000: 78 of 78 functions reconstructed</title>
 <rect class="f0 sep1" x="356.7" y="88.0" width="39.4" height="57.1"><title>4000C660 UartDwnLdProc, 738 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="356.7" y="145.1" width="39.4" height="38.6"><title>4000CF3A SPI_Common_Command, 498 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="356.7" y="145.1" width="39.4" height="38.6"><title>4000CF3A SPI_Common_Command, 498 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="356.7" y="183.7" width="39.4" height="31.3"><title>4000DE4E esp_rom_spiflash_write_encrypted_dest, 404 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="356.7" y="215.0" width="39.4" height="25.2"><title>4000D4E0 SPI_init, 326 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="396.1" y="88.0" width="31.9" height="27.4"><title>4000D18E SPI_page_program, 286 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -773,6 +772,4 @@
 <rect class="f0 sep1" x="797.3" y="396.2" width="1.7" height="6.8"><title>40017D10 explicit_bzero, 4 bytes, written, untested, byte-matched (GCC)</title></rect>
 </g>
 <text x="20" y="430" font-size="13" font-weight="600">Largest functions not yet byte-matched (bytes, GCC match score)</text>
-<text class="m" font-size="11" x="20" y="457">4000CF3A</text><text font-size="11" x="86" y="457">SPI_Common_Command</text><rect class="f1" x="250" y="448" width="420.0" height="9" rx="2"/><text font-size="11" x="676.0" y="457">498, 66.9%</text>
-<text class="m" font-size="11" x="20" y="474">400041CC</text><text font-size="11" x="86" y="474">check_condCOUNTER.4730</text><rect class="f1" x="250" y="465" width="59.0" height="9" rx="2"/><text font-size="11" x="315.0" y="474">70, 46.8%</text>
 </svg>

@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-/* CFLAGS: -Os -msave-restore -fno-ivopts */
+/* CFLAGS: -Os -msave-restore -fno-ivopts -fbuiltin */
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -124,10 +124,10 @@ void ets_run_direct_boot(void)
 
 uint16_t ets_common_command(const uint32_t *cmd)
 {
-    uint32_t local_cmd[2];
-    memcpy(local_cmd, cmd, sizeof(local_cmd));
+    esp_rom_spiflash_common_cmd_t local_cmd;
+    memcpy(&local_cmd, cmd, sizeof(local_cmd));
     uint32_t autoload = Cache_Suspend_ICache();
-    uint16_t ret = SPI_Common_Command(local_cmd);
+    uint16_t ret = SPI_Common_Command(&local_cmd);
     Cache_Enable_ICache(autoload);
     return ret;
 }

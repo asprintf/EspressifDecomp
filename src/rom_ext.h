@@ -94,7 +94,7 @@ int spi_flash_common_write_status_16b_wrsr(void *chip, uint32_t status);
 int spi_flash_common_read_status_16b_rdsr_rdsr2(void *chip, uint32_t *out_status);
 int spi_flash_common_write_status_8b_wrsr2(void *chip, uint32_t status);
 int spi_flash_common_read_status_8b_rdsr2(void *chip, uint32_t *out_status);
-uint16_t SPI_Common_Command(void *cmd);
+uint16_t SPI_Common_Command(esp_rom_spiflash_common_cmd_t *cmd);
 ETS_STATUS UartDwnLdProc(void *buf, uint32_t len, uint32_t *entry);
 ETS_STATUS UartSecureDwnLdProc(void *buf, uint32_t len);
 void uart_serial_param_attach(void *rx_buffer);

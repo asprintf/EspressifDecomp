@@ -22,20 +22,20 @@ rom_spi_flash_cb_t *rom_spiflash_legacy_funcs;
 static inline uint32_t spi_read_mode_bits(uint32_t mode)
 {
     switch (mode) {
-    case 0u:
-        return 0x00100000u;
-    case 1u:
-        return 0x01000000u;
-    case 2u:
-        return 0x00004000u;
-    case 3u:
-        return 0x00002000u;
-    case 4u:
-        return 0x00000000u;
-    case 5u:
-        return 0x00000000u;
+    case 0u: /* QIO */
+        return SPI_MEM_FREAD_QIO_M | SPI_MEM_FASTRD_MODE_M;
+    case 1u: /* QOUT */
+        return SPI_MEM_FREAD_QUAD_M | SPI_MEM_FASTRD_MODE_M;
+    case 2u: /* DIO */
+        return SPI_MEM_FREAD_DIO_M | SPI_MEM_FASTRD_MODE_M;
+    case 3u: /* DOUT */
+        return SPI_MEM_FREAD_DUAL_M | SPI_MEM_FASTRD_MODE_M;
+    case 4u: /* fast read */
+        return SPI_MEM_FASTRD_MODE_M;
+    case 5u: /* slow read */
+        return 0u;
     default:
-        return 0x00000000u;
+        return 0u;
     }
 }
 
@@ -725,22 +725,22 @@ esp_rom_spiflash_result_t SPIMasterReadModeCnfig(uint32_t mode)
     uint32_t bits;
     switch (mode) {
     case 0u:
-        bits = 0x00100000u;
+        bits = SPI_MEM_FREAD_QIO_M | SPI_MEM_FASTRD_MODE_M;
         break;
     case 1u:
-        bits = 0x01000000u;
+        bits = SPI_MEM_FREAD_QUAD_M | SPI_MEM_FASTRD_MODE_M;
         break;
     case 2u:
-        bits = 0x00004000u;
+        bits = SPI_MEM_FREAD_DIO_M | SPI_MEM_FASTRD_MODE_M;
         break;
     case 3u:
-        bits = 0x00002000u;
+        bits = SPI_MEM_FREAD_DUAL_M | SPI_MEM_FASTRD_MODE_M;
         break;
     case 4u:
-        bits = 0x00000000u;
+        bits = SPI_MEM_FASTRD_MODE_M;
         break;
     case 5u:
-        bits = 0x00000000u;
+        bits = 0u;
         break;
     default:
         bits = 0u;
@@ -781,22 +781,22 @@ esp_rom_spiflash_result_t esp_rom_spiflash_config_readmode(uint32_t mode, int di
     uint32_t bits;
     switch (mode) {
     case 0u:
-        bits = 0x00100000u;
+        bits = SPI_MEM_FREAD_QIO_M | SPI_MEM_FASTRD_MODE_M;
         break;
     case 1u:
-        bits = 0x01000000u;
+        bits = SPI_MEM_FREAD_QUAD_M | SPI_MEM_FASTRD_MODE_M;
         break;
     case 2u:
-        bits = 0x00004000u;
+        bits = SPI_MEM_FREAD_DIO_M | SPI_MEM_FASTRD_MODE_M;
         break;
     case 3u:
-        bits = 0x00002000u;
+        bits = SPI_MEM_FREAD_DUAL_M | SPI_MEM_FASTRD_MODE_M;
         break;
     case 4u:
-        bits = 0x00000000u;
+        bits = SPI_MEM_FASTRD_MODE_M;
         break;
     case 5u:
-        bits = 0x00000000u;
+        bits = 0u;
         break;
     default:
         bits = 0u;

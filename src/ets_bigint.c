@@ -70,6 +70,12 @@ static inline __attribute__((always_inline)) void write_mem(uint32_t reg, const 
     }
 }
 
+static inline __attribute__((always_inline)) void write_operands(const uint32_t *x, const uint32_t *y, int nbytes)
+{
+    write_mem(RSA_X_MEM_REG, x, nbytes);
+    write_mem(RSA_Y_MEM_REG, y, nbytes);
+}
+
 static inline __attribute__((always_inline)) void write_words(volatile uint32_t *reg, const uint32_t *data, int nbytes)
 {
     for (int i = 0; i < nbytes / 4; i++) {
@@ -87,8 +93,7 @@ int ets_bigint_modcommon(uint32_t start_reg, const uint32_t *x, const uint32_t *
     if (!x || !y || !m || !rb) {
         return 1;
     }
-    write_mem(RSA_X_MEM_REG, x, num_words * 4u);
-    write_mem(RSA_Y_MEM_REG, y, num_words * 4u);
+    write_operands(x, y, num_words * 4u);
     write_mem(RSA_M_MEM_REG, m, num_words * 4u);
     write_mem(RSA_Z_BASE, rb, num_words * 4u);
     REG_WRITE(RSA_CONSTANT_TIME_REG, const_time);

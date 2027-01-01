@@ -534,8 +534,12 @@ void esp_rom_spi_flash_update_id(void)
     REG_WRITE(SPI1_MEM_CMD_REG, SPI_MEM_FLASH_RDID);
     while (REG_READ(SPI1_MEM_CMD_REG) != 0) {
     }
+    /* The chip sends the manufacturer ID first: swap the outer bytes */
     uint32_t raw = REG_READ(SPI1_MEM_W0_REG) & 0xffffff;
-    rom_spiflash_legacy_data->chip.device_id = ((raw & 0xff) << 16) | (raw & 0xff00) | ((raw & 0xff0000) >> 16);
+    uint32_t id = (raw & 0xff) << 16;
+    id |= raw & 0xff00;
+    id |= (raw >> 16) & 0xff;
+    rom_spiflash_legacy_data->chip.device_id = id;
 }
 
 bool spi_flash_check_and_flush_cache(uint32_t addr, uint32_t size)

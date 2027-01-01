@@ -8,10 +8,10 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">ESP32-H2 BootROM: 721/728 functions byte-matched (99.0%), 97.1% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">ESP32-H2 BootROM: 723/728 functions byte-matched (99.3%), 97.5% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">728/728 reconstructed, 0 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">721</tspan></text>
-<rect class="f2" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">written, untested <tspan class="m">7</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">723</tspan></text>
+<rect class="f2" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">written, untested <tspan class="m">5</tspan></text>
 <g><title>0x004000: 29 of 29 functions reconstructed</title>
 <rect class="f0 sep1" x="21.0" y="88.0" width="75.2" height="93.6"><title>40004C40 MD5Transform, 2312 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="21.0" y="181.6" width="75.2" height="56.5"><title>40005FFA tdefl_start_dynamic_block, 1396 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -318,7 +318,7 @@
 <rect class="f0 sep1" x="415.6" y="182.6" width="18.4" height="19.5"><title>4000CCAE esp_rom_spiflash_read_user_cmd, 118 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="415.6" y="202.1" width="18.4" height="19.2"><title>4000CD24 esp_rom_spiflash_read_status, 116 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="415.6" y="221.4" width="18.4" height="18.9"><title>4000C1E2 UartRegWriteProc, 114 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="434.1" y="142.6" width="18.7" height="17.9"><title>4000D626 esp_rom_spi_flash_update_id, 110 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="434.1" y="142.6" width="18.7" height="17.9"><title>4000D626 esp_rom_spi_flash_update_id, 110 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="452.8" y="142.6" width="17.3" height="17.9"><title>4000C2FC FlashDwnLdDeflatedStartMsgProc, 102 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="470.1" y="142.6" width="16.7" height="17.9"><title>4000D7F8 SPIMasterReadModeCnfig, 98 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="486.7" y="142.6" width="15.6" height="17.9"><title>4000D8CC _esp_rom_spiflash_erase_block, 92 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -728,7 +728,7 @@
 <rect class="f0 sep1" x="773.5" y="265.7" width="25.5" height="42.7"><title>4000147C ets_ecdsa_verify, 366 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="728.4" y="308.4" width="37.5" height="23.0"><title>40000B80 _init, 290 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="765.9" y="308.4" width="33.1" height="23.0"><title>40000A80 _interrupt_handler, 256 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="728.4" y="331.5" width="20.1" height="29.4"><title>40000D8C ets_bigint_modcommon, 198 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="728.4" y="331.5" width="20.1" height="29.4"><title>40000D8C ets_bigint_modcommon, 198 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="728.4" y="360.9" width="20.1" height="27.9"><title>40001076 ets_ds_start_sign, 188 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="748.5" y="331.5" width="19.6" height="17.9"><title>40000ECE ets_bigint_multiply, 118 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="768.1" y="331.5" width="16.9" height="17.9"><title>40001132 ets_ds_finish_sign, 102 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -776,8 +776,6 @@
 <text class="m" font-size="11" x="20" y="457">4000C660</text><text font-size="11" x="86" y="457">UartDwnLdProc</text><rect class="f1" x="250" y="448" width="420.0" height="9" rx="2"/><text font-size="11" x="676.0" y="457">738, 98.0%</text>
 <text class="m" font-size="11" x="20" y="474">4000BC44</text><text font-size="11" x="86" y="474">UartSecureDwnLdProc</text><rect class="f1" x="250" y="465" width="308.5" height="9" rx="2"/><text font-size="11" x="564.5" y="474">542, 95.2%</text>
 <text class="m" font-size="11" x="20" y="491">4000CF3A</text><text font-size="11" x="86" y="491">SPI_Common_Command</text><rect class="f1" x="250" y="482" width="283.4" height="9" rx="2"/><text font-size="11" x="539.4" y="491">498, 66.9%</text>
-<text class="m" font-size="11" x="20" y="508">40000D8C</text><text font-size="11" x="86" y="508">ets_bigint_modcommon</text><rect class="f1" x="250" y="499" width="112.7" height="9" rx="2"/><text font-size="11" x="368.7" y="508">198, 98.4%</text>
-<text class="m" font-size="11" x="20" y="525">4000D626</text><text font-size="11" x="86" y="525">esp_rom_spi_flash_update_i</text><rect class="f1" x="250" y="516" width="62.6" height="9" rx="2"/><text font-size="11" x="318.6" y="525">110, 70.0%</text>
-<text class="m" font-size="11" x="20" y="542">400041CC</text><text font-size="11" x="86" y="542">check_condCOUNTER.4730</text><rect class="f1" x="250" y="533" width="39.8" height="9" rx="2"/><text font-size="11" x="295.8" y="542">70, 46.8%</text>
-<text class="m" font-size="11" x="20" y="559">4000E252</text><text font-size="11" x="86" y="559">memspi_host_read_data_slic</text><rect class="f1" x="250" y="550" width="31.9" height="9" rx="2"/><text font-size="11" x="287.9" y="559">56, 94.1%</text>
+<text class="m" font-size="11" x="20" y="508">400041CC</text><text font-size="11" x="86" y="508">check_condCOUNTER.4730</text><rect class="f1" x="250" y="499" width="39.8" height="9" rx="2"/><text font-size="11" x="295.8" y="508">70, 46.8%</text>
+<text class="m" font-size="11" x="20" y="525">4000E252</text><text font-size="11" x="86" y="525">memspi_host_read_data_slic</text><rect class="f1" x="250" y="516" width="31.9" height="9" rx="2"/><text font-size="11" x="287.9" y="525">56, 94.1%</text>
 </svg>

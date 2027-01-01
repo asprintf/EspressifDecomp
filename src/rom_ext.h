@@ -26,6 +26,16 @@ typedef enum {
     ETS_CANCEL = 4,
 } ETS_STATUS;
 
+enum AES_TYPE {
+    AES_ENC,
+    AES_DEC,
+};
+
+enum AES_BITS {
+    AES128,
+    AES256 = 2,
+};
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -44,10 +54,10 @@ void uart_serial_config(uint32_t uart_no);
 void ets_set_printf_channel(uint8_t ch);
 uint32_t uart_serial_baudrate_detect(uint32_t uart_no, int is_sync);
 uint32_t usb_serial_device_print_is_enabled(void);
-int usb_serial_device_tx_one_char(uint8_t ch);
+ETS_STATUS usb_serial_device_tx_one_char(uint8_t ch);
 void usb_serial_device_tx_flush(void);
 uint8_t usb_serial_device_rx_one_char_block(void);
-int usb_serial_device_rx_one_char(uint8_t *p_rx_char);
+ETS_STATUS usb_serial_device_rx_one_char(uint8_t *p_rx_char);
 void uart_serial_rx_isr_handler(void *arg);
 
 // eFuse / SPI flash / Cache helpers not yet reconstructed
@@ -87,7 +97,7 @@ esp_rom_spiflash_result_t SPI_Common_Command(void *cmd);
 ETS_STATUS UartDwnLdProc(void *buf, uint32_t len, uint32_t *entry);
 ETS_STATUS UartSecureDwnLdProc(void *buf, uint32_t len);
 void uart_serial_param_attach(void *rx_buffer);
-int uart_serial_tx_one_char(uint32_t uart_no, uint8_t ch);
+ETS_STATUS uart_serial_tx_one_char(uint32_t uart_no, uint8_t ch);
 void uart_serial_rx_intr_disable(uint32_t uart_no);
 void uart_serial_rx_intr_enable(uint32_t uart_no);
 void send_packet(const uint8_t *p, int len);
@@ -123,9 +133,9 @@ esp_rom_spiflash_result_t SPI_chip_erase(void *flashchip);
 // Misc ROM helpers not yet reconstructed
 int hmac_start(uint32_t key_purpose, uint32_t key_block);
 void hmac_wait_idle(void);
-int uart_tx_one_char(uint8_t ch);
+ETS_STATUS uart_tx_one_char(uint8_t ch);
 uint32_t ets_get_printf_channel(void);
-int uart_tx_one_char3(uint8_t ch);
+ETS_STATUS uart_tx_one_char3(uint8_t ch);
 uint32_t ets_clk_get_cpu_freq(void);
 void ets_update_cpu_frequency(uint32_t ticks_per_us);
 bool ets_efuse_download_modes_disabled(void);
@@ -166,7 +176,7 @@ void ets_efuse_clear_program_registers(void);
 int ets_efuse_program(uint32_t block);
 void ets_efuse_rs_calculate(const void *data, void *rs_values);
 int ets_efuse_write_key(uint32_t key_block, uint32_t purpose, const void *data, size_t data_len);
-int ets_aes_setkey(int type, const void *key, int bits);
+ETS_STATUS ets_aes_setkey(enum AES_TYPE type, const void *key, enum AES_BITS bits);
 void ets_aes_block(const void *input, void *output);
 bool ets_efuse_secure_boot_enabled(void);
 bool ets_efuse_secure_boot_aggressive_revoke_enabled(void);

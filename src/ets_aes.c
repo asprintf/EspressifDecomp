@@ -6,17 +6,8 @@
 /* CFLAGS: -Os -msave-restore */
 
 #include <stdint.h>
+#include "rom_ext.h"
 #include "rom_regs.h"
-
-enum AES_TYPE {
-    AES_ENC,
-    AES_DEC,
-};
-
-enum AES_BITS {
-    AES128,
-    AES256 = 2,
-};
 
 void ets_aes_enable(void)
 {
@@ -33,25 +24,25 @@ void ets_aes_disable(void)
     REG_CLR_BIT(PCR_AES_CONF_REG, PCR_AES_CLK_EN);
 }
 
-int ets_aes_setkey(enum AES_TYPE type, const void *key, enum AES_BITS bits)
+ETS_STATUS ets_aes_setkey(enum AES_TYPE type, const void *key, enum AES_BITS bits)
 {
     if (!key) {
-        return 1;
+        return ETS_FAILED;
     }
-    if ((bits != AES128 && bits != AES256) || (unsigned)type > AES_DEC) {
-        return 1;
+    if ((bits != AES128 && bits != AES256) || type > AES_DEC) {
+        return ETS_FAILED;
     }
 
     int key_bytes = ((int)bits + 2) * 8;
-    uint32_t mode = (uint32_t)bits;
+    uint32_t mode = bits;
     if (type == AES_DEC) {
         mode |= 4;
     }
     REG_WRITE(AES_MODE_REG, mode);
-    for (int i = 0; i < key_bytes; i += 4) {
-        REG_WRITE(AES_KEY_BASE + i, *(const uint32_t *)((const uint8_t *)key + i));
+    for (unsigned i = 0; i < key_bytes / 4; i++) {
+        REG_WRITE(AES_KEY_BASE + i * 4, ((const uint32_t *)key)[i]);
     }
-    return 0;
+    return ETS_OK;
 }
 
 int ets_aes_setkey_enc(const void *key, enum AES_BITS bits)

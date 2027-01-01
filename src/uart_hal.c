@@ -17,8 +17,10 @@ void uart_ll_update(uint32_t uart_no)
     REG_SET_BIT(UART_ID_REG(uart_no), UART_REG_UPDATE);
 }
 
-void uart_hal_core_rst(void)
+void uart_hal_core_rst(uint32_t uart_no, uint32_t reset)
 {
+    (void)uart_no;
+    (void)reset;
 }
 
 void uart_hal_clk_enable(uint32_t uart_no)

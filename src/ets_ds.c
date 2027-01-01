@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-/* CFLAGS: -Os -msave-restore -fno-caller-saves */
+/* CFLAGS: -Os -msave-restore */
 
 #include <stdint.h>
 #include <string.h>
@@ -91,40 +91,47 @@ static const ets_ds_mem_block_t s_ds_blocks[4] = {
     { (void *)DS_BOX_MEM, 48u },
 };
 
-__attribute__((optimize("no-tree-dominator-opts")))
-int ets_ds_start_sign(const void *message, const ets_ds_data_t *data)
+ETS_STATUS ets_ds_start_sign(const void *message, const ets_ds_data_t *data)
 {
-    int ret = 1;
     if (!data || !message) {
-        return ret;
+        return ETS_FAILED;
     }
-    uint32_t rsa_len = data->rsa_length;
-    if (rsa_len > 95u) {
-        return ret;
+    int rsa_len = data->rsa_length;
+    if ((uint32_t)rsa_len > 95u) {
+        return ETS_FAILED;
     }
     REG_WRITE(DS_SET_START_REG, 1u);
-    if (ds_wait_idle() == 0u || REG_READ(DS_QUERY_KEY_WRONG_REG) != 0u) {
-        REG_WRITE(DS_SET_FINISH_REG, 1u);
-        ds_wait_idle();
-        return 2;
+    if (!ds_wait_idle()) {
+        goto no_key;
     }
+    ETS_STATUS ret = REG_READ(DS_QUERY_KEY_WRONG_REG);
+    if (ret != ETS_OK) {
+        goto no_key;
+    }
+
     ets_ds_mem_block_t blocks[4];
     memcpy(blocks, s_ds_blocks, sizeof(blocks));
     const uint8_t *src = data->c;
-    for (uint32_t i = 0; i < 4u; i++) {
-        memcpy(blocks[i].dst, src, blocks[i].len);
-        src += blocks[i].len;
+    for (int i = 0; i < 4; i++) {
+        size_t len = blocks[i].len;
+        memcpy(blocks[i].dst, src, len);
+        src += len;
     }
     REG_WRITE(DS_IV_MEM, data->iv[0]);
     REG_WRITE((DS_IV_MEM + 4u), data->iv[1]);
     REG_WRITE((DS_IV_MEM + 8u), data->iv[2]);
     REG_WRITE((DS_IV_MEM + 12u), data->iv[3]);
-    uint32_t nbytes = (rsa_len + 1u) * 4u;
-    for (uint32_t i = 0u; i != nbytes; i += 4u) {
+    int nbytes = (rsa_len + 1) * 4;
+    for (int i = 0; i != nbytes; i += 4) {
         REG_WRITE(DS_X_MEM + i, *(const uint32_t *)((const uint8_t *)message + i));
     }
     REG_WRITE(DS_SET_CONTINUE_REG, 1u);
-    return 0;
+    return ret;
+
+no_key:
+    REG_WRITE(DS_SET_FINISH_REG, 1u);
+    ds_wait_idle();
+    return 2;
 }
 
 /* The plaintext RSA parameters given to ets_ds_encrypt_params(). */
@@ -149,8 +156,6 @@ typedef struct {
 
 #define ETS_DS_KEY_AES  1
 #define SHA2_256        2
-#define AES_ENC         0
-#define AES256          2
 
 /* HMAC-SHA256 of one 32-byte message with a 32-byte key. The inner digest replaces the message. */
 static inline void ds_hmac_sha256(const uint8_t *key, uint8_t *message, uint8_t *mac)

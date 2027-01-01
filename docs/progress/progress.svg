@@ -8,10 +8,10 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">ESP32-H2 BootROM: 696/728 functions byte-matched (95.6%), 86.0% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">ESP32-H2 BootROM: 700/728 functions byte-matched (96.2%), 86.7% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">728/728 reconstructed, 7 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">696</tspan></text>
-<rect class="f2" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">written, untested <tspan class="m">32</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">700</tspan></text>
+<rect class="f2" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">written, untested <tspan class="m">28</tspan></text>
 <g><title>0x004000: 29 of 29 functions reconstructed</title>
 <rect class="f0 sep1" x="21.0" y="88.0" width="75.2" height="93.6"><title>40004C40 MD5Transform, 2312 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="21.0" y="181.6" width="75.2" height="56.5"><title>40005FFA tdefl_start_dynamic_block, 1396 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -161,7 +161,7 @@
 <rect class="f0 sep1" x="328.3" y="169.7" width="13.2" height="12.9"><title>40003144 esp_rom_get_rtc_wake_addr, 56 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="341.5" y="169.7" width="13.2" height="12.9"><title>40003258 check_condCOUNTER.3631, 56 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f2 sep1" x="285.7" y="182.6" width="13.2" height="12.5"><title>400032B4 check_condCOUNTER.3698, 54 bytes, written, untested</title></rect>
-<rect class="f2 sep1" x="285.7" y="195.1" width="13.2" height="12.0"><title>40002256 ets_hmac_invalidate_downstream, 52 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="285.7" y="195.1" width="13.2" height="12.0"><title>40002256 ets_hmac_invalidate_downstream, 52 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="285.7" y="207.2" width="13.2" height="10.7"><title>4000204C hmac_write_block, 46 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="285.7" y="217.8" width="13.2" height="10.7"><title>40003358 check_condCOUNTER.3727, 46 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="285.7" y="228.5" width="13.2" height="10.7"><title>40003CC8 ets_sha_init, 46 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -219,7 +219,7 @@
 <rect class="f2 sep1" x="252.0" y="254.1" width="47.0" height="35.1"><title>4000BC44 UartSecureDwnLdProc, 542 bytes, written, untested</title></rect>
 <rect class="f2 sep1" x="299.0" y="254.1" width="31.9" height="35.1"><title>4000BA6C recv_packet, 368 bytes, written, untested</title></rect>
 <rect class="f0 sep1" x="331.0" y="254.1" width="23.8" height="35.1"><title>4000A10A tlsf_remove_pool, 274 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="252.0" y="289.2" width="28.3" height="23.2"><title>4000B45A uart_serial_init, 216 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="252.0" y="289.2" width="28.3" height="23.2"><title>4000B45A uart_serial_init, 216 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f2 sep1" x="280.3" y="289.2" width="27.8" height="23.2"><title>4000BE84 UartConnCheck, 212 bytes, written, untested</title></rect>
 <rect class="f0 sep1" x="308.1" y="289.2" width="26.5" height="23.2"><title>4000BFC8 FilePacketSendReqMsgProc, 202 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="334.6" y="289.2" width="20.2" height="23.2"><title>4000B2B4 multi_heap_get_info_impl, 154 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -729,11 +729,11 @@
 <rect class="f0 sep1" x="728.4" y="308.4" width="37.5" height="23.0"><title>40000B80 _init, 290 bytes, tested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="765.9" y="308.4" width="33.1" height="23.0"><title>40000A80 _interrupt_handler, 256 bytes, tested, byte-matched (GCC)</title></rect>
 <rect class="f2 sep1" x="728.4" y="331.5" width="20.1" height="29.4"><title>40000D8C ets_bigint_modcommon, 198 bytes, written, untested</title></rect>
-<rect class="f2 sep1" x="728.4" y="360.9" width="20.1" height="27.9"><title>40001076 ets_ds_start_sign, 188 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="728.4" y="360.9" width="20.1" height="27.9"><title>40001076 ets_ds_start_sign, 188 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f2 sep1" x="748.5" y="331.5" width="19.6" height="17.9"><title>40000ECE ets_bigint_multiply, 118 bytes, written, untested</title></rect>
 <rect class="f0 sep1" x="768.1" y="331.5" width="16.9" height="17.9"><title>40001132 ets_ds_finish_sign, 102 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="785.0" y="331.5" width="14.0" height="17.9"><title>40000E52 ets_bigint_enable, 84 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="748.5" y="349.4" width="13.9" height="14.6"><title>40000CFA ets_aes_setkey, 68 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="748.5" y="349.4" width="13.9" height="14.6"><title>40000CFA ets_aes_setkey, 68 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="748.5" y="363.9" width="13.9" height="13.3"><title>4000143E copy_to_hardware, 62 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="748.5" y="377.2" width="13.9" height="11.6"><title>40000F98 ets_bigint_getz, 54 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="762.4" y="349.4" width="12.9" height="12.0"><title>40001018 ets_ds_enable, 52 bytes, written, untested, byte-matched (GCC)</title></rect>

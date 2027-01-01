@@ -44,17 +44,21 @@ int ets_hmac_calculate_downstream(uint32_t key_block, uint32_t key_purpose)
 
 int ets_hmac_invalidate_downstream(uint32_t key_purpose)
 {
+    int ret = 0;
+
     hmac_wait_idle();
     switch (key_purpose) {
-    case 6u:
-        REG_WRITE(HMAC_SET_INVALIDATE_JTAG_REG, 1u);
-        return 0;
     case 7u:
         REG_WRITE(HMAC_SET_INVALIDATE_DS_REG, 1u);
-        return 0;
+        break;
+    case 6u:
+        REG_WRITE(HMAC_SET_INVALIDATE_JTAG_REG, 1u);
+        break;
     default:
-        return 1;
+        ret = 1;
+        break;
     }
+    return ret;
 }
 
 void hmac_write_block(const uint32_t *block)

@@ -9,6 +9,7 @@
 #pragma once
 
 #include <stdint.h>
+#include "rom_ext.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -62,13 +63,13 @@ void check_cond_uart_dwnld(void) __asm__("check_condCOUNTER.5223");
 #define SLIP_ESC_END    0xDC
 #define SLIP_ESC_ESC    0xDD
 
-int uart_tx_one_char2(uint8_t ch);
+ETS_STATUS uart_tx_one_char2(uint8_t ch);
 int recv_packet(uint8_t *p, int len, int is_sync);
 int RcvMsg(uint8_t *p, int len, int is_sync);
 void *GetUartDevice(void);
-int uart_rx_readbuff(uart_rcv_msg_buff_t *p_rcv_buff, uint8_t *p_data);
+ETS_STATUS uart_rx_readbuff(uart_rcv_msg_buff_t *p_rcv_buff, uint8_t *p_data);
 void uart_buff_switch(uint32_t uart_no);
-int SendMsg(const uint8_t *p, int len);
+ETS_STATUS SendMsg(const uint8_t *p, int len);
 uint32_t uart_baudrate_detect(uint32_t uart_no, int is_sync);
 void uart_div_modify(uint32_t uart_no, uint32_t div);
 

@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-/* CFLAGS: -Os -msave-restore -fno-tree-dominator-opts -fno-tree-vrp */
+/* CFLAGS: -Os -msave-restore */
 
 #include <stdint.h>
 #include "ets_intr.h"
@@ -34,7 +34,7 @@ void uart_serial_div_modify(uint32_t uart_no, uint32_t div)
     uart_hal_rxfifo_rst(uart_no);
 }
 
-int uart_serial_tx_one_char(uint32_t uart_no, uint8_t ch)
+ETS_STATUS uart_serial_tx_one_char(uint32_t uart_no, uint8_t ch)
 {
     while (uart_hal_get_txfifo_count(uart_no) >= 128u) {
     }
@@ -63,7 +63,7 @@ uint8_t uart_serial_rx_one_char_block(uint32_t uart_no)
     return uart_hal_read_fifo(uart_no);
 }
 
-int uart_serial_rx_one_char(uint32_t uart_no, uint8_t *p_rx_char)
+ETS_STATUS uart_serial_rx_one_char(uint32_t uart_no, uint8_t *p_rx_char)
 {
     if (uart_hal_get_rxfifo_count(uart_no) == 0) {
         return 1;
@@ -115,9 +115,9 @@ void uart_div_modify(uint32_t uart_no, uint32_t div)
     uart_serial_div_modify(uart_no, div);
 }
 
-int uart_tx_one_char3(uint8_t ch)
+ETS_STATUS uart_tx_one_char3(uint8_t ch)
 {
-    int ret = usb_serial_device_print_is_enabled();
+    ETS_STATUS ret = usb_serial_device_print_is_enabled();
     if (ret != 0) {
         ret = usb_serial_device_tx_one_char(ch);
         if (ch == '\n') {
@@ -160,7 +160,7 @@ uint8_t uart_rx_one_char_block(void)
     return uart_serial_rx_one_char_block(ch);
 }
 
-int uart_rx_one_char(uint8_t *p_rx_char)
+ETS_STATUS uart_rx_one_char(uint8_t *p_rx_char)
 {
     uint32_t ch = UartDev.buff_uart_no;
     if (ch == 3u) {
@@ -179,11 +179,11 @@ void uartAttach(void *rx_buffer)
     uart_serial_param_attach(rx_buffer);
 }
 
-int uart_tx_one_char2(uint8_t ch)
+ETS_STATUS uart_tx_one_char2(uint8_t ch)
 {
     uint32_t chan = UartDev.buff_uart_no;
     if (chan == 3u) {
-        int ret = usb_serial_device_tx_one_char(ch);
+        ETS_STATUS ret = usb_serial_device_tx_one_char(ch);
         if (ch == '\n') {
             usb_serial_device_tx_flush();
         }
@@ -196,7 +196,7 @@ int uart_tx_one_char2(uint8_t ch)
 }
 
 
-int uart_rx_readbuff(uart_rcv_msg_buff_t *p_rcv_buff, uint8_t *p_data)
+ETS_STATUS uart_rx_readbuff(uart_rcv_msg_buff_t *p_rcv_buff, uint8_t *p_data)
 {
     uint32_t chan = UartDev.buff_uart_no;
     if (chan == 3u) {
@@ -214,19 +214,19 @@ int uart_rx_readbuff(uart_rcv_msg_buff_t *p_rcv_buff, uint8_t *p_data)
     return 0;
 }
 
-int SendMsg(const uint8_t *p, int len)
+ETS_STATUS SendMsg(const uint8_t *p, int len)
 {
     send_packet(p, len);
     return 0;
 }
 
-int uart_tx_one_char(uint8_t ch)
+ETS_STATUS uart_tx_one_char(uint8_t ch)
 {
     uint32_t chan = ets_get_printf_channel();
     int usb_en = usb_serial_device_print_is_enabled();
     if (chan == 3u) {
         if (usb_en != 0) {
-            int ret = usb_serial_device_tx_one_char(ch);
+            ETS_STATUS ret = usb_serial_device_tx_one_char(ch);
             if (ch == '\n') {
                 usb_serial_device_tx_flush();
             }
@@ -240,7 +240,7 @@ int uart_tx_one_char(uint8_t ch)
     return 0;
 }
 
-int UartRxString(uint8_t *str, uint8_t max_len)
+ETS_STATUS UartRxString(uint8_t *str, uint8_t max_len)
 {
     uint8_t *start = str;
     uint32_t bias = 1u - (uintptr_t)start;
@@ -347,39 +347,50 @@ void send_packet(const uint8_t *p, int len)
     uart_tx_send_queued_data(UartDev.buff_uart_no);
 }
 
-void uart_serial_init(uint32_t uart_no)
+__attribute__((always_inline))
+static inline void uart_enable_bus_clock(uint32_t uart_no)
 {
     if (uart_no == 0u) {
         REG_SET_BIT(PCR_UART0_CONF_REG, 1u);
-        REG_SET_BIT(PCR_UART0_CONF_REG, 2u);
-        REG_CLR_BIT(PCR_UART0_CONF_REG, 2u);
-        while (!(REG_READ(PCR_UART0_CONF_REG) & 4u)) {
-        }
     } else if (uart_no == 1u) {
         REG_SET_BIT(PCR_UART1_CONF_REG, 1u);
-        REG_SET_BIT(PCR_UART1_CONF_REG, 2u);
-        REG_CLR_BIT(PCR_UART1_CONF_REG, 2u);
-        while (!(REG_READ(PCR_UART1_CONF_REG) & 4u)) {
-        }
     }
-    uart_hal_core_rst();
+}
+
+__attribute__((always_inline))
+static inline void uart_assert_reset(uint32_t uart_no)
+{
     if (uart_no == 0u) {
         REG_SET_BIT(PCR_UART0_CONF_REG, 2u);
     } else if (uart_no == 1u) {
         REG_SET_BIT(PCR_UART1_CONF_REG, 2u);
     }
-    uart_hal_core_rst();
+}
+
+__attribute__((always_inline))
+static inline void uart_release_reset(uint32_t uart_no)
+{
     if (uart_no == 0u) {
         REG_CLR_BIT(PCR_UART0_CONF_REG, 2u);
         while (!(REG_READ(PCR_UART0_CONF_REG) & 4u)) {
         }
-        uart_hal_gpio_tx_config(uart_no, 24u);
-        uart_hal_gpio_rx_config(uart_no, 23u);
     } else if (uart_no == 1u) {
         REG_CLR_BIT(PCR_UART1_CONF_REG, 2u);
         while (!(REG_READ(PCR_UART1_CONF_REG) & 4u)) {
         }
-    } else {
+    }
+}
+
+void uart_serial_init(uint32_t uart_no)
+{
+    uart_enable_bus_clock(uart_no);
+    uart_assert_reset(uart_no);
+    uart_release_reset(uart_no);
+    uart_hal_core_rst(uart_no, 1u);
+    uart_assert_reset(uart_no);
+    uart_hal_core_rst(uart_no, 0u);
+    uart_release_reset(uart_no);
+    if (uart_no != 1u) {
         uart_hal_gpio_tx_config(uart_no, 24u);
         uart_hal_gpio_rx_config(uart_no, 23u);
     }

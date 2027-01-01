@@ -22,7 +22,7 @@ uint8_t usb_serial_device_rx_one_char_block(void)
     return (uint8_t)(REG_READ(USB_SERIAL_JTAG_EP1_REG) & 0xFFu);
 }
 
-int usb_serial_device_rx_one_char(uint8_t *p_rx_char)
+ETS_STATUS usb_serial_device_rx_one_char(uint8_t *p_rx_char)
 {
     if ((REG_READ(USB_SERIAL_JTAG_EP1_CONF_REG) & USB_SERIAL_JTAG_RX_AVAIL) == 0) {
         return 1;
@@ -38,7 +38,7 @@ uint32_t usb_serial_device_print_is_enabled(void)
 
 uint32_t usb_uart_connected;
 
-int usb_serial_device_tx_one_char(uint8_t ch)
+ETS_STATUS usb_serial_device_tx_one_char(uint8_t ch)
 {
     if (usb_uart_connected != 0u) {
         int retry = 50;

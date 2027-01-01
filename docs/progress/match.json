@@ -45,9 +45,9 @@
       "name": "ets_aes_setkey",
       "obj_insns": 24,
       "rom_insns": 24,
-      "score": 0.3333,
+      "score": 1.0,
       "src": "src/ets_aes.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x40000D3E": {
       "name": "ets_aes_setkey_enc",
@@ -195,11 +195,11 @@
     },
     "0x40001076": {
       "name": "ets_ds_start_sign",
-      "obj_insns": 66,
+      "obj_insns": 63,
       "rom_insns": 63,
-      "score": 0.5116,
+      "score": 1.0,
       "src": "src/ets_ds.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x40001132": {
       "name": "ets_ds_finish_sign",
@@ -307,11 +307,11 @@
     },
     "0x40002256": {
       "name": "ets_hmac_invalidate_downstream",
-      "obj_insns": 21,
+      "obj_insns": 20,
       "rom_insns": 20,
-      "score": 0.5366,
+      "score": 1.0,
       "src": "src/ets_hmac.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000228A": {
       "name": "ets_intr_lock",
@@ -2331,11 +2331,11 @@
     },
     "0x4000B45A": {
       "name": "uart_serial_init",
-      "obj_insns": 78,
+      "obj_insns": 83,
       "rom_insns": 83,
-      "score": 0.4969,
+      "score": 1.0,
       "src": "src/uart.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000B532": {
       "name": "uart_serial_config",
@@ -5826,7 +5826,7 @@
       "status": "match"
     }
   },
-  "matched": 698,
+  "matched": 702,
   "target": "esp32h2",
   "total": 730
 }

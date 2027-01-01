@@ -555,11 +555,11 @@
     },
     "0x40002EA8": {
       "name": "ets_emsa_pss_verify",
-      "obj_insns": 105,
+      "obj_insns": 110,
       "rom_insns": 110,
-      "score": 0.307,
+      "score": 1.0,
       "src": "src/ets_rsa_pss.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x40002FF8": {
       "name": "ets_rsa_pss_verify",
@@ -2837,9 +2837,9 @@
       "name": "SetSpiDrvs",
       "obj_insns": 79,
       "rom_insns": 79,
-      "score": 0.3797,
+      "score": 1.0,
       "src": "src/spiflash.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000CB64": {
       "name": "SelectSpiFunction",
@@ -5826,7 +5826,7 @@
       "status": "match"
     }
   },
-  "matched": 706,
+  "matched": 708,
   "target": "esp32h2",
   "total": 730
 }

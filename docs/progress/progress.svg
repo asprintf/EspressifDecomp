@@ -8,10 +8,10 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">ESP32-H2 BootROM: 704/728 functions byte-matched (96.7%), 89.3% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">ESP32-H2 BootROM: 706/728 functions byte-matched (97.0%), 90.0% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">728/728 reconstructed, 7 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">704</tspan></text>
-<rect class="f2" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">written, untested <tspan class="m">24</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">706</tspan></text>
+<rect class="f2" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">written, untested <tspan class="m">22</tspan></text>
 <g><title>0x004000: 29 of 29 functions reconstructed</title>
 <rect class="f0 sep1" x="21.0" y="88.0" width="75.2" height="93.6"><title>40004C40 MD5Transform, 2312 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="21.0" y="181.6" width="75.2" height="56.5"><title>40005FFA tdefl_start_dynamic_block, 1396 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -135,7 +135,7 @@
 <rect class="f0 sep1" x="189.8" y="150.4" width="60.1" height="45.5"><title>400029EE ets_vprintf, 898 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="189.8" y="195.9" width="60.1" height="43.2"><title>400037F2 ets_secure_boot_verify_bootloader_with_keys, 852 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="249.8" y="88.0" width="53.6" height="37.1"><title>400034EA secure_boot_verify_block, 652 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="303.4" y="88.0" width="27.6" height="37.1"><title>40002EA8 ets_emsa_pss_verify, 336 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="303.4" y="88.0" width="27.6" height="37.1"><title>40002EA8 ets_emsa_pss_verify, 336 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="331.1" y="88.0" width="23.7" height="37.1"><title>40002118 ets_hmac_calculate_message, 288 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="249.8" y="125.1" width="32.9" height="25.7"><title>40003B46 ets_secure_boot_verify_stage_bootloader, 278 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="282.8" y="125.1" width="25.8" height="25.7"><title>40003E0C ets_sha_update, 218 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -305,7 +305,7 @@
 <rect class="f0 sep1" x="459.0" y="88.0" width="29.9" height="27.4"><title>4000D36E spi_cache_mode_switch, 268 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="488.8" y="88.0" width="29.2" height="27.4"><title>4000C362 FilePacketSendDeflatedReqMsgProc, 262 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="396.1" y="115.4" width="29.1" height="27.2"><title>4000C55C GetSecurityInfoProc, 260 bytes, written, untested, byte-matched (GCC)</title></rect>
-<rect class="f2 sep1" x="425.2" y="115.4" width="27.8" height="27.2"><title>4000CA6C SetSpiDrvs, 248 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="425.2" y="115.4" width="27.8" height="27.2"><title>4000CA6C SetSpiDrvs, 248 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="453.0" y="115.4" width="21.7" height="27.2"><title>4000C49A VerifyFlashMd5Proc, 194 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="474.8" y="115.4" width="21.7" height="27.2"><title>4000D9BC _esp_rom_spiflash_write, 194 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="496.5" y="115.4" width="21.5" height="27.2"><title>4000DCF2 esp_rom_spi_flash_auto_sus_res, 192 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -783,6 +783,6 @@
 <text class="m" font-size="11" x="20" y="576">40008CA0</text><text font-size="11" x="86" y="576">spi_flash_hal_configure_ho</text><rect class="f1" x="250" y="567" width="138.6" height="9" rx="2"/><text font-size="11" x="394.6" y="576">406, 99.4%</text>
 <text class="m" font-size="11" x="20" y="593">4000DE4E</text><text font-size="11" x="86" y="593">esp_rom_spiflash_write_enc</text><rect class="f1" x="250" y="584" width="138.0" height="9" rx="2"/><text font-size="11" x="394.0" y="593">404, 66.9%</text>
 <text class="m" font-size="11" x="20" y="610">4000BA6C</text><text font-size="11" x="86" y="610">recv_packet</text><rect class="f1" x="250" y="601" width="125.7" height="9" rx="2"/><text font-size="11" x="381.7" y="610">368, 41.4%</text>
-<text class="m" font-size="11" x="20" y="627">40002EA8</text><text font-size="11" x="86" y="627">ets_emsa_pss_verify</text><rect class="f1" x="250" y="618" width="114.7" height="9" rx="2"/><text font-size="11" x="370.7" y="627">336, 30.7%</text>
-<text class="m" font-size="11" x="20" y="644">4000EA60</text><text font-size="11" x="86" y="644">esp_flash_write</text><rect class="f1" x="250" y="635" width="98.3" height="9" rx="2"/><text font-size="11" x="354.3" y="644">288, 79.3%</text>
+<text class="m" font-size="11" x="20" y="627">4000EA60</text><text font-size="11" x="86" y="627">esp_flash_write</text><rect class="f1" x="250" y="618" width="98.3" height="9" rx="2"/><text font-size="11" x="354.3" y="627">288, 79.3%</text>
+<text class="m" font-size="11" x="20" y="644">4000BE84</text><text font-size="11" x="86" y="644">UartConnCheck</text><rect class="f1" x="250" y="635" width="72.4" height="9" rx="2"/><text font-size="11" x="328.4" y="644">212, 98.7%</text>
 </svg>

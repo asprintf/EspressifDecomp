@@ -35,46 +35,58 @@ void ets_mgf1_sha256(const uint8_t *mgf_seed, uint32_t seed_len, uint32_t mask_l
     ets_sha_disable();
 }
 
-__attribute__((optimize("no-omit-frame-pointer")))
-__attribute__((optimize("O2", "no-omit-frame-pointer")))
+/*
+ * EMSA-PSS-VERIFY (RFC 8017, 9.1.2) for RSA-3072 with SHA-256 and a 32-byte salt. Writes the recomputed hash, xored with
+ * the expected one and the message hash, to out_sig. Returns 1 if the signature is valid, 0 if not.
+ */
 int ets_emsa_pss_verify(const uint8_t *em, const uint8_t *mhash, uint8_t *out_sig)
 {
-    uint8_t db[351];
+    int em_bits = 3071;
+    int em_len = 384;
+    int h_len = 32;
+    int db_len = em_len - h_len - 1;
+    uint8_t db[db_len];
     uint8_t ctx[216];
+    const uint8_t *h = em + 351;
 
-    if (em[383] == 0xBCu) {
-        int top = (int8_t)em[0] >> 7;
-        if (top == 0) {
-            const uint8_t *h = em + 351;
-            ets_mgf1_sha256(h, 32u, 351u, db);
-            for (uint32_t i = 0u; i != 351u; i++) {
-                db[i] ^= em[i];
-            }
-            db[0] &= 0x7Fu;
-            uint32_t i = 0u;
-            while (db[i] == 0u) {
-                if (++i == 318u) {
-                    if (db[318] == 1u) {
-                        memcpy(&db[40], &db[319], 32u);
-                        memset(db, 0, 8u);
-                        memcpy(&db[8], mhash, 32u);
-                        ets_sha_enable();
-                        ets_sha_init(ctx, 2u);
-                        ets_sha_update(ctx, db, 72u, 0);
-                        ets_sha_finish(ctx, db);
-                        ets_sha_disable();
-                        for (uint32_t j = 0u; j != 32u; j++) {
-                            out_sig[j] = (uint8_t)(em[j + 351] ^ mhash[j] ^ db[j]);
-                        }
-                        if (memcmp(h, db, 32u) == 0) {
-                            return 1;
-                        }
-                    }
-                    break;
-                }
-            }
+    if (em[383] != 0xBC) {
+        goto fail;
+    }
+    /* The bits above em_bits must be zero */
+    if ((em[0] >> (8 - (8 * em_len - em_bits))) != 0) {
+        goto fail;
+    }
+    ets_mgf1_sha256(h, 32, db_len, db);
+    for (int i = 0; i < db_len; i++) {
+        db[i] ^= em[i];
+    }
+    db[0] &= 0x7F;
+    /* DB is zeros, then a 1, then the salt */
+    for (int i = 0; i < db_len - 33; i++) {
+        if (db[i] != 0) {
+            goto fail;
         }
     }
+    if (db[db_len - 33] != 1) {
+        goto fail;
+    }
+    /* M' is 8 zeros, the message hash and the salt, built in place */
+    memcpy(&db[40], &db[db_len - 32], 32);
+    memset(db, 0, 8);
+    memcpy(&db[8], mhash, 32);
+    ets_sha_enable();
+    ets_sha_init(ctx, 2);
+    ets_sha_update(ctx, db, 72, 0);
+    ets_sha_finish(ctx, db);
+    ets_sha_disable();
+    for (int i = 0; i < 32; i++) {
+        out_sig[i] = h[i] ^ mhash[i] ^ db[i];
+    }
+    if (memcmp(h, db, 32) != 0) {
+        goto fail;
+    }
+    return 1;
+fail:
     ets_printf("Signature Check Failed\n");
     return 0;
 }

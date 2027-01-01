@@ -1059,10 +1059,12 @@ esp_rom_spiflash_result_t SPI_read_data(const rom_spiflash_chip_t *chip, uint32_
 
 void SetSpiDrvs(uint32_t wp_pin, uint32_t pin_cfg, const uint8_t *drv_cfg)
 {
-    uint32_t d0 = drv_cfg[0];
-    uint32_t d1 = drv_cfg[1];
-    uint32_t d2 = drv_cfg[2];
-    (void)wp_pin;
+    uint8_t clk_drv = drv_cfg[0] & 0xF;
+    uint8_t q_drv = drv_cfg[0] >> 4;
+    uint8_t d_drv = drv_cfg[1] & 0xF;
+    uint8_t cs0_drv = drv_cfg[1] >> 4;
+    uint8_t hd_drv = drv_cfg[2] & 0xF;
+    uint8_t wp_drv = drv_cfg[2] >> 4;
     uint32_t clk_pin;
     uint32_t q_pin;
     uint32_t d_pin;
@@ -1070,42 +1072,42 @@ void SetSpiDrvs(uint32_t wp_pin, uint32_t pin_cfg, const uint8_t *drv_cfg)
     uint32_t hd_pin;
     uint32_t wp_gpio;
 
-    if ((d0 | d1 | d2) != 0u) {
+    if (drv_cfg[0] != 0 || drv_cfg[1] != 0 || drv_cfg[2] != 0) {
         ets_printf("clk_drv:0x%02x,q_drv:0x%02x,d_drv:0x%02x,cs0_drv:0x%02x,hd_drv:0x%02x,wp_drv:0x%02x\n",
-                   d0 & 0xFu, d0 >> 4, d1 & 0xFu, d1 >> 4, d2 & 0xFu, d2 >> 4);
+                   clk_drv, q_drv, d_drv, cs0_drv, hd_drv, wp_drv);
     }
-    if (pin_cfg == 0u) {
-        clk_pin = 19u;
-        q_pin = 16u;
-        d_pin = 20u;
-        cs0_pin = 15u;
-        hd_pin = 18u;
-        wp_gpio = 17u;
+    if (pin_cfg == 0) {
+        clk_pin = 19;
+        q_pin = 16;
+        d_pin = 20;
+        cs0_pin = 15;
+        hd_pin = 18;
+        wp_gpio = 17;
     } else {
-        clk_pin = pin_cfg & 0x3Fu;
-        q_pin = (pin_cfg >> 6) & 0x3Fu;
-        d_pin = (pin_cfg >> 12) & 0x3Fu;
-        cs0_pin = (pin_cfg >> 18) & 0x3Fu;
-        hd_pin = (pin_cfg >> 24) & 0x3Fu;
+        clk_pin = pin_cfg & 0x3F;
+        q_pin = (pin_cfg >> 6) & 0x3F;
+        d_pin = (pin_cfg >> 12) & 0x3F;
+        cs0_pin = (pin_cfg >> 18) & 0x3F;
+        hd_pin = (pin_cfg >> 24) & 0x3F;
         wp_gpio = wp_pin;
     }
-    if ((d0 & 8u) != 0u) {
-        gpio_pad_set_drv(clk_pin, d0 & 3u);
+    if ((clk_drv & 8) != 0) {
+        gpio_pad_set_drv(clk_pin, clk_drv & 3);
     }
-    if (((d0 >> 4) & 8u) != 0u) {
-        gpio_pad_set_drv(q_pin, (d0 >> 4) & 3u);
+    if ((q_drv & 8) != 0) {
+        gpio_pad_set_drv(q_pin, q_drv & 3);
     }
-    if ((d1 & 8u) != 0u) {
-        gpio_pad_set_drv(d_pin, d1 & 3u);
+    if ((d_drv & 8) != 0) {
+        gpio_pad_set_drv(d_pin, d_drv & 3);
     }
-    if (((d1 >> 4) & 8u) != 0u) {
-        gpio_pad_set_drv(cs0_pin, (d1 >> 4) & 3u);
+    if ((cs0_drv & 8) != 0) {
+        gpio_pad_set_drv(cs0_pin, cs0_drv & 3);
     }
-    if (hd_pin <= 0x2Eu && (d2 & 8u) != 0u) {
-        gpio_pad_set_drv(hd_pin, d2 & 3u);
+    if (hd_pin <= 46 && (hd_drv & 8) != 0) {
+        gpio_pad_set_drv(hd_pin, hd_drv & 3);
     }
-    if (wp_gpio <= 0x2Eu && ((d2 >> 4) & 8u) != 0u) {
-        gpio_pad_set_drv(wp_gpio, (d2 >> 4) & 3u);
+    if (wp_gpio <= 46 && (wp_drv & 8) != 0) {
+        gpio_pad_set_drv(wp_gpio, wp_drv & 3);
     }
 }
 

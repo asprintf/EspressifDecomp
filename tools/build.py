@@ -75,7 +75,7 @@ def compile_c(tc_bin: Path, prefix: str, out_dir: Path, c_files: list[str] | Non
         src = ROOT / rel
         obj = out_dir / (Path(rel).stem + ".o")
         cflags = file_cflags(src, cfg)
-        cmd = [str(gcc)] + cflags + ["-c", str(src), "-o", str(obj)]
+        cmd = [str(gcc)] + cflags + ["-I", str(ROOT / "src"), "-c", str(src), "-o", str(obj)]
         res = subprocess.run(cmd, capture_output=True, text=True)
         if res.returncode != 0:
             raise RuntimeError(f"failed compiling {rel}:\n{res.stderr}")

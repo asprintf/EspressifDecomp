@@ -52,7 +52,7 @@ UNITS = [
 ]
 
 # The C library looked for these functions and did not find them, although the ROM has functions of that name.
-ABSENT = {"src/newlib_vfprintf.c": ["_printf_float"]}
+ABSENT = {"src/third_party/newlib_vfprintf.c": ["_printf_float"]}
 
 
 @dataclass
@@ -166,7 +166,7 @@ def split_literals(asm: str) -> str:
 
 
 def compile_one(tc: Path, pre: str, cfg: dict, src: Path, out: Path, held: set[str]) -> None:
-    gcc, flags = tc / f"{pre}gcc", build.file_cflags(src, cfg)
+    gcc, flags = tc / f"{pre}gcc", [*build.file_cflags(src, cfg), "-I", ROOT / "src"]
     if src.suffix == ".S":
         r = run(gcc, *flags, "-c", src, "-o", out)
     else:

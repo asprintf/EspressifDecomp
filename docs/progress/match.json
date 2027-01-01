@@ -3885,9 +3885,9 @@
       "name": "spi_flash_mmap_pages",
       "obj_insns": 234,
       "rom_insns": 234,
-      "score": 0.9829,
+      "score": 1.0,
       "src": "src/spi_flash_mmap.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000FB16": {
       "name": "spi_flash_mmap",
@@ -5826,7 +5826,7 @@
       "status": "match"
     }
   },
-  "matched": 710,
+  "matched": 711,
   "target": "esp32h2",
   "total": 730
 }

@@ -212,17 +212,19 @@ int spi_flash_mmap_pages(const int *pages, uint32_t page_count, uint32_t memory,
     }
 
     int start;
-    int limit = region_begin + region_size - page_count + 1;
-    for (start = region_begin; start < limit; start++) {
+    uint32_t limit = region_begin + region_size - page_count + 1;
+    for (start = region_begin; start < (int)limit; start++) {
         int i;
         int pos = 0;
         for (i = start; i < start + page_count; i++, pos++) {
-            uint32_t entry = read_mmu_entry(i);
-            if (s_mmap_page_refcnt[i] != 0 && (entry ^ 0x200) != pages[pos]) {
+            int entry = read_mmu_entry(i);
+            uint8_t refcnt = s_mmap_page_refcnt[i];
+            if (refcnt != 0 && (entry ^ 0x200) != pages[pos]) {
                 break;
             }
         }
-        if (i - start == page_count) {
+        uint32_t matched = i - start;
+        if (matched == page_count) {
             break;
         }
     }
@@ -232,21 +234,24 @@ int spi_flash_mmap_pages(const int *pages, uint32_t page_count, uint32_t memory,
         *out_ptr = NULL;
         ret = 0x101;
     } else {
-        int pageno = 0;
+        uint32_t pageno = 0;
         for (int i = start; i != start + page_count; i++, pageno++) {
-            uint32_t entry = read_mmu_entry(i) ^ 0x200;
-            if (s_mmap_page_refcnt[i] != 0 && entry != pages[pageno]) {
+            int entry = read_mmu_entry(i);
+            uint8_t refcnt = s_mmap_page_refcnt[i];
+            if (!(refcnt == 0 || (pages[pageno] == (entry ^ 0x200)))) {
                 __assert_func("spi_flash_mmap.c", 157, "spi_flash_mmap_pages",
                               "s_mmap_page_refcnt[i] == 0 || (entry_pro == PAGE_IN_FLASH(pages[pageno]))");
             }
-            if (entry != pages[pageno]) {
-                uint32_t value = pages[pageno];
-                if (flash_encryption_enabled()) {
-                    value |= 1u << 10;
+            if (refcnt == 0) {
+                if (pages[pageno] != (entry ^ 0x200)) {
+                    uint32_t value = pages[pageno];
+                    if (flash_encryption_enabled()) {
+                        value |= 1u << 10;
+                    }
+                    SPI_MEM_MMU_ITEM_INDEX = i;
+                    SPI_MEM_MMU_ITEM_CONTENT = value ^ 0x200;
+                    Cache_Invalidate_Addr(region_addr + (i - region_begin) * PAGE_SIZE, PAGE_SIZE);
                 }
-                SPI_MEM_MMU_ITEM_INDEX = i;
-                SPI_MEM_MMU_ITEM_CONTENT = value ^ 0x200;
-                Cache_Invalidate_Addr(region_addr + (i - region_begin) * PAGE_SIZE, PAGE_SIZE);
             }
             s_mmap_page_refcnt[i]++;
         }
@@ -257,9 +262,11 @@ int spi_flash_mmap_pages(const int *pages, uint32_t page_count, uint32_t memory,
         s_mmap_entries_head = new_entry;
         new_entry->prev = &s_mmap_entries_head;
         new_entry->page = start;
-        new_entry->handle = ++s_mmap_last_handle;
+        uint32_t handle = s_mmap_last_handle + 1;
+        new_entry->handle = handle;
         new_entry->count = page_count;
-        *out_handle = s_mmap_last_handle;
+        *out_handle = handle;
+        s_mmap_last_handle = handle;
         *out_ptr = (const void *)(region_addr + (start - region_begin) * PAGE_SIZE);
         ret = 0;
     }

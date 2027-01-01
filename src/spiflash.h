@@ -27,6 +27,25 @@ typedef struct {
     uint8_t sig_matrix;
 } rom_spiflash_legacy_data_t;
 
+typedef struct {
+    uint8_t pp_addr_bit_len;
+    uint8_t se_addr_bit_len;
+    uint8_t be_addr_bit_len;
+    uint8_t rd_addr_bit_len;
+    uint32_t read_sub_len;
+    uint32_t write_sub_len;
+    int (*unlock_cb)(void);
+    int (*erase_sector_cb)(uint32_t sector_num);
+    int (*erase_block_cb)(uint32_t block_num);
+    int (*read_cb)(uint32_t src_addr, uint32_t *dest, int32_t len);
+    int (*write_cb)(uint32_t dest_addr, const uint32_t *src, int32_t len);
+    int (*write_enc_cb)(uint32_t flash_addr, const uint32_t *data, uint32_t len);
+    void (*check_sus_cb)(void);
+    int (*write_enable_cb)(void);
+    int (*wait_idle_cb)(void);
+    int (*erase_area_cb)(uint32_t start_addr, uint32_t area_len);
+} rom_spi_flash_cb_t;
+
 /* Bits of the first byte of spi_flash_status_op_t */
 #define SPI_STATUS_OP_CHECK_ONLY    (1u << 6)
 #define SPI_STATUS_OP_QUIET         (1u << 7)
@@ -55,6 +74,7 @@ typedef struct {
 } spi_flash_status_op_t;
 
 extern rom_spiflash_legacy_data_t *rom_spiflash_legacy_data;
+extern rom_spi_flash_cb_t *rom_spiflash_legacy_funcs;
 
 #ifdef __cplusplus
 }

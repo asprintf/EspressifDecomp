@@ -8,10 +8,10 @@
 .s0{stroke:#e76624}.s1{stroke:#9dc8f7}.s2{stroke:#338ced}.s3{stroke:#1757ac}.g{stroke:#30363d}}
 </style>
 <rect class="bg" width="820" height="656" rx="8"/>
-<text x="20" y="26" font-size="15" font-weight="600">ESP32-H2 BootROM: 709/728 functions byte-matched (97.4%), 91.5% of code bytes</text>
+<text x="20" y="26" font-size="15" font-weight="600">ESP32-H2 BootROM: 710/728 functions byte-matched (97.5%), 92.0% of code bytes</text>
 <text class="m" font-size="11" x="20" y="46">728/728 reconstructed, 7 tested. Tiles: 8 KB bands of the ROM; cells: functions sized by code bytes; byte-matched = identical with GCC.</text>
-<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">709</tspan></text>
-<rect class="f2" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">written, untested <tspan class="m">19</tspan></text>
+<rect class="f0" x="20" y="55" width="11" height="11" rx="2"/><text font-size="12" x="36" y="65">byte-matched <tspan class="m">710</tspan></text>
+<rect class="f2" x="178" y="55" width="11" height="11" rx="2"/><text font-size="12" x="194" y="65">written, untested <tspan class="m">18</tspan></text>
 <g><title>0x004000: 29 of 29 functions reconstructed</title>
 <rect class="f0 sep1" x="21.0" y="88.0" width="75.2" height="93.6"><title>40004C40 MD5Transform, 2312 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="21.0" y="181.6" width="75.2" height="56.5"><title>40005FFA tdefl_start_dynamic_block, 1396 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -298,7 +298,7 @@
 <g><title>0x00C000: 78 of 78 functions reconstructed</title>
 <rect class="f2 sep1" x="356.7" y="88.0" width="39.4" height="57.1"><title>4000C660 UartDwnLdProc, 738 bytes, written, untested</title></rect>
 <rect class="f2 sep1" x="356.7" y="145.1" width="39.4" height="38.6"><title>4000CF3A SPI_Common_Command, 498 bytes, written, untested</title></rect>
-<rect class="f2 sep1" x="356.7" y="183.7" width="39.4" height="31.3"><title>4000DE4E esp_rom_spiflash_write_encrypted_dest, 404 bytes, written, untested</title></rect>
+<rect class="f0 sep1" x="356.7" y="183.7" width="39.4" height="31.3"><title>4000DE4E esp_rom_spiflash_write_encrypted_dest, 404 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="356.7" y="215.0" width="39.4" height="25.2"><title>4000D4E0 SPI_init, 326 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="396.1" y="88.0" width="31.9" height="27.4"><title>4000D18E SPI_page_program, 286 bytes, written, untested, byte-matched (GCC)</title></rect>
 <rect class="f0 sep1" x="428.0" y="88.0" width="31.0" height="27.4"><title>4000DA9A _esp_rom_spiflash_read, 278 bytes, written, untested, byte-matched (GCC)</title></rect>
@@ -780,9 +780,9 @@
 <text class="m" font-size="11" x="20" y="525">4000CF3A</text><text font-size="11" x="86" y="525">SPI_Common_Command</text><rect class="f1" x="250" y="516" width="170.0" height="9" rx="2"/><text font-size="11" x="426.0" y="525">498, 66.9%</text>
 <text class="m" font-size="11" x="20" y="542">40010E92</text><text font-size="11" x="86" y="542">spi_slave_download</text><rect class="f1" x="250" y="533" width="170.0" height="9" rx="2"/><text font-size="11" x="426.0" y="542">498, 66.2%</text>
 <text class="m" font-size="11" x="20" y="559">40008CA0</text><text font-size="11" x="86" y="559">spi_flash_hal_configure_ho</text><rect class="f1" x="250" y="550" width="138.6" height="9" rx="2"/><text font-size="11" x="394.6" y="559">406, 99.4%</text>
-<text class="m" font-size="11" x="20" y="576">4000DE4E</text><text font-size="11" x="86" y="576">esp_rom_spiflash_write_enc</text><rect class="f1" x="250" y="567" width="138.0" height="9" rx="2"/><text font-size="11" x="394.0" y="576">404, 66.9%</text>
-<text class="m" font-size="11" x="20" y="593">4000BA6C</text><text font-size="11" x="86" y="593">recv_packet</text><rect class="f1" x="250" y="584" width="125.7" height="9" rx="2"/><text font-size="11" x="381.7" y="593">368, 41.4%</text>
-<text class="m" font-size="11" x="20" y="610">4000BE84</text><text font-size="11" x="86" y="610">UartConnCheck</text><rect class="f1" x="250" y="601" width="72.4" height="9" rx="2"/><text font-size="11" x="328.4" y="610">212, 98.7%</text>
-<text class="m" font-size="11" x="20" y="627">40000D8C</text><text font-size="11" x="86" y="627">ets_bigint_modcommon</text><rect class="f1" x="250" y="618" width="67.6" height="9" rx="2"/><text font-size="11" x="323.6" y="627">198, 98.4%</text>
-<text class="m" font-size="11" x="20" y="644">40010B3A</text><text font-size="11" x="86" y="644">spi_slave_rom_isr_handler</text><rect class="f1" x="250" y="635" width="62.1" height="9" rx="2"/><text font-size="11" x="318.1" y="644">182, 89.1%</text>
+<text class="m" font-size="11" x="20" y="576">4000BA6C</text><text font-size="11" x="86" y="576">recv_packet</text><rect class="f1" x="250" y="567" width="125.7" height="9" rx="2"/><text font-size="11" x="381.7" y="576">368, 41.4%</text>
+<text class="m" font-size="11" x="20" y="593">4000BE84</text><text font-size="11" x="86" y="593">UartConnCheck</text><rect class="f1" x="250" y="584" width="72.4" height="9" rx="2"/><text font-size="11" x="328.4" y="593">212, 98.7%</text>
+<text class="m" font-size="11" x="20" y="610">40000D8C</text><text font-size="11" x="86" y="610">ets_bigint_modcommon</text><rect class="f1" x="250" y="601" width="67.6" height="9" rx="2"/><text font-size="11" x="323.6" y="610">198, 98.4%</text>
+<text class="m" font-size="11" x="20" y="627">40010B3A</text><text font-size="11" x="86" y="627">spi_slave_rom_isr_handler</text><rect class="f1" x="250" y="618" width="62.1" height="9" rx="2"/><text font-size="11" x="318.1" y="627">182, 89.1%</text>
+<text class="m" font-size="11" x="20" y="644">40003D6A</text><text font-size="11" x="86" y="644">ets_sha_process</text><rect class="f1" x="250" y="635" width="55.3" height="9" rx="2"/><text font-size="11" x="311.3" y="644">162, 84.6%</text>
 </svg>

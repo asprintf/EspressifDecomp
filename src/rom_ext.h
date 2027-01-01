@@ -66,6 +66,7 @@ uint32_t ets_efuse_key_block_unused(uint32_t key_block);
 esp_rom_spiflash_result_t Wait_SPI_Idle(void *flashchip);
 esp_rom_spiflash_result_t _SPI_write_enable(void *flashchip);
 esp_rom_spiflash_result_t esp_rom_spiflash_write_status(void *flashchip, uint32_t status);
+esp_rom_spiflash_result_t esp_rom_spiflash_wait_idle(void);
 esp_rom_spiflash_result_t esp_rom_spiflash_read_user_cmd(uint32_t *status, uint8_t cmd);
 esp_rom_spiflash_result_t _esp_rom_spiflash_unlock(void);
 esp_rom_spiflash_result_t _esp_rom_spiflash_erase_block(uint32_t block_num);

@@ -3254,7 +3254,7 @@
       "obj_insns": 7,
       "rom_insns": 7,
       "score": 1.0,
-      "src": "src/spiflash.c",
+      "src": "src/spiflash_encrypt.c",
       "status": "match"
     },
     "0x4000DE42": {
@@ -3262,23 +3262,23 @@
       "obj_insns": 5,
       "rom_insns": 5,
       "score": 1.0,
-      "src": "src/spiflash.c",
+      "src": "src/spiflash_encrypt.c",
       "status": "match"
     },
     "0x4000DE4E": {
       "name": "esp_rom_spiflash_write_encrypted_dest",
-      "obj_insns": 129,
+      "obj_insns": 128,
       "rom_insns": 128,
-      "score": 0.6693,
-      "src": "src/spiflash.c",
-      "status": "diff"
+      "score": 1.0,
+      "src": "src/spiflash_encrypt.c",
+      "status": "match"
     },
     "0x4000DFE2": {
       "name": "esp_rom_spiflash_write_encrypted",
       "obj_insns": 14,
       "rom_insns": 14,
       "score": 1.0,
-      "src": "src/spiflash.c",
+      "src": "src/spiflash_encrypt.c",
       "status": "match"
     },
     "0x4000E008": {
@@ -5826,7 +5826,7 @@
       "status": "match"
     }
   },
-  "matched": 711,
+  "matched": 712,
   "target": "esp32h2",
   "total": 730
 }

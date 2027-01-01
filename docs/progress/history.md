@@ -4,6 +4,6 @@ One point per UTC day (last commit of the day), each measured again with the cur
 
 | Date | Commit | Byte-matched | Byte-matched % | Tested | Written, untested | Named | Unidentified |
 |---|---|---|---|---|---|---|---|
-| 2027-01-01 | `worktree` | 719 | 98.8% | 0 | 728 | 0 | 0 |
+| 2027-01-01 | `worktree` | 721 | 99.0% | 0 | 728 | 0 | 0 |
 | 2026-12-31 | `70f351af5c` | 667 | 91.6% | 0 | 728 | 0 | 0 |
 | 2026-12-28 | `d9a4ca34ec` | 461 | 63.3% | 0 | 660 | 68 | 0 |

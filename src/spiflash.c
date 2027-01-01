@@ -322,10 +322,11 @@ esp_rom_spiflash_result_t esp_rom_spiflash_config_clk(uint8_t freqdiv, uint8_t s
 __attribute__((noinline)) void spi_dummy_len_fix(uint8_t spi_num, uint32_t freqdiv)
 {
     (void)freqdiv;
+    /* No dummy cycles to add either way. The two stores differ in type, so the ROM still tests sig_matrix. */
     if (rom_spiflash_legacy_data->sig_matrix != 0u) {
         rom_spiflash_legacy_data->dummy_len_plus[spi_num] = 0u;
     } else {
-        rom_spiflash_legacy_data->dummy_len_plus[spi_num] = 0u;
+        *(int8_t *)&rom_spiflash_legacy_data->dummy_len_plus[spi_num] = 0;
     }
 }
 

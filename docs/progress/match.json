@@ -845,9 +845,9 @@
       "name": "ets_sha_process",
       "obj_insns": 52,
       "rom_insns": 52,
-      "score": 0.8462,
+      "score": 1.0,
       "src": "src/ets_sha.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x40003E0C": {
       "name": "ets_sha_update",
@@ -2795,11 +2795,11 @@
     },
     "0x4000C942": {
       "name": "spi_dummy_len_fix",
-      "obj_insns": 5,
+      "obj_insns": 8,
       "rom_insns": 8,
-      "score": 0.7692,
+      "score": 1.0,
       "src": "src/spiflash.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000C95A": {
       "name": "spi_set_dummy_output",
@@ -5826,7 +5826,7 @@
       "status": "match"
     }
   },
-  "matched": 719,
+  "matched": 721,
   "target": "esp32h2",
   "total": 728
 }

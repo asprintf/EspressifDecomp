@@ -96,12 +96,13 @@ void ets_sha_process(ets_sha_ctx_t *ctx, const uint8_t *block)
         }
     }
     __atomic_thread_fence(__ATOMIC_SEQ_CST);
-    if (ctx->state_flag != 0u) {
-        REG_WRITE(SHA_CONTINUE_REG, 1u);
-    } else {
+    if (ctx->state_flag == 0u) {
         REG_WRITE(SHA_START_REG, 1u);
         ctx->state_flag = 1u;
+        goto done;
     }
+    REG_WRITE(SHA_CONTINUE_REG, 1u);
+done:
     ctx->cached = 1u;
 }
 

@@ -319,19 +319,19 @@ def parse_objdump_section(
     objdump = tc_bin / f"{prefix}objdump"
     sec = f".text.{func_name}"
     res = subprocess.run(
-        [str(objdump), "-dr", "-M", "no-aliases,numeric", "-j", sec, str(obj)],
+        [str(objdump), "-drz", "-M", "no-aliases,numeric", "-j", sec, str(obj)],
         capture_output=True,
         text=True,
     )
     if res.returncode != 0 or not INSN_RE.search(res.stdout):
         res = subprocess.run(
-            [str(objdump), "-dr", "-M", "no-aliases,numeric", f"--disassemble={func_name}", str(obj)],
+            [str(objdump), "-drz", "-M", "no-aliases,numeric", f"--disassemble={func_name}", str(obj)],
             capture_output=True,
             text=True,
         )
     if res.returncode != 0 or sec not in res.stdout:
         res = subprocess.run(
-            [str(objdump), "-dr", "-M", "no-aliases,numeric", str(obj)],
+            [str(objdump), "-drz", "-M", "no-aliases,numeric", str(obj)],
             capture_output=True,
             text=True,
         )
@@ -579,7 +579,7 @@ def parse_rom_slice(
         tf.flush()
         res = subprocess.run(
             [
-                str(objdump), "-D", "-b", "binary", "-m", "riscv:rv32",
+                str(objdump), "-Dz", "-b", "binary", "-m", "riscv:rv32",
                 f"--adjust-vma=0x{addr:08x}", "-M", "no-aliases,numeric", tf.name,
             ],
             capture_output=True,
@@ -727,8 +727,6 @@ def main(argv=None) -> int:
     wanted = set(args.names)
 
     results: dict[str, dict] = {}
-    matched = 0
-    total = 0
 
     with tempfile.TemporaryDirectory() as td:
         objs = build.compile_c(tc, prefix, Path(td), cfg=cfg)
@@ -744,14 +742,11 @@ def main(argv=None) -> int:
                 size = func_sizes.get(addr, 0)
                 if size <= 0:
                     continue
-                total += 1
                 rom_toks = parse_rom_slice(tc, prefix, rom_data, rom_base, addr, size, addr_names)
                 obj_toks = parse_objdump_section(tc, prefix, obj, symbols.get(name, name), data_syms, renames,
                                                  addr, link_addrs)
                 eq = rom_toks == obj_toks and len(rom_toks) > 0
                 score = 1.0 if eq else score_tokens(rom_toks, obj_toks)
-                if eq:
-                    matched += 1
                 results[f"0x{addr:08X}"] = {
                     "name": name,
                     "status": "match" if eq else "diff",
@@ -770,6 +765,9 @@ def main(argv=None) -> int:
                     ):
                         print("  " + line)
 
+    # A function can be written in two files: count it once
+    matched = sum(r["status"] == "match" for r in results.values())
+    total = len(results)
     if args.write:
         out = ROOT / "docs/progress/match.json"
         out.parent.mkdir(parents=True, exist_ok=True)

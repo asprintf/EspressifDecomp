@@ -24,7 +24,7 @@ int ets_ecdsa_verify(const uint8_t *point, const uint8_t *sig, uint32_t curve_id
     __attribute__((noinline)) void check_result(void)
     {
         if (result != 1) {
-            software_reset();
+            ETS_FAULT_RESET();
         }
     }
 

@@ -51,7 +51,7 @@ void check_cond_exception(void) __asm__("check_condCOUNTER.2743");
 __attribute__((noinline)) void check_cond_boot_mode(void)
 {
     if (ets_efuse_download_modes_disabled()) {
-        software_reset();
+        ETS_FAULT_RESET();
     }
 }
 
@@ -59,7 +59,7 @@ __attribute__((noinline)) void check_cond_boot_mode(void)
 __attribute__((noinline)) void check_cond_spi_slave(void)
 {
     if (ets_efuse_security_download_modes_enabled()) {
-        software_reset();
+        ETS_FAULT_RESET();
     }
 }
 
@@ -67,7 +67,7 @@ __attribute__((noinline)) void check_cond_spi_slave(void)
 __attribute__((noinline)) void check_cond_main_download(void)
 {
     if (ets_efuse_download_modes_disabled() || ets_efuse_security_download_modes_enabled()) {
-        software_reset();
+        ETS_FAULT_RESET();
     }
 }
 
@@ -76,7 +76,7 @@ __attribute__((noinline)) void check_cond_main_secure(void)
 {
     if (ets_efuse_secure_boot_enabled()) {
         if (ets_efuse_security_download_modes_enabled() || (REG_READ(GPIO_STRAP_REG) & 8u) != 0u) {
-            software_reset();
+            ETS_FAULT_RESET();
         }
     }
 }
@@ -85,7 +85,7 @@ __attribute__((noinline)) void check_cond_main_secure(void)
 __attribute__((noinline)) void check_cond_exception(void)
 {
     if (ets_efuse_jtag_disabled()) {
-        software_reset();
+        ETS_FAULT_RESET();
     }
 }
 
@@ -435,7 +435,7 @@ int main(void)
         ets_printf("invalid reset\n");
         uart_tx_flush(UartDev.buff_uart_no);
         ets_ops_table_ptr->delay_us(200);
-        software_reset();
+        ETS_FAULT_RESET();
     } else {
         if (reason == RESET_DEEP_SLEEP && (BOOT_STRAP() & 8)) {
             void (*wake_stub)(void) = (void (*)(void))esp_rom_get_rtc_wake_addr();
@@ -455,7 +455,7 @@ int main(void)
                 ets_printf("Download boot modes disabled\n");
                 uart_tx_flush(UartDev.buff_uart_no);
                 ets_ops_table_ptr->delay_us(200);
-                software_reset();
+                ETS_FAULT_RESET();
             }
             uartAttach(uart_rx_buff);
 
@@ -464,7 +464,7 @@ int main(void)
                     ets_printf("Invalid mode for secure boot download\n");
                     uart_tx_flush(UartDev.buff_uart_no);
                     ets_ops_table_ptr->delay_us(200);
-                    software_reset();
+                    ETS_FAULT_RESET();
                 }
                 check_cond_boot_mode();
                 check_cond_boot_mode();
@@ -483,7 +483,7 @@ int main(void)
                 ets_printf("Done");
                 uart_tx_flush(UartDev.buff_uart_no);
                 ets_ops_table_ptr->delay_us(200);
-                software_reset();
+                ETS_FAULT_RESET();
             } else {
                 int mode = 0;
                 check_cond_main_download();

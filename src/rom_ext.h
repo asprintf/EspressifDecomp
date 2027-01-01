@@ -215,6 +215,15 @@ void MD5Update(void *context, const uint8_t *buf, uint32_t len);
 void MD5Final(uint8_t digest[16], void *context);
 
 void software_reset(void);
+/*
+ * Reset the chip, and crash on illegal instructions if an attacker makes it skip the reset.
+ * From _ESP_FAULT_RESET() in ESP-IDF (components/esp_hw_support/include/esp_fault.h).
+ */
+#define ETS_FAULT_RESET()                                  \
+    do {                                                   \
+        software_reset();                                  \
+        __asm__ volatile("unimp; unimp; unimp; unimp");    \
+    } while (0)
 void uartAttach(void *rx_buffer);
 void Uart_Init(uint32_t uart_no);
 void uart_tx_switch(uint8_t uart_no);

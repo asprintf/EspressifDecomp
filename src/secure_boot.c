@@ -35,7 +35,7 @@ int ets_secure_boot_read_key_digests(ets_secure_boot_key_digests_t *trusted_keys
     __attribute__((noinline)) void check_revoked(void)
     {
         if (REG_READ(EFUSE_RD_REPEAT_DATA1_REG) & revoke_mask[i]) {
-            software_reset();
+            ETS_FAULT_RESET();
         }
     }
 
@@ -73,9 +73,10 @@ int secure_boot_verify_block(int index, const ets_secure_boot_sig_block_t *block
     // covered: 0x400032B4 check_condCOUNTER.3698 as check_digest_nonzero
     __attribute__((noinline)) void check_digest_nonzero(void)
     {
+        __asm__ volatile("" ::: "memory"); /* read the digest again, as ESP_FAULT_ASSERT() does */
         uint8_t zero[32] = {0};
         if (memcmp(zero, digest, sizeof(zero)) == 0) {
-            software_reset();
+            ETS_FAULT_RESET();
         }
     }
 
@@ -83,7 +84,7 @@ int secure_boot_verify_block(int index, const ets_secure_boot_sig_block_t *block
     __attribute__((noinline)) void check_digest_trusted(void)
     {
         if (!digest_matches(trusted_keys->key_digests[key_index], digest)) {
-            software_reset();
+            ETS_FAULT_RESET();
         }
     }
 
@@ -91,7 +92,7 @@ int secure_boot_verify_block(int index, const ets_secure_boot_sig_block_t *block
     __attribute__((noinline)) void check_version_rsa(void)
     {
         if (block->version != SIG_BLOCK_VERSION_RSA) {
-            software_reset();
+            ETS_FAULT_RESET();
         }
     }
 
@@ -99,7 +100,7 @@ int secure_boot_verify_block(int index, const ets_secure_boot_sig_block_t *block
     __attribute__((noinline)) void check_version_ecdsa(void)
     {
         if (block->version != SIG_BLOCK_VERSION_ECDSA) {
-            software_reset();
+            ETS_FAULT_RESET();
         }
     }
 
@@ -252,7 +253,7 @@ int ets_secure_boot_verify_bootloader_with_keys(uint8_t *verified_hash,
             const esp_segment_header_t *seg = &buf.segment;
             if ((uint32_t)staging - LOADER_STAGING_ADDR > LOADER_STAGING_SIZE
                     || seg->data_len + (uint32_t)staging - LOADER_STAGING_ADDR > LOADER_STAGING_SIZE) {
-                software_reset();
+                ETS_FAULT_RESET();
             }
         }
     }
@@ -260,23 +261,22 @@ int ets_secure_boot_verify_bootloader_with_keys(uint8_t *verified_hash,
     // covered: 0x40003386 check_condCOUNTER.3644 as check_fast_wake
     __attribute__((noinline)) void check_fast_wake(void)
     {
-        if (!ets_efuse_secure_boot_fast_wake_enabled() || !rtc_is_deep_sleep_reset(0)) {
-            software_reset();
-            return;
+        if (ets_efuse_secure_boot_fast_wake_enabled() && rtc_is_deep_sleep_reset(0)) {
+            const uint8_t *computed = buf.digest;
+            const uint8_t *stored = rtc_hash;
+            if (memcmp(stored, computed, 32u) == 0
+                    && stored == (uint8_t *)RTC_FAST_WAKE_HASH_ADDR && stored != computed) {
+                return;
+            }
         }
-        const uint8_t *computed = buf.digest;
-        const uint8_t *stored = rtc_hash;
-        if (memcmp(stored, computed, 32u) != 0
-                || stored != (uint8_t *)RTC_FAST_WAKE_HASH_ADDR || stored == computed) {
-            software_reset();
-        }
+        ETS_FAULT_RESET();
     }
 
     // covered: 0x40003290 check_condCOUNTER.3652 as check_image_hash
     __attribute__((noinline)) void check_image_hash(void)
     {
         if (memcmp(verified_hash, buf.image_hash, sizeof(buf.image_hash)) != 0) {
-            software_reset();
+            ETS_FAULT_RESET();
         }
     }
 
@@ -403,7 +403,7 @@ int ets_secure_boot_verify_stage_bootloader(uint8_t *verified_hash, bool stage_l
     __attribute__((noinline)) void check_first_copy(void)
     {
         if (memcmp(&keys, &copy[0], sizeof(keys)) != 0) {
-            software_reset();
+            ETS_FAULT_RESET();
         }
     }
 
@@ -411,7 +411,7 @@ int ets_secure_boot_verify_stage_bootloader(uint8_t *verified_hash, bool stage_l
     __attribute__((noinline)) void check_second_copy(void)
     {
         if (memcmp(&keys, &copy[1], sizeof(keys)) != 0) {
-            software_reset();
+            ETS_FAULT_RESET();
         }
     }
 

@@ -94,7 +94,7 @@ void check_cond_direct_boot(void) __asm__("check_condCOUNTER.4694");
 __attribute__((noinline)) void check_cond_direct_boot(void)
 {
     if (ets_efuse_secure_boot_enabled() || ets_efuse_direct_boot_mode_disabled()) {
-        software_reset();
+        ETS_FAULT_RESET();
     }
 }
 
@@ -117,7 +117,7 @@ void ets_run_direct_boot(void)
     ets_printf("Direct boot returned");
     uart_tx_flush(UartDev.buff_uart_no);
     ets_ops_table_ptr->delay_us(200u);
-    software_reset();
+    ETS_FAULT_RESET();
     for (;;) {
     }
 }
@@ -223,7 +223,7 @@ int ets_run_flash_bootloader(void)
     {
         if (ets_efuse_secure_boot_enabled()) {
             if (verify_result != VERIFY_SUCCESS || (uint32_t)data - LOADER_STAGING_ADDR > LOADER_STAGING_SIZE) {
-                software_reset();
+                ETS_FAULT_RESET();
             }
         }
     }
@@ -236,7 +236,7 @@ int ets_run_flash_bootloader(void)
             const uint8_t *stored = data;
             if (stored == verified || memcmp(verified, stored, sizeof(verified)) != 0
                 || stored == digest || memcmp(digest, stored, sizeof(digest)) != 0) {
-                software_reset();
+                ETS_FAULT_RESET();
             }
         }
     }
@@ -387,7 +387,7 @@ load:;
             ets_printf("Aborting\n");
             uart_tx_flush(UartDev.buff_uart_no);
             ets_ops_table_ptr->delay_us(200);
-            software_reset();
+            ETS_FAULT_RESET();
         }
         ets_printf("Attempting to boot anyway...\n");
     }

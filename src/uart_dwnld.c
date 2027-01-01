@@ -391,7 +391,7 @@ typedef struct {
 __attribute__((noinline)) void check_cond_uart_dwnld(void)
 {
     if (ets_efuse_download_modes_disabled() || ets_efuse_security_download_modes_enabled()) {
-        software_reset();
+        ETS_FAULT_RESET();
     }
 }
 

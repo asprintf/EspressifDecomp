@@ -2757,9 +2757,9 @@
       "name": "FilePacketSendDeflatedReqMsgProc",
       "obj_insns": 97,
       "rom_insns": 97,
-      "score": 0.9794,
+      "score": 1.0,
       "src": "src/uart_dwnld.c",
-      "status": "diff"
+      "status": "match"
     },
     "0x4000C468": {
       "name": "FlashDwnLdStopDeflatedReqMsgProc",
@@ -5826,7 +5826,7 @@
       "status": "match"
     }
   },
-  "matched": 702,
+  "matched": 703,
   "target": "esp32h2",
   "total": 730
 }

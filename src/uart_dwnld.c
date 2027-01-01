@@ -211,6 +211,17 @@ ETS_STATUS FlashDwnLdDeflatedStartMsgProc(const uart_dwnld_pkt_t *pkt, uint32_t 
     return 0;
 }
 
+/* XOR of the payload bytes, as esptool computes it */
+__attribute__((always_inline))
+static inline uint8_t uart_dwnld_checksum(const uint8_t *data, int len)
+{
+    uint8_t csum = 0xEFu;
+    for (int i = 0; i < len; i++) {
+        csum ^= data[i];
+    }
+    return csum;
+}
+
 ETS_STATUS MemPacketSendReqMsgProc(const uart_dwnld_pkt_t *pkt, uint32_t *err, uart_dwnld_ctx_t *ctx)
 {
     if (pkt->size > 0x1810u) {
@@ -296,14 +307,10 @@ ETS_STATUS FilePacketSendDeflatedReqMsgProc(uart_dwnld_pkt_t *pkt, uint32_t *err
         *err = 5u;
         return 1;
     }
+    const uint8_t *data = (const uint8_t *)&pkt->p4;
     uint32_t next_seq = ++ctx->written_size;
     uint8_t expect = (uint8_t)pkt->value;
-    const uint8_t *data = (const uint8_t *)&pkt->p4;
-    uint8_t csum = 0xEFu;
-    for (int i = 0; i < (int)pkt->p0; i++) {
-        csum ^= data[i];
-    }
-    if (expect != csum) {
+    if (expect != uart_dwnld_checksum(data, pkt->p0)) {
         *err = 7u;
         return 1;
     }
